@@ -1,0 +1,4 @@
+# Rebuilt by tools/harvest.mjs, tools/fetch_type.mjs and tools/extract.mjs (~190 MB)
+data/raw/
+data/text/
+data/*.log
