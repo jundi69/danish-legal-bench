@@ -19,8 +19,18 @@ All tested decisions were made, and published, on or after 2025-07-01. Danish Dy
 ## Checks run (pilot v0, 2026-12-15)
 
 - `tools/validate.mjs`: schema, dates against Retsinformation metadata, evidence quotes verbatim in source, give-away words, max 2 items per document. All 50 pass.
-- Key check: a fresh model, reading only each source decision, re-derived the answer: 50/50 agreed (run on the four-option version; the yes/no keys follow mechanically from the same outcomes).
-- No-context check: a fresh model answered from question and options alone. The four-option version failed (Ombudsman 12/12, appeals 13/18 right, chance 3 and 4.5), so those items were converted to yes/no templates; on the yes/no version it scored 29/50 (Skatterådet 12/20, appeals 9/18, Ombudsman 8/12; chance 25), within chance for n=50 (one-sided binomial p ≈ 0.16). Outputs in `checks/`.
+All check figures below are one run each, by Claude Opus 5.5 subagents, on these 50 items.
+
+- Key check (fresh models reading only each source decision re-derive the answer):
+  - four-option version: 50/50 agreed;
+  - final yes/no version: 49/50 agreed. The one disagreement, `fob_2025_9-1`, was flagged as ambiguous under the Ombudsman template (unlawful admission found, but no criticism word and no recommendation to reopen). It was reworded to ask about the finding itself, and its key (Nej) checked by hand against the source sentence "X Skole ikke under de foreliggende omstændigheder kunne optage din datter". The reworded item was not re-run through either check.
+  - Borderline but kept: `retsinfo_2026_9670-1` (upheld with changed reasoning, keyed Nej), `retsinfo_2026_9648-1` and `retsinfo_2026_9481-1` (context leans toward the result without stating it).
+- No-context check (a fresh model answers from question and options alone; chance is 50% on yes/no, 25% on four options):
+  - four-option version: failed. Ombudsman 12/12 and appeals 13/18 right against chance 3 and 4.5, because the correct option was the most specific one. Converted to yes/no templates (`tools/to_yesno.mjs`).
+  - first yes/no wording: 29/50.
+  - final yes/no wording: 28/50 (Skatterådet 12/20, appeals 7/18, Ombudsman 9/12). Not distinguishable from chance overall at n=50, but the Ombudsman group was above chance in both yes/no runs (8/12, 9/12); with 12 items that is not conclusive, and it is the first thing to recheck when the set grows.
+
+Outputs in `checks/`.
 
 Both checks are model checks by the same model family that drafted the items. They are not expert review.
 

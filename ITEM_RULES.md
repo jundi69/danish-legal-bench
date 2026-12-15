@@ -40,7 +40,7 @@ Given the facts of a real, recent Danish administrative decision and the rules t
 ## Question templates (yes/no)
 
 - Skatterådet binding answer: the applicant's own question, e.g. "Kan Skatterådet bekræfte, at ...?"
-- Appeal board (Ankestyrelsen, Udlændingenævnet, Arbejdsmiljøklagenævnet, ...): "Fik klageren helt eller delvist medhold i klagen over <det påklagede>?" Ja for medhold, delvis medhold and hjemvisning.
+- Appeal board (Ankestyrelsen, Udlændingenævnet, Arbejdsmiljøklagenævnet, ...): "Blev <den påklagede afgørelse> helt eller delvist ændret, ophævet eller hjemvist til fornyet behandling?" Ja for medhold, delvis medhold, ændring and hjemvisning; Nej when the decision was upheld in full.
 - Folketingets Ombudsmand: "Fandt ombudsmanden grundlag for at kritisere <handlingen> eller for at henstille, at sagen blev genoptaget?" Ja for kritik, delvis kritik and henstilling.
 - Only the bracketed part varies, and it names what was decided on, never how.
 

@@ -8,6 +8,8 @@ const CUT = '2025-07-01';
 // "tand" alone would hit standard, tilstand, afstand; match word-initial tand or dental compounds anywhere.
 const DENTAL = /(?<![a-zæøå])tand|tandpleje|tandlæge|tandbehandl|tandskade|odontolog/i;
 const GIVEAWAY = /(?<![\p{L}])(medhold|stadfæst\p{L}*|hjemvis\p{L}*|ændre[rt]?|ændring\p{L}*|kritik\p{L}*|kritisab\p{L}*|beklagel\p{L}*|i strid med)(?![\p{L}])/iu;
+const TEMPLATE_APPEAL = /^Blev (.*) helt eller delvist ændret, ophævet eller hjemvist til fornyet behandling\?$/;
+const TEMPLATE_FOB = /^Fandt ombudsmanden grundlag for at kritisere (.*) eller for at henstille, at sagen blev genoptaget\?$/;
 const RESTATED = /sammenskriv/i; // hard: a restatement of older material
 const MAYBE_RESTATED = /(?<![\p{L}])(erstatter|kasseret|kasseres|kasserer)(?![\p{L}])/iu; // soft: erstatte also means compensate
 const index = Object.fromEntries(fs.readFileSync(`${ROOT}data/index.jsonl`, 'utf8').split('\n').filter(Boolean)
@@ -47,10 +49,11 @@ for (const it of items) {
   if (!keys.includes(it.answer) || it.answer.length !== 1) p(`answer must be one of ${keys}`);
   if (!Array.isArray(it.evidence) || !it.evidence.length) p('no evidence');
   for (const q of it.evidence || []) if (!src.includes(norm(q))) p(`evidence not verbatim in source: "${q.slice(0, 60)}..."`);
-  // Yes/no questions use fixed templates that name the outcome being asked about ("medhold", "kritisere"),
-  // which does not reveal which answer is right; only free-form 4-option questions are scanned.
-  for (const f of keys === 'AB' ? ['context'] : ['context', 'question'])
-    if (GIVEAWAY.test(it[f] || '')) p(`${f} has give-away word: ${it[f].match(GIVEAWAY)[0]}`);
+  // The yes/no templates name the outcomes being asked about ("ændret", "kritisere"), which does not reveal
+  // the answer; scan only the varying part of a templated question, and all of any other question.
+  const q = (it.question || '').replace(TEMPLATE_APPEAL, '$1').replace(TEMPLATE_FOB, '$1');
+  if (GIVEAWAY.test(it.context || '')) p(`context has give-away word: ${it.context.match(GIVEAWAY)[0]}`);
+  if (GIVEAWAY.test(q)) p(`question has give-away word: ${q.match(GIVEAWAY)[0]}`);
   if (GIVEAWAY.test(it.rules || '')) warn.push(`${it.id}: rules contain "${it.rules.match(GIVEAWAY)[0]}"; fine if quoted law, not if it states the result`);
   // Long runs copied from the source's opening summary (first ~1200 chars after the title) suggest a leaked result.
   const summary = words(src.slice(src.indexOf(' ', 2), 1200));
