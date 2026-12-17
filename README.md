@@ -1,46 +1,81 @@
-# danish-legal-bench (pilot v0, unreviewed)
+# Danish Legal Bench
 
-An open benchmark of Danish tax and administrative-law decisions: given the facts of a real, recent case and the rules the authority applied, does a model reach the authority's result?
+Can a language model reach the same result as a Danish authority, given the facts of a real case and the rules it applied?
 
-**Status: pilot. 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer. Do not cite scores from it.**
+Danish Legal Bench tests this on recent Danish tax and administrative-law decisions: binding answers from Skatterådet, rulings from appeal boards such as Ankestyrelsen, and statements from Folketingets Ombudsmand. Every case is taken from Retsinformation's open data and was decided on or after 2025-07-01, after the cut-off of the largest open Danish training corpus.
 
-## Data
+**Status: pilot v0.** 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer. No model has been scored yet. Treat it as a method demonstration, not a leaderboard.
 
-Source: Retsinformation's open data (ELI sitemap + per-document XML), which Civilstyrelsen licenses as "gratis, ikke-eksklusiv og ubegrænset brugsret" (copy, publish, alter, commercial use), see https://www.retsinformation.dk/static/api.html. Decisions are also free of copyright under ophavsretslovens § 9. Harvested at one request per second.
+## Why
 
-| items | source |
+Danish language models are evaluated on general Danish ability. EuroEval, the main Danish benchmark suite, lists 35 Danish datasets and none of them is legal. The closest are the Danish citizenship tests, which ask about civic facts, not legal reasoning. Benchmarks of national law exist for the US (LegalBench), China (LawBench), South Korea (KBL), Switzerland (LEXam) and Germany (BenGER, GPBam). As far as we found, Danish law has none.
+
+Danish decisions are a good source for one: Retsinformation publishes them as structured open data, the licence allows any reuse, and new decisions appear every week, so the benchmark can keep adding cases that no model has seen.
+
+## Design
+
+- **Open-book.** Each item gives the facts and, where the decision quotes them, the rules. It never gives the result or the reasoning that leads to it. The test is applying law to facts, not recalling it.
+- **Unseen cases.** The tested decision is made and published on or after 2025-07-01. Danish Dynaword's Retsinformation subset was added on 2025-06-26, so Dynaword-trained models have not seen these cases. Every item stores its publication date, so a model with a later training cutoff is scored only on items published after it.
+- **Yes/no questions with fixed wording.** Appeal items ask whether the earlier decision was changed, set aside or sent back; Ombudsman items ask whether the Ombudsman criticised the authority or asked it to reopen the case. A fixed template means the question cannot hint at the answer.
+- **Evidence.** Each item quotes the sentence of the decision that settles the answer, verbatim, and the validator checks the quote against the source.
+- **Exclusions.** Documents that restate older material, and cases whose outcome cannot be stated without guessing, are left out. So are documents that mention dental care.
+
+Full drafting rules: [ITEM_RULES.md](ITEM_RULES.md).
+
+## The pilot
+
+| Items | Source |
 |---|---|
 | 20 | Skatterådet binding answers (bindende svar) |
 | 18 | Appeal boards: Ankestyrelsen 12, Udlændingenævnet 4, Arbejdsmiljøklagenævnet 2 |
 | 12 | Folketingets Ombudsmand statements |
 
-All tested decisions were made, and published, on or after 2025-07-01. Danish Dynaword's Retsinformation subset was added 2025-06-26, so these are unseen by Dynaword-trained models. Models with later training cutoffs should be scored only on items published after their cutoff (`published` field). Documents mentioning dental care are excluded. Answers are 25 Ja / 25 Nej.
+50 items from 46 decisions; 25 answers are Ja and 25 Nej. Items are in `items/pilot_v0.jsonl`, in Danish.
 
-## Checks run (pilot v0, 2026-12-15)
+## Checks, and what they changed
 
-- `tools/validate.mjs`: schema, dates against Retsinformation metadata, evidence quotes verbatim in source, give-away words, max 2 items per document. All 50 pass.
-All check figures below are one run each, by Claude Opus 5.5 subagents, on these 50 items.
+Every figure below is one run, by Claude Opus 5.5 subagents, on these 50 items.
 
-- Key check (fresh models reading only each source decision re-derive the answer):
-  - four-option version: 50/50 agreed;
-  - final yes/no version: 49/50 agreed. The one disagreement, `fob_2025_9-1`, was flagged as ambiguous under the Ombudsman template (unlawful admission found, but no criticism word and no recommendation to reopen). It was reworded to ask about the finding itself, and its key (Nej) checked by hand against the source sentence "X Skole ikke under de foreliggende omstændigheder kunne optage din datter". The reworded item was not re-run through either check.
-  - Borderline but kept: `retsinfo_2026_9670-1` (upheld with changed reasoning, keyed Nej), `retsinfo_2026_9648-1` and `retsinfo_2026_9481-1` (context leans toward the result without stating it).
-- No-context check (a fresh model answers from question and options alone; chance is 50% on yes/no, 25% on four options):
-  - four-option version: failed. Ombudsman 12/12 and appeals 13/18 right against chance 3 and 4.5, because the correct option was the most specific one. Converted to yes/no templates (`tools/to_yesno.mjs`).
-  - first yes/no wording: 29/50.
-  - final yes/no wording: 28/50 (Skatterådet 12/20, appeals 7/18, Ombudsman 9/12). Not distinguishable from chance overall at n=50, but the Ombudsman group was above chance in both yes/no runs (8/12, 9/12); with 12 items that is not conclusive, and it is the first thing to recheck when the set grows.
+**Validator** (`tools/validate.mjs`): schema, dates against Retsinformation's metadata, evidence quotes found verbatim in the source, words that give the answer away, at most two items per decision. All 50 pass.
 
-Outputs in `checks/`.
+**Key check.** Fresh models read only the source decision and answer each item. They agreed with the key on 49 of 50. The disagreement, `fob_2025_9-1`, showed the Ombudsman template did not fit a case where the Ombudsman found an unlawful decision without using the word criticism. That item was reworded and its key checked by hand against the source; the reworded item has not been through either check again.
 
-Both checks are model checks by the same model family that drafted the items. They are not expert review.
+**No-context check.** Fresh models answer from the question and options alone, without the facts. A good item should leave them at chance.
+- The first version used four answer options, and it failed: models got all 12 Ombudsman items and 13 of 18 appeal items right without the case, because the correct option tended to be the most specific one. So every item was converted to yes/no ([tools/to_yesno.mjs](tools/to_yesno.mjs)).
+- The final yes/no version scored 28 of 50, against 25 expected by chance: Skatterådet 12 of 20, appeals 7 of 18, Ombudsman 9 of 12. The Ombudsman group was above chance in both yes/no runs; with 12 items that is not conclusive, and it is the first thing to recheck as the set grows.
 
-## Rebuild
+Outputs of every check: `checks/`. Score a check with `node tools/score_checks.mjs <key outputs...> --blind <no-context output>`.
 
+## Limits
+
+- The items were drafted and checked by models from one family, which may later be scored on them. That is no substitute for review by a lawyer.
+- 50 items is enough to test the method, not to rank models.
+- "Unseen" is measured against Dynaword's cut-off. Retsinformation is public, so models trained after a decision's publication may have seen it.
+- The items are public. Later versions will keep part of the set hidden, so scores stay meaningful once the public items reach training data.
+
+## Next steps
+
+1. Review of all 50 items by a Danish lawyer.
+2. Score a first set of models, open and closed, Danish and general.
+3. Grow the set with each month's new decisions, and add a hidden test split.
+
+## Rebuild from source
+
+Needs Node.js 20 or later; no other dependencies.
+
+```bash
+node tools/harvest.mjs                    # 2025-2026 decisions and Ombudsman statements, about 1.5 h at 1 request/s
+node tools/fetch_type.mjs AFG 2025-07-01  # Skatterådet binding answers
+node tools/extract.mjs                    # XML to text
+node tools/validate.mjs                   # check every item against its source
 ```
-node tools/harvest.mjs            # 2025-2026 retsinfo + fob documents, ~1.5 h at 1 req/s
-node tools/fetch_type.mjs AFG 2025-07-01
-node tools/extract.mjs
-node tools/validate.mjs
-```
 
-Item rules: `ITEM_RULES.md`.
+`data/index.jsonl` holds the metadata of every harvested document. The raw XML and extracted text (about 190 MB) are not committed; the commands above rebuild them.
+
+## Licence
+
+- **Code** (`tools/`): MIT, see [LICENSE](LICENSE).
+- **Items and checks** (`items/`, `checks/`): CC BY 4.0.
+- **Source decisions:** Retsinformation's open data, which Civilstyrelsen licenses for free, non-exclusive and unrestricted use, including commercial use ([terms](https://www.retsinformation.dk/static/api.html)). Danish decisions are also free of copyright under ophavsretsloven § 9.
+
+Not affiliated with Civilstyrelsen, Skatterådet, Ankestyrelsen, Folketingets Ombudsmand or any other authority.
