@@ -2,3 +2,4 @@
 data/raw/
 data/text/
 data/*.log
+.pod/

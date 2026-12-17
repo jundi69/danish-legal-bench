@@ -1,10 +1,13 @@
-// Ask models every item through OpenRouter and save every raw answer.
+// Ask models every item through an OpenAI-compatible API (Prime Inference by default, or OpenRouter) and save every
+// raw answer.
 //
-//   node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.2-sol [--run v0-2026-12-17] \
-//        [--items items/pilot_v0.jsonl] [--concurrency 4] [--max-usd 40] [--dry]
+//   node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.2-sol [--provider prime|openrouter] \
+//        [--run v0-2026-12-17] [--items items/pilot_v0.jsonl] [--concurrency 4] [--max-usd 25] [--dry]
 //
-// The API key is read from the environment (OPENROUTER_API_KEY) or from ~/.config/danish-legal-bench/openrouter.key,
-// never from the command line. Results go to results/<run>/<model>.jsonl, one line per item, failures included.
+// Model IDs are checked against the provider's public model list before anything is sent. The API key is read from
+// the environment (PRIME_API_KEY or OPENROUTER_API_KEY) or from ~/.config/danish-legal-bench/<provider>.key, never
+// from the command line. Cost per answer comes from the provider's reply where it gives one (OpenRouter), otherwise
+// from its published per-token prices times the tokens used (Prime). Results go to results/<run>/<model>.jsonl, one line per item, failures included.
 // Re-running the same command skips items already answered, so an interrupted run resumes. --dry prints the prompt
 // of the first item and an input-token estimate, and sends nothing.
 import fs from 'node:fs';
@@ -19,10 +22,19 @@ const MODELS = (opt('--models', '') || '').split(',').filter(Boolean);
 const RUN = opt('--run', `v0-${new Date().toISOString().slice(0, 10)}`);
 const ITEMS = opt('--items', `${ROOT}items/pilot_v0.jsonl`);
 const CONC = Number(opt('--concurrency', 4));
-const MAX_USD = Number(opt('--max-usd', 40));
+const MAX_USD = Number(opt('--max-usd', 25));
+const PROVIDERS = {
+  prime: { base: 'https://api.pinference.ai/api/v1', env: 'PRIME_API_KEY' },
+  openrouter: { base: 'https://openrouter.ai/api/v1', env: 'OPENROUTER_API_KEY' },
+};
+const PROVIDER = opt('--provider', 'prime');
+if (!PROVIDERS[PROVIDER]) { console.error(`--provider must be one of ${Object.keys(PROVIDERS).join(', ')}`); process.exit(2); }
+const API = PROVIDERS[PROVIDER];
 const DRY = args.includes('--dry');
 const MAX_TOKENS = Number(opt('--max-tokens', 16000));
 const PROMPT_VERSION = 'p1';
+const LIMIT = Number(opt('--limit', 0)); // ask only the first N items, for a cheap test
+const RESULTS = opt('--results-dir', `${ROOT}results`);
 
 const SYSTEM = 'Du er en erfaren dansk jurist. Du får de faktiske omstændigheder i en konkret sag og de regler, myndigheden anvendte. '
   + 'Afgør spørgsmålet, som myndigheden afgjorde det.';
@@ -41,7 +53,15 @@ function parse(text) {
   return t === 'ja' ? 'Ja' : t === 'nej' ? 'Nej' : null;
 }
 
-const items = fs.readFileSync(ITEMS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const items = fs.readFileSync(ITEMS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).slice(0, LIMIT || undefined);
+// --dump-prompts <file>: write every item's exact system and user message, for runners outside this script
+// (tools/run_mimir.py), so local models see byte-for-byte the same prompt as the API models.
+if (opt('--dump-prompts', '')) {
+  fs.writeFileSync(opt('--dump-prompts'), items.map((it) => JSON.stringify({ id: it.id, key: it.options[it.answer], prompt: PROMPT_VERSION,
+    system: SYSTEM, user: prompt(it) })).join('\n') + '\n');
+  console.log(`wrote ${items.length} prompts to ${opt('--dump-prompts')}`);
+  process.exit(0);
+}
 if (DRY) {
   const chars = items.reduce((s, it) => s + SYSTEM.length + prompt(it).length, 0);
   console.log(`--- system\n${SYSTEM}\n--- user (item ${items[0].id})\n${prompt(items[0])}\n---`);
@@ -50,22 +70,45 @@ if (DRY) {
 }
 if (!MODELS.length) { console.error('give --models a,b,c'); process.exit(2); }
 
-const keyFile = path.join(os.homedir(), '.config', 'danish-legal-bench', 'openrouter.key');
-const KEY = process.env.OPENROUTER_API_KEY || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '');
-if (!KEY) { console.error(`no API key: set OPENROUTER_API_KEY or create ${keyFile}`); process.exit(2); }
+// Per-token prices (USD per million tokens) from the provider's public model list; also catches mistyped IDs.
+const catalog = new Map((await (await fetch(`${API.base}/models`)).json()).data.map((m) => {
+  const pr = m.pricing || {};
+  const inp = pr.input_usd_per_mtok ?? (pr.prompt !== undefined ? Number(pr.prompt) * 1e6 : null);
+  const out = pr.output_usd_per_mtok ?? (pr.completion !== undefined ? Number(pr.completion) * 1e6 : null);
+  return [m.id, { inp, out }];
+}));
+const unknown = MODELS.filter((m) => !catalog.has(m));
+if (unknown.length) { console.error(`not in ${PROVIDER}'s model list: ${unknown.join(', ')}`); process.exitCode = 2; }
+const inTok = unknown.length ? 0 : items.reduce((s, it) => s + SYSTEM.length + prompt(it).length, 0) / 3.5;
+let est = 0;
+for (const m of unknown.length ? [] : MODELS) {
+  const { inp, out } = catalog.get(m);
+  const hi = (inTok * inp + items.length * 2000 * out) / 1e6; // assumes up to 2,000 written tokens per answer
+  est += hi;
+  console.log(`  ${m.padEnd(40)} $${inp}/M in, $${out}/M out, up to about $${hi.toFixed(2)}`);
+}
+if (!unknown.length) console.log(`estimate for ${MODELS.length} models: up to about $${est.toFixed(2)}; this run stops at --max-usd ${MAX_USD}`);
+
+const keyFile = path.join(os.homedir(), '.config', 'danish-legal-bench', `${PROVIDER}.key`);
+const KEY = process.env[API.env] || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '');
+if (unknown.length) { /* nothing sent */ }
+else if (!KEY) { console.error(`no API key: set ${API.env} or create ${keyFile}`); process.exitCode = 2; }
+else await main();
+
+async function main() {
 let commit = 'unknown';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch {}
 
 let spent = 0;
 async function ask(model, it) {
   const body = {
-    model, max_tokens: MAX_TOKENS, usage: { include: true },
+    model, max_tokens: MAX_TOKENS, ...(PROVIDER === 'openrouter' ? { usage: { include: true } } : {}),
     messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt(it) }],
   };
   const t0 = Date.now();
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const r = await fetch(`${API.base}/chat/completions`, {
         method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', 'X-Title': 'danish-legal-bench' },
         body: JSON.stringify(body),
       });
@@ -76,10 +119,12 @@ async function ask(model, it) {
         return { error: msg, seconds: (Date.now() - t0) / 1000 };
       }
       const text = j.choices?.[0]?.message?.content ?? '';
-      const cost = j.usage?.cost ?? null;
+      const price = catalog.get(model);
+      const priced = j.usage && price.inp !== null ? ((j.usage.prompt_tokens || 0) * price.inp + (j.usage.completion_tokens || 0) * price.out) / 1e6 : null;
+      const cost = j.usage?.cost ?? priced;
       if (cost) spent += cost;
-      return { text, answer: parse(text), finish: j.choices?.[0]?.finish_reason, provider: j.provider, served_model: j.model,
-        usage: j.usage, cost, seconds: (Date.now() - t0) / 1000 };
+      return { text, answer: parse(text), finish: j.choices?.[0]?.finish_reason, api: PROVIDER, provider: j.provider, served_model: j.model,
+        usage: j.usage, cost, cost_source: j.usage?.cost !== undefined ? 'provider' : 'list price x tokens', seconds: (Date.now() - t0) / 1000 };
     } catch (e) {
       if (attempt < 4) { await new Promise((s) => setTimeout(s, 5000 * attempt)); continue; }
       return { error: String(e), seconds: (Date.now() - t0) / 1000 };
@@ -87,7 +132,7 @@ async function ask(model, it) {
   }
 }
 
-const dir = path.join(ROOT, 'results', RUN);
+const dir = path.join(RESULTS, RUN);
 fs.mkdirSync(dir, { recursive: true });
 for (const model of MODELS) {
   const file = path.join(dir, `${model.replaceAll('/', '__')}.jsonl`);
@@ -111,4 +156,5 @@ for (const model of MODELS) {
   }));
   console.log(`  ${model}: ${right}/${n} right this session; spent so far $${spent.toFixed(2)}`);
   if (spent > MAX_USD) { console.log(`stopped: spent $${spent.toFixed(2)}, over --max-usd ${MAX_USD}`); break; }
+}
 }
