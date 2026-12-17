@@ -44,6 +44,8 @@ Every figure below is one run, by Claude Opus 5.5 subagents, on these 50 items.
 - The first version used four answer options, and it failed: models got all 12 Ombudsman items and 13 of 18 appeal items right without the case, because the correct option tended to be the most specific one. So every item was converted to yes/no ([tools/to_yesno.mjs](tools/to_yesno.mjs)).
 - The final yes/no version scored 28 of 50, against 25 expected by chance: Skatterådet 12 of 20, appeals 7 of 18, Ombudsman 9 of 12. The Ombudsman group was above chance in both yes/no runs; with 12 items that is not conclusive, and it is the first thing to recheck as the set grows.
 
+**Keyword leak test** (`tools/leak_scan.mjs`, adapted from Multi-Legal-Bench, which found registry-built legal benchmarks where a keyword scan alone reached 96%). With no model at all, it looks for answer words in what a model is shown, then trains a keyword classifier on all items but one and tests it on the one left out, judged by a permutation test. A planted leak (one sentence giving the answer away in 40 of the 50 items) was caught at 46/50, p = 0.005. On the pilot, none of the 36 scans was significant once the number of scans is allowed for (1,000 permutations each). The one pattern worth fixing: 5 of the 12 Ombudsman items are access-to-documents (meroffentlighed) cases, all answered Nej, a topic imbalance that a knowledgeable model could exploit.
+
 Outputs of every check: `checks/`. Score a check with `node tools/score_checks.mjs <key outputs...> --blind <no-context output>`.
 
 ## Limits
@@ -53,11 +55,25 @@ Outputs of every check: `checks/`. Score a check with `node tools/score_checks.m
 - "Unseen" is measured against Dynaword's cut-off. Retsinformation is public, so models trained after a decision's publication may have seen it.
 - The items are public. Later versions will keep part of the set hidden, so scores stay meaningful once the public items reach training data.
 
+## Scoring models
+
+Models are asked through OpenRouter with one fixed Danish prompt (see `--dry`) and must end with "Svar: Ja" or "Svar: Nej". Every raw answer is saved, failures included. An unparsed answer or an error counts as wrong.
+
+```bash
+node tools/run_models.mjs --dry                                     # show the prompt and the token estimate
+node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.2-sol --run v0-2026-12-17
+node tools/score_models.mjs results/v0-2026-12-17                   # accuracy, 95% intervals, paired tests
+```
+
+The key is read from `OPENROUTER_API_KEY` or `~/.config/danish-legal-bench/openrouter.key`. `score_models.mjs --after <date>` keeps only items published after a model's training cutoff.
+
 ## Next steps
 
 1. Review of all 50 items by a Danish lawyer.
 2. Score a first set of models, open and closed, Danish and general.
 3. Grow the set with each month's new decisions, and add a hidden test split.
+
+The full list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
 
 ## Rebuild from source
 
@@ -75,7 +91,7 @@ node tools/validate.mjs                   # check every item against its source
 ## Licence
 
 - **Code** (`tools/`): MIT, see [LICENSE](LICENSE).
-- **Items and checks** (`items/`, `checks/`): CC BY 4.0.
+- **Items, checks and results** (`items/`, `checks/`, `results/`): CC BY 4.0.
 - **Source decisions:** Retsinformation's open data, which Civilstyrelsen licenses for free, non-exclusive and unrestricted use, including commercial use ([terms](https://www.retsinformation.dk/static/api.html)). Danish decisions are also free of copyright under ophavsretsloven § 9.
 
 Not affiliated with Civilstyrelsen, Skatterådet, Ankestyrelsen, Folketingets Ombudsmand or any other authority.

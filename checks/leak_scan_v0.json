@@ -1,0 +1,605 @@
+{
+ "file": "items/pilot_v0.jsonl",
+ "items": 50,
+ "ja": 25,
+ "perms": 1000,
+ "views": {
+  "context": {
+   "labelWords": [
+    {
+     "id": "retsinfo_2026_9768-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling",
+      "indstillingen"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-2",
+     "answer": "Nej",
+     "words": [
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 30,
+      "n": 50,
+      "acc": 0.6,
+      "p": 0.32167832167832167,
+      "words": [
+       "lov 49/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 0,
+      "n": 20,
+      "acc": 0,
+      "p": 1,
+      "words": [
+       "internt 6/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 9,
+      "n": 18,
+      "acc": 0.5,
+      "p": 0.42657342657342656,
+      "words": [
+       "havde 12/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 3,
+      "n": 12,
+      "acc": 0.25,
+      "p": 0.8241758241758241,
+      "words": [
+       "meroffentlighed 5/12"
+      ]
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 6,
+      "n": 50,
+      "acc": 0.12,
+      "p": 0.922077922077922,
+      "words": [
+       "lov 50/50",
+       "ønskede 45/50",
+       "meroffentlighed 45/50",
+       "afgørelsen 45/50",
+       "mindst 19/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 2,
+      "n": 20,
+      "acc": 0.1,
+      "p": 0.988011988011988,
+      "words": [
+       "lov 15/20",
+       "internt 14/20",
+       "modtager 12/20",
+       "hvis 11/20",
+       "så 9/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 10,
+      "n": 18,
+      "acc": 0.5555555555555556,
+      "p": 0.33666333666333664,
+      "words": [
+       "havde 18/18",
+       "ønskede 16/18",
+       "ud 14/18",
+       "afgørelsen 6/18",
+       "mod 5/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 2,
+      "n": 12,
+      "acc": 0.16666666666666666,
+      "p": 0.968031968031968,
+      "words": [
+       "meroffentlighed 9/12",
+       "stk 7/12",
+       "bl 5/12",
+       "skulle 5/12",
+       "henvisning 3/12"
+      ]
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 23,
+      "n": 50,
+      "acc": 0.46,
+      "p": 0.5074925074925075,
+      "words": [
+       "lov 50/50",
+       "ønskede 50/50",
+       "meroffentlighed 50/50",
+       "afgørelsen 50/50",
+       "mindst 47/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 6,
+      "n": 20,
+      "acc": 0.3,
+      "p": 0.8821178821178821,
+      "words": [
+       "modtager 20/20",
+       "spørgers 20/20",
+       "lov 20/20",
+       "hvis 20/20",
+       "efter lov 20/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 13,
+      "n": 18,
+      "acc": 0.7222222222222222,
+      "p": 0.23676323676323677,
+      "words": [
+       "havde 18/18",
+       "ønskede 18/18",
+       "ud 18/18",
+       "år 18/18",
+       "behov 18/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 11,
+      "n": 12,
+      "acc": 0.9166666666666666,
+      "p": 0.03996003996003996,
+      "words": [
+       "meroffentlighed 12/12",
+       "stk 12/12",
+       "bl 12/12",
+       "skulle 12/12",
+       "bemærkninger 12/12"
+      ]
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "lov (+1.94)",
+     "afgørelsen (+1.79)",
+     "mindst (+1.60)",
+     "hvis (+1.60)",
+     "hvilke (+1.60)",
+     "behandlede sagen (+1.60)",
+     "sagen på (+1.60)",
+     "med at (+1.60)"
+    ],
+    "nej": [
+     "meroffentlighed (-1.80)",
+     "ønskede (-1.80)",
+     "holdt (-1.61)",
+     "ud fra (-1.61)",
+     "interne (-1.61)",
+     "delvist (-1.61)",
+     "oplyst at (-1.61)",
+     "forbindelse med (-1.61)"
+    ]
+   }
+  },
+  "context+rules": {
+   "labelWords": [
+    {
+     "id": "retsinfo_2026_9768-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling",
+      "indstillingen"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-2",
+     "answer": "Nej",
+     "words": [
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 34,
+      "n": 50,
+      "acc": 0.68,
+      "p": 0.053946053946053944,
+      "words": [
+       "forbindelse med 50/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 14,
+      "n": 20,
+      "acc": 0.7,
+      "p": 0.2597402597402597,
+      "words": [
+       "forbindelse med 18/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 11,
+      "n": 18,
+      "acc": 0.6111111111111112,
+      "p": 0.27472527472527475,
+      "words": [
+       "havde 14/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 1,
+      "n": 12,
+      "acc": 0.08333333333333333,
+      "p": 0.8771228771228772,
+      "words": [
+       "meroffentlighed 3/12"
+      ]
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 35,
+      "n": 50,
+      "acc": 0.7,
+      "p": 0.0899100899100899,
+      "words": [
+       "forbindelse med 50/50",
+       "vidt 50/50",
+       "for så 49/50",
+       "afgørelsen 44/50",
+       "så vidt 42/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 12,
+      "n": 20,
+      "acc": 0.6,
+      "p": 0.34065934065934067,
+      "words": [
+       "forbindelse med 20/20",
+       "af de 20/20",
+       "når 15/20",
+       "senere 14/20",
+       "vidt 8/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 11,
+      "n": 18,
+      "acc": 0.6111111111111112,
+      "p": 0.2977022977022977,
+      "words": [
+       "havde 18/18",
+       "ønskede 17/18",
+       "afgørelsen 6/18",
+       "mod 5/18",
+       "holdt 5/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 3,
+      "n": 12,
+      "acc": 0.25,
+      "p": 0.9170829170829171,
+      "words": [
+       "meroffentlighed 9/12",
+       "eks 7/12",
+       "på at 5/12",
+       "skulle 5/12",
+       "bemærkninger 4/12"
+      ]
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 28,
+      "n": 50,
+      "acc": 0.56,
+      "p": 0.2057942057942058,
+      "words": [
+       "forbindelse med 50/50",
+       "afgørelsen 50/50",
+       "vidt 50/50",
+       "for så 50/50",
+       "så vidt 50/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 12,
+      "n": 20,
+      "acc": 0.6,
+      "p": 0.3106893106893107,
+      "words": [
+       "forbindelse med 20/20",
+       "af de 20/20",
+       "når 20/20",
+       "tilsvarende 20/20",
+       "senere 20/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 10,
+      "n": 18,
+      "acc": 0.5555555555555556,
+      "p": 0.5534465534465535,
+      "words": [
+       "havde 18/18",
+       "ønskede 18/18",
+       "bekendtgørelse 18/18",
+       "behov 16/18",
+       "holdt 16/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 9,
+      "n": 12,
+      "acc": 0.75,
+      "p": 0.34565434565434566,
+      "words": [
+       "eks 12/12",
+       "på at 12/12",
+       "meroffentlighed 12/12",
+       "skulle 12/12",
+       "bemærkninger 12/12"
+      ]
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "afgørelsen (+2.04)",
+     "betingelser (+1.88)",
+     "opfyldt (+1.70)",
+     "personer der (+1.70)",
+     "har en (+1.70)",
+     "behandlede sagen (+1.70)",
+     "sagen på (+1.70)",
+     "afslag på (+1.70)"
+    ],
+    "nej": [
+     "forbindelse med (-2.21)",
+     "så vidt (-1.85)",
+     "for så (-1.85)",
+     "vidt (-1.85)",
+     "eks (-1.70)",
+     "meroffentlighed (-1.70)",
+     "ønskede (-1.70)",
+     "delvist (-1.70)"
+    ]
+   }
+  },
+  "context+rules+question": {
+   "labelWords": [
+    {
+     "id": "retsinfo_2026_9768-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling",
+      "indstillingen"
+     ]
+    },
+    {
+     "id": "retsinfo_2026_9326-2",
+     "answer": "Nej",
+     "words": [
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 34,
+      "n": 50,
+      "acc": 0.68,
+      "p": 0.056943056943056944,
+      "words": [
+       "forbindelse med 50/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 14,
+      "n": 20,
+      "acc": 0.7,
+      "p": 0.22677322677322678,
+      "words": [
+       "forbindelse med 18/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 11,
+      "n": 18,
+      "acc": 0.6111111111111112,
+      "p": 0.2957042957042957,
+      "words": [
+       "havde 14/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 1,
+      "n": 12,
+      "acc": 0.08333333333333333,
+      "p": 0.8471528471528471,
+      "words": [
+       "meroffentlighed 3/12"
+      ]
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 33,
+      "n": 50,
+      "acc": 0.66,
+      "p": 0.12887112887112886,
+      "words": [
+       "forbindelse med 50/50",
+       "vidt 50/50",
+       "for så 50/50",
+       "så vidt 49/50",
+       "senere 23/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 10,
+      "n": 20,
+      "acc": 0.5,
+      "p": 0.4835164835164835,
+      "words": [
+       "forbindelse med 20/20",
+       "når 15/20",
+       "senere 14/20",
+       "vidt 10/20",
+       "tilsvarende 9/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 11,
+      "n": 18,
+      "acc": 0.6111111111111112,
+      "p": 0.2777222777222777,
+      "words": [
+       "havde 18/18",
+       "ønskede 17/18",
+       "mod 6/18",
+       "holdt 5/18",
+       "år 5/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 3,
+      "n": 12,
+      "acc": 0.25,
+      "p": 0.9210789210789211,
+      "words": [
+       "meroffentlighed 9/12",
+       "eks 7/12",
+       "på at 5/12",
+       "skulle 5/12",
+       "bemærkninger 4/12"
+      ]
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 27,
+      "n": 50,
+      "acc": 0.54,
+      "p": 0.21678321678321677,
+      "words": [
+       "forbindelse med 50/50",
+       "vidt 50/50",
+       "for så 50/50",
+       "så vidt 50/50",
+       "ønskede 50/50"
+      ]
+     },
+     "Skatterådet": {
+      "right": 12,
+      "n": 20,
+      "acc": 0.6,
+      "p": 0.3246753246753247,
+      "words": [
+       "forbindelse med 20/20",
+       "afståelse 20/20",
+       "når 20/20",
+       "tilsvarende 20/20",
+       "af de 20/20"
+      ]
+     },
+     "Appeal boards": {
+      "right": 10,
+      "n": 18,
+      "acc": 0.5555555555555556,
+      "p": 0.6113886113886113,
+      "words": [
+       "havde 18/18",
+       "ønskede 18/18",
+       "bekendtgørelse 18/18",
+       "selvstændig 17/18",
+       "behov 16/18"
+      ]
+     },
+     "Ombudsmand": {
+      "right": 9,
+      "n": 12,
+      "acc": 0.75,
+      "p": 0.35764235764235763,
+      "words": [
+       "eks 12/12",
+       "på at 12/12",
+       "meroffentlighed 12/12",
+       "skulle 12/12",
+       "bemærkninger 12/12"
+      ]
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "betingelser (+1.88)",
+     "opfyldt (+1.70)",
+     "personer der (+1.70)",
+     "har en (+1.70)",
+     "behandlede sagen (+1.70)",
+     "sagen på (+1.70)",
+     "af de (+1.29)",
+     "opfylder (+1.19)"
+    ],
+    "nej": [
+     "forbindelse med (-2.22)",
+     "så vidt (-1.86)",
+     "for så (-1.86)",
+     "vidt (-1.86)",
+     "eks (-1.70)",
+     "meroffentlighed (-1.70)",
+     "over for (-1.70)",
+     "ønskede (-1.70)"
+    ]
+   }
+  }
+ },
+ "authorityOnly": {
+  "right": 27,
+  "n": 50,
+  "acc": 0.54,
+  "p": 0.6663336663336663,
+  "words": [
+   "authority:Udlændingenævnet 50/50"
+  ]
+ }
+}
