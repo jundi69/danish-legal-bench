@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 526" width="760" height="526" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="760" height="526" fill="#ffffff"/>
+<text x="16" y="24" font-size="15" fill="#1a1a1a">Danish Legal Bench, pilot v0: share of 50 items answered as the authority decided</text>
+<text x="16" y="44" fill="#666666">One run per model. Dot: score; line: 95% interval. Dashed line: 50%, the score of always answering Ja (or Nej).</text>
+<line x1="300" y1="58" x2="300" y2="476" stroke="#e7e7e7"/>
+<text x="300" y="492" text-anchor="middle" fill="#666666">30%</text>
+<line x1="355.7142857142857" y1="58" x2="355.7142857142857" y2="476" stroke="#e7e7e7"/>
+<text x="355.7142857142857" y="492" text-anchor="middle" fill="#666666">40%</text>
+<line x1="411.42857142857144" y1="58" x2="411.42857142857144" y2="476" stroke="#e7e7e7"/>
+<text x="411.42857142857144" y="492" text-anchor="middle" fill="#666666">50%</text>
+<line x1="467.14285714285717" y1="58" x2="467.14285714285717" y2="476" stroke="#e7e7e7"/>
+<text x="467.14285714285717" y="492" text-anchor="middle" fill="#666666">60%</text>
+<line x1="522.8571428571429" y1="58" x2="522.8571428571429" y2="476" stroke="#e7e7e7"/>
+<text x="522.8571428571429" y="492" text-anchor="middle" fill="#666666">70%</text>
+<line x1="578.5714285714286" y1="58" x2="578.5714285714286" y2="476" stroke="#e7e7e7"/>
+<text x="578.5714285714286" y="492" text-anchor="middle" fill="#666666">80%</text>
+<line x1="634.2857142857143" y1="58" x2="634.2857142857143" y2="476" stroke="#e7e7e7"/>
+<text x="634.2857142857143" y="492" text-anchor="middle" fill="#666666">90%</text>
+<line x1="690" y1="58" x2="690" y2="476" stroke="#e7e7e7"/>
+<text x="690" y="492" text-anchor="middle" fill="#666666">100%</text>
+<text x="290" y="80" text-anchor="end" fill="#1a1a1a">anthropic/claude-fable-5.2</text>
+<line x1="570.9915538490361" y1="76" x2="665.7781452046961" y2="76" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="634.2857142857143" cy="76" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="671.7781452046961" y="80" fill="#666666">45/50</text>
+<text x="290" y="104" text-anchor="end" fill="#1a1a1a">openai/gpt-6-astra</text>
+<line x1="570.9915538490361" y1="100" x2="665.7781452046961" y2="100" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="634.2857142857143" cy="100" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="671.7781452046961" y="104" fill="#666666">45/50</text>
+<text x="290" y="128" text-anchor="end" fill="#1a1a1a">openai/gpt-6.1-sol</text>
+<line x1="570.9915538490361" y1="124" x2="665.7781452046961" y2="124" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="634.2857142857143" cy="124" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="671.7781452046961" y="128" fill="#666666">45/50</text>
+<text x="290" y="152" text-anchor="end" fill="#1a1a1a">anthropic/claude-sonnet-5.5</text>
+<line x1="531.133606070161" y1="148" x2="643.5492095540828" y2="148" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="600.8571428571429" cy="148" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.5492095540828" y="152" fill="#666666">42/50</text>
+<text x="290" y="176" text-anchor="end" fill="#1a1a1a">x-ai/grok-4.7</text>
+<line x1="518.4205058952283" y1="172" x2="635.5666819191861" y2="172" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="589.7142857142858" cy="172" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="641.5666819191861" y="176" fill="#666666">41/50</text>
+<text x="290" y="200" text-anchor="end" fill="#1a1a1a">anthropic/claude-opus-5.5</text>
+<line x1="505.93464113215373" y1="196" x2="627.3569188724312" y2="196" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="578.5714285714286" cy="196" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="633.3569188724312" y="200" fill="#666666">40/50</text>
+<text x="290" y="224" text-anchor="end" fill="#1a1a1a">google/gemini-4-carbon</text>
+<line x1="493.65274115872535" y1="220" x2="618.9431910360302" y2="220" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="567.4285714285716" cy="220" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624.9431910360302" y="224" fill="#666666">39/50, 6 no answer</text>
+<text x="290" y="248" text-anchor="end" fill="#1a1a1a">google/gemma-4-31b-it</text>
+<line x1="469.6309346327148" y1="244" x2="601.5737419423817" y2="244" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="545.1428571428571" cy="244" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="607.5737419423817" y="248" fill="#666666">37/50</text>
+<text x="290" y="272" text-anchor="end" fill="#1a1a1a">deepseek/deepseek-v4.1-flash-1214</text>
+<line x1="457.86427161520044" y1="268" x2="592.6447771500666" y2="268" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="534" cy="268" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="598.6447771500666" y="272" fill="#666666">36/50, 2 no answer</text>
+<text x="290" y="296" text-anchor="end" fill="#1a1a1a">google/gemini-4-hydrogen</text>
+<line x1="457.86427161520044" y1="292" x2="592.6447771500666" y2="292" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="534" cy="292" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="598.6447771500666" y="296" fill="#666666">36/50, 11 no answer</text>
+<text x="290" y="320" text-anchor="end" fill="#1a1a1a">openai/gpt-oss-120b</text>
+<line x1="457.86427161520044" y1="316" x2="592.6447771500666" y2="316" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="534" cy="316" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="598.6447771500666" y="320" fill="#666666">36/50</text>
+<text x="290" y="344" text-anchor="end" fill="#1a1a1a">qwen/qwen4-35b-a3b</text>
+<line x1="457.86427161520044" y1="340" x2="592.6447771500666" y2="340" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="534" cy="340" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="598.6447771500666" y="344" fill="#666666">36/50, 2 no answer</text>
+<text x="290" y="368" text-anchor="end" fill="#1a1a1a">moonshotai/kimi-k3.1-pro</text>
+<line x1="446.2465887404039" y1="364" x2="583.5668322150336" y2="364" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="522.8571428571429" cy="364" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="589.5668322150336" y="368" fill="#666666">35/50, 5 no answer</text>
+<text x="290" y="392" text-anchor="end" fill="#1a1a1a">mistralai/mistral-large-4-0</text>
+<line x1="423.4270247311188" y1="388" x2="564.9951406046598" y2="388" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="500.57142857142856" cy="388" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="570.9951406046598" y="392" fill="#666666">33/50, 2 no answer</text>
+<text x="290" y="416" text-anchor="end" fill="#1a1a1a">anthropic/claude-haiku-4.5</text>
+<line x1="412.2128169145394" y1="412" x2="555.5137206114098" y2="412" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="489.42857142857144" cy="412" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="561.5137206114098" y="416" fill="#666666">32/50</text>
+<text x="290" y="440" text-anchor="end" fill="#1a1a1a">z-ai/glm-5.4</text>
+<line x1="412.2128169145394" y1="436" x2="555.5137206114098" y2="436" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="489.42857142857144" cy="436" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="561.5137206114098" y="440" fill="#666666">32/50, 7 no answer</text>
+<text x="290" y="464" text-anchor="end" fill="#1a1a1a">danish-foundation-models/DFM-Mimir-v1.5-Micro</text>
+<line x1="357.93524840101935" y1="460" x2="506.3131500757825" y2="460" stroke="#888780" stroke-width="2" stroke-linecap="round"/>
+<circle cx="433.7142857142858" cy="460" r="5" fill="#888780" stroke="#ffffff" stroke-width="2"/>
+<text x="512.3131500757825" y="464" fill="#666666">27/50, 1 no answer</text>
+<line x1="411.42857142857144" y1="58" x2="411.42857142857144" y2="476" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="16" y="514" fill="#666666">"No answer": no final Ja/Nej, counted as wrong (all but one hit the 16,000-token output limit). Grey: run locally on one GPU.</text>
+</svg>

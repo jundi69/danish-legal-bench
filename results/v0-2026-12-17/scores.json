@@ -1,0 +1,1590 @@
+{
+ "run": "v0-2026-12-17",
+ "items": 50,
+ "after": null,
+ "models": [
+  {
+   "model": "anthropic/claude-fable-5.2",
+   "right": 45,
+   "n": 50,
+   "acc": 0.9,
+   "ci95": [
+    0.7863950966521162,
+    0.9565248760084288
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 16,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 17,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 12,
+     "n": 12
+    }
+   },
+   "saidJa": 28,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 3.0963679999999996
+  },
+  {
+   "model": "openai/gpt-6-astra",
+   "right": 45,
+   "n": 50,
+   "acc": 0.9,
+   "ci95": [
+    0.7863950966521162,
+    0.9565248760084288
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 18,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 16,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 26,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.9506399999999999
+  },
+  {
+   "model": "openai/gpt-6.1-sol",
+   "right": 45,
+   "n": 50,
+   "acc": 0.9,
+   "ci95": [
+    0.7863950966521162,
+    0.9565248760084288
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 18,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 16,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 26,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.21332800000000002
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5",
+   "right": 42,
+   "n": 50,
+   "acc": 0.84,
+   "ci95": [
+    0.7148551903823401,
+    0.9166267863791231
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 16,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 15,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 27,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.4889819999999999
+  },
+  {
+   "model": "x-ai/grok-4.7",
+   "right": 41,
+   "n": 50,
+   "acc": 0.82,
+   "ci95": [
+    0.6920368054529739,
+    0.902299172675462
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 17,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 14,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 10,
+     "n": 12
+    }
+   },
+   "saidJa": 26,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 2.4199184000000002
+  },
+  {
+   "model": "anthropic/claude-opus-5.5",
+   "right": 40,
+   "n": 50,
+   "acc": 0.8,
+   "ci95": [
+    0.6696262789551477,
+    0.8875637005402611
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 14,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 15,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 25,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 1.300744
+  },
+  {
+   "model": "google/gemini-4-carbon",
+   "right": 39,
+   "n": 50,
+   "acc": 0.78,
+   "ci95": [
+    0.6475818431054045,
+    0.8724621377569771
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 13,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 15,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 22,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 6,
+   "cost": 2.00276
+  },
+  {
+   "model": "google/gemma-4-31b-it",
+   "right": 37,
+   "n": 50,
+   "acc": 0.74,
+   "ci95": [
+    0.6044657801100008,
+    0.8412862034863261
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 13,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 16,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 8,
+     "n": 12
+    }
+   },
+   "saidJa": 34,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.016115315
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "right": 36,
+   "n": 50,
+   "acc": 0.72,
+   "ci95": [
+    0.5833461285401033,
+    0.8252598564231964
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 14,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 14,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 8,
+     "n": 12
+    }
+   },
+   "saidJa": 32,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 2,
+   "cost": 0.15201770399999998
+  },
+  {
+   "model": "google/gemini-4-hydrogen",
+   "right": 36,
+   "n": 50,
+   "acc": 0.72,
+   "ci95": [
+    0.5833461285401033,
+    0.8252598564231964
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 12,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 15,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 9,
+     "n": 12
+    }
+   },
+   "saidJa": 18,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 11,
+   "cost": 2.9858174999999996
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "right": 36,
+   "n": 50,
+   "acc": 0.72,
+   "ci95": [
+    0.5833461285401033,
+    0.8252598564231964
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 14,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 14,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 8,
+     "n": 12
+    }
+   },
+   "saidJa": 29,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.03714404999999999
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "right": 36,
+   "n": 50,
+   "acc": 0.72,
+   "ci95": [
+    0.5833461285401033,
+    0.8252598564231964
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 13,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 14,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 9,
+     "n": 12
+    }
+   },
+   "saidJa": 28,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 2,
+   "cost": 0.08043323999999999
+  },
+  {
+   "model": "moonshotai/kimi-k3.1-pro",
+   "right": 35,
+   "n": 50,
+   "acc": 0.7,
+   "ci95": [
+    0.562493877226366,
+    0.8089661091039063
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 16,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 10,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 9,
+     "n": 12
+    }
+   },
+   "saidJa": 18,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 5,
+   "cost": 3.5807940000000005
+  },
+  {
+   "model": "mistralai/mistral-large-4-0",
+   "right": 33,
+   "n": 50,
+   "acc": 0.66,
+   "ci95": [
+    0.5215356854148286,
+    0.7756323036493894
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 13,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 12,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 8,
+     "n": 12
+    }
+   },
+   "saidJa": 29,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 2,
+   "cost": 0.6803983789999999
+  },
+  {
+   "model": "anthropic/claude-haiku-4.5",
+   "right": 32,
+   "n": 50,
+   "acc": 0.64,
+   "ci95": [
+    0.5014076201030194,
+    0.7586143703281713
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 14,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 11,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 7,
+     "n": 12
+    }
+   },
+   "saidJa": 43,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.18061099999999997
+  },
+  {
+   "model": "z-ai/glm-5.4",
+   "right": 32,
+   "n": 50,
+   "acc": 0.64,
+   "ci95": [
+    0.5014076201030194,
+    0.7586143703281713
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 12,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 9,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 11,
+     "n": 12
+    }
+   },
+   "saidJa": 28,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 7,
+   "cost": 1.4444267999999998
+  },
+  {
+   "model": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "right": 27,
+   "n": 50,
+   "acc": 0.54,
+   "ci95": [
+    0.40398634328388083,
+    0.6703056539821737
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 11,
+     "n": 20
+    },
+    "Appeal boards": {
+     "right": 9,
+     "n": 18
+    },
+    "Ombudsmand": {
+     "right": 7,
+     "n": 12
+    }
+   },
+   "saidJa": 8,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 1,
+   "cost": 0
+  }
+ ],
+ "pairs": [
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "openai/gpt-6-astra",
+   "onlyA": 4,
+   "onlyB": 4,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "openai/gpt-6.1-sol",
+   "onlyA": 4,
+   "onlyB": 4,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 4,
+   "onlyB": 1,
+   "p": 0.375,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "x-ai/grok-4.7",
+   "onlyA": 6,
+   "onlyB": 2,
+   "p": 0.2890625,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "anthropic/claude-opus-5.5",
+   "onlyA": 6,
+   "onlyB": 1,
+   "p": 0.12500000000000006,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 6,
+   "onlyB": 0,
+   "p": 0.031250000000000014,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 10,
+   "onlyB": 2,
+   "p": 0.038574218750000014,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 9,
+   "onlyB": 0,
+   "p": 0.00390625,
+   "pHolm": 0.5
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 12,
+   "onlyB": 3,
+   "p": 0.03515625000000001,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 12,
+   "onlyB": 2,
+   "p": 0.012939453125000005,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 12,
+   "onlyB": 0,
+   "p": 0.0004882812500000003,
+   "pHolm": 0.06494140625000004
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 14,
+   "onlyB": 1,
+   "p": 0.0009765625000000009,
+   "pHolm": 0.1289062500000001
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 14,
+   "onlyB": 1,
+   "p": 0.0009765625000000009,
+   "pHolm": 0.1289062500000001
+  },
+  {
+   "a": "anthropic/claude-fable-5.2",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 21,
+   "onlyB": 3,
+   "p": 0.0002771615982055669,
+   "pHolm": 0.0376939773559571
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "openai/gpt-6.1-sol",
+   "onlyA": 0,
+   "onlyB": 0,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 6,
+   "onlyB": 3,
+   "p": 0.5078125,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "x-ai/grok-4.7",
+   "onlyA": 8,
+   "onlyB": 4,
+   "p": 0.3876953125000002,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "anthropic/claude-opus-5.5",
+   "onlyA": 7,
+   "onlyB": 2,
+   "p": 0.1796875,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 9,
+   "onlyB": 3,
+   "p": 0.14599609375000006,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 10,
+   "onlyB": 2,
+   "p": 0.038574218750000014,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 10,
+   "onlyB": 1,
+   "p": 0.01171875,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 11,
+   "onlyB": 1,
+   "p": 0.006347656250000002,
+   "pHolm": 0.7744140625000002
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 14,
+   "onlyB": 2,
+   "p": 0.004180908203125001,
+   "pHolm": 0.5309753417968751
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 16,
+   "onlyB": 3,
+   "p": 0.004425048828125002,
+   "pHolm": 0.5531311035156252
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 14,
+   "onlyB": 1,
+   "p": 0.0009765625000000009,
+   "pHolm": 0.1289062500000001
+  },
+  {
+   "a": "openai/gpt-6-astra",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 21,
+   "onlyB": 3,
+   "p": 0.0002771615982055669,
+   "pHolm": 0.0376939773559571
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 6,
+   "onlyB": 3,
+   "p": 0.5078125,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "x-ai/grok-4.7",
+   "onlyA": 8,
+   "onlyB": 4,
+   "p": 0.3876953125000002,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "anthropic/claude-opus-5.5",
+   "onlyA": 7,
+   "onlyB": 2,
+   "p": 0.1796875,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 9,
+   "onlyB": 3,
+   "p": 0.14599609375000006,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 10,
+   "onlyB": 2,
+   "p": 0.038574218750000014,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 11,
+   "onlyB": 2,
+   "p": 0.02246093750000001,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 10,
+   "onlyB": 1,
+   "p": 0.01171875,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 11,
+   "onlyB": 1,
+   "p": 0.006347656250000002,
+   "pHolm": 0.7744140625000002
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 14,
+   "onlyB": 2,
+   "p": 0.004180908203125001,
+   "pHolm": 0.5309753417968751
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 16,
+   "onlyB": 3,
+   "p": 0.004425048828125002,
+   "pHolm": 0.5531311035156252
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 14,
+   "onlyB": 1,
+   "p": 0.0009765625000000009,
+   "pHolm": 0.1289062500000001
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 21,
+   "onlyB": 3,
+   "p": 0.0002771615982055669,
+   "pHolm": 0.0376939773559571
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "x-ai/grok-4.7",
+   "onlyA": 5,
+   "onlyB": 4,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "anthropic/claude-opus-5.5",
+   "onlyA": 4,
+   "onlyB": 2,
+   "p": 0.6875000000000002,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 4,
+   "onlyB": 1,
+   "p": 0.375,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 10,
+   "onlyB": 5,
+   "p": 0.30175781250000033,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 7,
+   "onlyB": 1,
+   "p": 0.0703125,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 8,
+   "onlyB": 2,
+   "p": 0.10937500000000003,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 11,
+   "onlyB": 5,
+   "p": 0.210113525390625,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 8,
+   "onlyB": 2,
+   "p": 0.10937500000000003,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 8,
+   "onlyB": 1,
+   "p": 0.03906249999999999,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 10,
+   "onlyB": 1,
+   "p": 0.01171875,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 14,
+   "onlyB": 4,
+   "p": 0.030883789062499986,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 12,
+   "onlyB": 2,
+   "p": 0.012939453125000005,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 21,
+   "onlyB": 6,
+   "p": 0.0059246122837066685,
+   "pHolm": 0.7287273108959202
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "anthropic/claude-opus-5.5",
+   "onlyA": 6,
+   "onlyB": 5,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 8,
+   "onlyB": 6,
+   "p": 0.7905273437500007,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 9,
+   "onlyB": 5,
+   "p": 0.42395019531250017,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 8,
+   "onlyB": 3,
+   "p": 0.22656250000000008,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 11,
+   "onlyB": 6,
+   "p": 0.33230590820312483,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 11,
+   "onlyB": 6,
+   "p": 0.33230590820312483,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 9,
+   "onlyB": 4,
+   "p": 0.2668457031250001,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 10,
+   "onlyB": 4,
+   "p": 0.17956542968750006,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 10,
+   "onlyB": 2,
+   "p": 0.038574218750000014,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 13,
+   "onlyB": 4,
+   "p": 0.049041748046875,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 12,
+   "onlyB": 3,
+   "p": 0.03515625000000001,
+   "pHolm": 1
+  },
+  {
+   "a": "x-ai/grok-4.7",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 20,
+   "onlyB": 6,
+   "p": 0.009355306625366232,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "google/gemini-4-carbon",
+   "onlyA": 4,
+   "onlyB": 3,
+   "p": 0.9999999999999998,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 9,
+   "onlyB": 6,
+   "p": 0.6072387695312507,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 7,
+   "onlyB": 3,
+   "p": 0.3437500000000002,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 8,
+   "onlyB": 4,
+   "p": 0.3876953125000002,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 10,
+   "onlyB": 6,
+   "p": 0.4544982910156251,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 9,
+   "onlyB": 5,
+   "p": 0.42395019531250017,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 9,
+   "onlyB": 4,
+   "p": 0.2668457031250001,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 9,
+   "onlyB": 2,
+   "p": 0.0654296875,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 14,
+   "onlyB": 6,
+   "p": 0.11531829833984368,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 12,
+   "onlyB": 4,
+   "p": 0.07681274414062503,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-opus-5.5",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 18,
+   "onlyB": 5,
+   "p": 0.010622024536132809,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 9,
+   "onlyB": 7,
+   "p": 0.8036193847656257,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 7,
+   "onlyB": 4,
+   "p": 0.5488281250000002,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 5,
+   "onlyB": 2,
+   "p": 0.453125,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 10,
+   "onlyB": 7,
+   "p": 0.6290588378906247,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 8,
+   "onlyB": 5,
+   "p": 0.5810546875000004,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 9,
+   "onlyB": 5,
+   "p": 0.42395019531250017,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 10,
+   "onlyB": 4,
+   "p": 0.17956542968750006,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 13,
+   "onlyB": 6,
+   "p": 0.16706848144531256,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 12,
+   "onlyB": 5,
+   "p": 0.14346313476562494,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-carbon",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 19,
+   "onlyB": 7,
+   "p": 0.028959274291992236,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 7,
+   "onlyB": 6,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 9,
+   "onlyB": 8,
+   "p": 0.9999999999999998,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 9,
+   "onlyB": 8,
+   "p": 0.9999999999999998,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 6,
+   "onlyB": 5,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 11,
+   "onlyB": 9,
+   "p": 0.823802947998046,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 9,
+   "onlyB": 5,
+   "p": 0.42395019531250017,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 9,
+   "onlyB": 4,
+   "p": 0.2668457031250001,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 9,
+   "onlyB": 4,
+   "p": 0.2668457031250001,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 20,
+   "onlyB": 10,
+   "p": 0.098737146705389,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "google/gemini-4-hydrogen",
+   "onlyA": 6,
+   "onlyB": 6,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 6,
+   "onlyB": 6,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 6,
+   "onlyB": 6,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 8,
+   "onlyB": 7,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 4,
+   "onlyB": 1,
+   "p": 0.375,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 8,
+   "onlyB": 4,
+   "p": 0.3876953125000002,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 9,
+   "onlyB": 5,
+   "p": 0.42395019531250017,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 20,
+   "onlyB": 11,
+   "p": 0.14961278438568135,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 9,
+   "onlyB": 9,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 7,
+   "onlyB": 7,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 8,
+   "onlyB": 7,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 10,
+   "onlyB": 7,
+   "p": 0.6290588378906247,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 13,
+   "onlyB": 9,
+   "p": 0.5234670639038079,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 11,
+   "onlyB": 7,
+   "p": 0.4806823730468743,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemini-4-hydrogen",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 18,
+   "onlyB": 9,
+   "p": 0.12207812070846547,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 9,
+   "onlyB": 9,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 11,
+   "onlyB": 10,
+   "p": 0.9999999999999996,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 9,
+   "onlyB": 6,
+   "p": 0.6072387695312507,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 10,
+   "onlyB": 6,
+   "p": 0.4544982910156251,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 12,
+   "onlyB": 8,
+   "p": 0.503444671630859,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 20,
+   "onlyB": 11,
+   "p": 0.14961278438568135,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "moonshotai/kimi-k3.1-pro",
+   "onlyA": 7,
+   "onlyB": 6,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 8,
+   "onlyB": 5,
+   "p": 0.5810546875000004,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 11,
+   "onlyB": 7,
+   "p": 0.4806823730468743,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 8,
+   "onlyB": 4,
+   "p": 0.3876953125000002,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 18,
+   "onlyB": 9,
+   "p": 0.12207812070846547,
+   "pHolm": 1
+  },
+  {
+   "a": "moonshotai/kimi-k3.1-pro",
+   "b": "mistralai/mistral-large-4-0",
+   "onlyA": 9,
+   "onlyB": 7,
+   "p": 0.8036193847656257,
+   "pHolm": 1
+  },
+  {
+   "a": "moonshotai/kimi-k3.1-pro",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 14,
+   "onlyB": 11,
+   "p": 0.6900379657745364,
+   "pHolm": 1
+  },
+  {
+   "a": "moonshotai/kimi-k3.1-pro",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 8,
+   "onlyB": 5,
+   "p": 0.5810546875000004,
+   "pHolm": 1
+  },
+  {
+   "a": "moonshotai/kimi-k3.1-pro",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 14,
+   "onlyB": 6,
+   "p": 0.11531829833984368,
+   "pHolm": 1
+  },
+  {
+   "a": "mistralai/mistral-large-4-0",
+   "b": "anthropic/claude-haiku-4.5",
+   "onlyA": 8,
+   "onlyB": 7,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "mistralai/mistral-large-4-0",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 8,
+   "onlyB": 7,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "mistralai/mistral-large-4-0",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 18,
+   "onlyB": 12,
+   "p": 0.36159460805356514,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-haiku-4.5",
+   "b": "z-ai/glm-5.4",
+   "onlyA": 9,
+   "onlyB": 9,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-haiku-4.5",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 21,
+   "onlyB": 16,
+   "p": 0.5113757815852301,
+   "pHolm": 1
+  },
+  {
+   "a": "z-ai/glm-5.4",
+   "b": "danish-foundation-models/DFM-Mimir-v1.5-Micro@8a6ff8b",
+   "onlyA": 15,
+   "onlyB": 10,
+   "p": 0.42435622215271007,
+   "pHolm": 1
+  }
+ ]
+}

@@ -7,9 +7,11 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 - **Model-free keyword leak test** (adapted from Multi-Legal-Bench, Ovcharov 2026, arXiv 2605.29738). `tools/leak_scan.mjs` looks for answer words (ja, nej, indstilling) in what a model is shown, then trains a keyword classifier on all items but one and tests it on the one left out, with a permutation test for significance. Checked first on a planted leak: one sentence giving the answer away, added to 40 of the 50 items, was caught at 46/50 (p = 0.005). On pilot v0 (one run, 1,000 permutations), no test of 36 was significant after allowing for the number of tests; the lowest single p-value was 0.04, Ombudsman items with 20 keywords. Results: `checks/leak_scan_v0.json`.
   - **Finding:** 5 of the 12 Ombudsman items are access-to-documents (meroffentlighed) cases, and all 5 are Nej. That is a topic imbalance, not wording that gives the answer away, but a model that knows the Ombudsman rarely criticises such refusals gains from it. When the set grows, balance Ja and Nej within each topic.
 
+- **First model scores** (2026-12-17, one run each, 17 models; paired statistics from Multi-Legal-Bench: McNemar's exact test with Holm correction). Results and caveats in the README, raw answers in `results/v0-2026-12-17/`.
+
 ## Next
 
-1. **Model scores** with paired statistics (paired test from Multi-Legal-Bench: McNemar's exact test with Holm correction across model pairs). `tools/run_models.mjs` and `tools/score_models.mjs`.
+1. **Repeat runs and DFM's larger Mimir models.** One run per model so far; repeat runs measure run-to-run variation. Mimir v1.5, v1.8, v1.8-Mini and the original Mimir are HrmTextForCausalLM checkpoints that need HRM-Text's runtime or DFM's patched llama.cpp.
 2. **Human baseline** (Vals Legal AI Report, which tested legal AI tools against a group of lawyers; BenGER, which timed human-written solutions). A law student or lawyer answers all items without the source decisions. Doubles as the expert review: every disagreement with the key is either a weak item or a wrong key.
 3. **Expert partners** (LegalBench was built with legal professionals; LEXam with the Swiss Federal Supreme Court and universities). Candidates in Denmark: legal-AI researchers at the University of Copenhagen's law faculty, and its NLP group, which built LexGLUE and a Danish legal language model.
 

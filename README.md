@@ -4,7 +4,7 @@ Can a language model reach the same result as a Danish authority, given the fact
 
 Danish Legal Bench tests this on recent Danish tax and administrative-law decisions: binding answers from Skatterådet, rulings from appeal boards such as Ankestyrelsen, and statements from Folketingets Ombudsmand. Every case is taken from Retsinformation's open data and was decided on or after 2025-07-01, after the cut-off of the largest open Danish training corpus.
 
-**Status: pilot v0.** 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer. No model has been scored yet. Treat it as a method demonstration, not a leaderboard.
+**Status: pilot v0.** 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer. A first scoring run of 17 models is [below](#first-results). Treat it as a method demonstration, not a leaderboard.
 
 ## Why
 
@@ -48,6 +48,22 @@ Every figure below is one run, by Claude Opus 5.5 subagents, on these 50 items.
 
 Outputs of every check: `checks/`. Score a check with `node tools/score_checks.mjs <key outputs...> --blind <no-context output>`.
 
+## First results
+
+![Share of the 50 pilot items each model answered as the authority decided, with 95% intervals](results/v0-2026-12-17/scores.svg)
+
+One run per model on 17 December 2026, all with the same Danish prompt (`prompts/prompts_p1.jsonl`). Sixteen models ran through Prime Intellect's inference API with their default sampling settings and up to 16,000 output tokens. DFM-Mimir-v1.5-Micro ran on one A100 GPU with DFM's own Transformers runtime and greedy decoding. Every raw answer is in `results/v0-2026-12-17/`.
+
+What this pilot run shows, and what it does not:
+
+- **The task is not solved.** The best scores are 45 of 50 (Claude Fable 5.2, GPT-6 Astra, GPT-6.1 Sol); the other API models scored 32 to 42.
+- **It does not rank the models.** With 50 items a 95% interval spans about ±11 points. Of the 136 model pairs, only three differences survive a paired test with correction for multiple comparisons (McNemar's exact test, Holm): each of the three top models against Mimir Micro.
+- **Models lean towards the applicant.** Pooled over the 16 API models, answers were right 83% of the time when the authority's answer was Ja and 69% when it was Nej. Of the seven items that at least 10 of the 16 models got wrong, six are Nej cases. Four of those seven keys were rechecked against the decisions' own wording and hold; two others were already flagged as borderline when the items were drafted. Claude Haiku 4.5 is the extreme case: 25 of 25 Ja items right, 7 of 25 Nej items.
+- **Some models ran out of room before answering.** Seven models reached the 16,000-token limit without a final answer on 2 to 11 items, which counts as wrong. Gemini 4 Hydrogen, for example, scored 36 of 50 but got 36 of the 39 items it answered.
+- **DFM's smallest Mimir model is at chance.** Mimir v1.5 Micro (311M parameters) answered Nej to 41 of 50 items and scored 27. DFM's larger Mimir models use a different runtime and are not scored yet.
+
+Specific to this run: Claude models drafted and checked the items, so Claude scores may be flattered. GPT-6.2 Sol and GPT-6.3 Astra were listed by the provider but not served on the day, so GPT-6.1 Sol and GPT-6 Astra stand in; the failed attempts are kept in `results/v0-2026-12-17/failed/`. Claude Haiku 5.5 was not available, so Haiku 4.5 stands in. Most models' training cutoffs fall inside the period the items cover, so some may have seen the decisions; scores are not adjusted for that.
+
 ## Limits
 
 - The items were drafted and checked by models from one family, which may later be scored on them. That is no substitute for review by a lawyer.
@@ -57,21 +73,23 @@ Outputs of every check: `checks/`. Score a check with `node tools/score_checks.m
 
 ## Scoring models
 
-Models are asked through OpenRouter with one fixed Danish prompt (see `--dry`) and must end with "Svar: Ja" or "Svar: Nej". Every raw answer is saved, failures included. An unparsed answer or an error counts as wrong.
+Models get one fixed Danish prompt (see `--dry`) and must end with "Svar: Ja" or "Svar: Nej". Every raw answer is saved, failures included. An answer without a final Ja or Nej, or an error, counts as wrong.
 
 ```bash
 node tools/run_models.mjs --dry                                     # show the prompt and the token estimate
-node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.2-sol --run v0-2026-12-17
+node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.1-sol --run v0-2026-12-17
 node tools/score_models.mjs results/v0-2026-12-17                   # accuracy, 95% intervals, paired tests
+node tools/plot_scores.mjs results/v0-2026-12-17                    # the chart above
+node tools/prime_sandbox_mimir.mjs                                  # Mimir Micro on a rented GPU
 ```
 
-The key is read from `OPENROUTER_API_KEY` or `~/.config/danish-legal-bench/openrouter.key`. `score_models.mjs --after <date>` keeps only items published after a model's training cutoff.
+API models run through Prime Intellect's inference API by default, or OpenRouter with `--provider openrouter`; the key is read from `PRIME_API_KEY` / `OPENROUTER_API_KEY` or from `~/.config/danish-legal-bench/<provider>.key`. Model IDs are checked against the provider's list, and the cost is estimated, before anything is sent. `score_models.mjs --after <date>` keeps only items published after a given date, for a model's training cutoff.
 
 ## Next steps
 
 1. Review of all 50 items by a Danish lawyer.
-2. Score a first set of models, open and closed, Danish and general.
-3. Grow the set with each month's new decisions, and add a hidden test split.
+2. Repeat runs to measure run-to-run variation, and score DFM's larger Mimir models.
+3. Grow the set with each month's new decisions, balance Ja and Nej within each topic, and add a hidden test split.
 
 The full list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
 
