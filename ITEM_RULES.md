@@ -64,3 +64,4 @@ Two fresh model passes that did not draft the items, both reported as model chec
 
 - Items are drafted and checked by models from the same family that may later be scored; a lawyer's review is still needed.
 - "Unseen" means unseen by Dynaword-trained models; models with later cutoffs are scored only on items published after their cutoff.
+- Topic imbalance in pilot v0, found by the keyword leak test (`tools/leak_scan.mjs`, 2026-12-17): 5 of the 12 Ombudsman items are access-to-documents (meroffentlighed) cases, and all 5 are keyed Nej. No wording gives the answer away, and no scan was significant after allowing for 36 scans, but a model that knows the Ombudsman rarely criticises meroffentlighed refusals gains 5 items cheaply. Left as is in v0. From the next version: balance Ja and Nej within each authority and each topic, and recheck with the leak test.
