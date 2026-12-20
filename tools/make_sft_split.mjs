@@ -1,7 +1,7 @@
 // Turn supervised training items (from tools/add_reasoning.mjs) into a training and a validation file.
 //
-//   1. Drop items whose facts overlap a test item's facts: 30% or more of the test item's 5-word runs appear in the
-//      training item. This catches a series on the same issue that the question filter misses (e.g. a training
+//   1. Drop items whose facts overlap a test item's facts: 30% or more of either item's 5-word runs appear in the
+//      other. This catches a series on the same issue that the question filter misses (e.g. a training
 //      decision on the same mink-compensation case as a test item).
 //   2. Group near-identical items from different decisions (question word Jaccard >= 0.75, or 50%+ shared 5-word runs
 //      in the facts) and keep one per group, so a series of decisions on one issue counts once; then at most 3 items per decision.
@@ -37,7 +37,7 @@ let items = read(IN).map((it) => ({ ...it, _r: runs5(it.context), _w: words(it.q
 stats.in = items.length;
 
 const test = read(TEST).map((it) => runs5(it.context));
-items = items.filter((it) => !test.some((t) => share(t, it._r) >= 0.3));
+items = items.filter((it) => !test.some((t) => share(t, it._r) >= 0.3 || share(it._r, t) >= 0.3));
 stats.afterTestOverlap = items.length;
 
 const reps = [];

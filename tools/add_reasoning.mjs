@@ -7,8 +7,9 @@
 //   - the recommended answer is missing or differs from the council's answer (the key), so a target never argues
 //     for the wrong outcome,
 //   - the reasoning only points to another question's reasoning and that cannot be resolved (a short pointer such as
-//     "Se begrundelsen under spørgsmål 1" is replaced by question 1's reasoning),
-//   - the reasoning states two or more amounts ("1.250.000 kr.") found in neither the facts nor the law: the target
+//     "Se begrundelsen under spørgsmål 1" is replaced by question 1's reasoning plus its own remaining sentences, if question 1 was
+//     recommended the same way),
+//   - the reasoning states three or more distinct amounts ("1.250.000 kr.") found in neither the facts nor the law: the target
 //     would teach asserting facts the prompt does not give,
 //   - --exclude-near is given and the item's question is near-identical (word Jaccard >= 0.75, the same test as
 //     build_auto_items --balanced) to a question there, or its facts are identical: keeps test questions out of training.
@@ -80,11 +81,13 @@ for (const it of read(IN)) {
   const ptr = r.reasoning.length < 400 && r.reasoning.match(POINTER);
   if (ptr) {
     const other = reasoningFor(text, Number(ptr[4]));
-    if (!other || !other.reasoning || other.reasoning.length < 400) { stats.pointerDropped++; continue; }
-    r.reasoning = other.reasoning; stats.pointerResolved++;
+    // Only when that question was recommended the same way, else the target would argue the opposite outcome.
+    if (!other || !other.reasoning || other.reasoning.length < 400 || other.recommended !== it.options[it.answer]) { stats.pointerDropped++; continue; }
+    const own = r.reasoning.split(/(?<=\.)\s+/).filter((x) => !POINTER.test(x)).join(' ').trim(); // keep this question's own sentences
+    r.reasoning = own ? `${other.reasoning}\n${own}` : other.reasoning; stats.pointerResolved++;
   }
   const given = it.context + '\n' + (it.rules || '');
-  if ((r.reasoning.match(AMOUNT) || []).filter((a) => !given.includes(a)).length >= 2) { stats.unseenAmounts++; continue; }
+  if (new Set((r.reasoning.match(AMOUNT) || []).filter((a) => !given.includes(a))).size >= 3) { stats.unseenAmounts++; continue; }
   if (!r.recommended) { stats.noRecommendation++; continue; }
   if (r.recommended !== it.options[it.answer]) { stats.disagrees++; continue; }
   let reasoning = r.reasoning;
