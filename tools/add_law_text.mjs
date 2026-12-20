@@ -1,0 +1,71 @@
+// Add the statute text a binding answer cites to each automatic item, as its `rules`, for a "with law" test.
+//
+// In a binding answer, "Lovgrundlag, forarbejder og praksis" has one block per question ("## Spørgsmål N", or a
+// block shared by several questions: "Spørgsmål 1 og 2", "1, 2 og 3", "1-3", "1a og 1b"). Inside it, the text after
+// a "Lovgrundlag" line is the quoted law; it ends where "Forarbejder", "Praksis", "Bemærkninger" or the next block
+// starts. Only that law text is kept: preparatory works and practice are left out, because practice summarises other
+// rulings and their outcomes. Items whose decision has no such block are left out and counted.
+//
+//   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 8000]
+import fs from 'node:fs';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const args = process.argv.slice(2);
+const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+const IN = args.find((a) => a.endsWith('.jsonl') && args[args.indexOf(a) - 1] !== '--out');
+const OUT = opt('--out', IN.replace(/\.jsonl$/, '_law.jsonl'));
+const MAX = Number(opt('--max-chars', 8000));
+const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|indstill|bekræfte[rs]?\b|nærværende/i;
+
+// Question numbers a block heading covers: "Spørgsmål 2", "Spørgsmål 1 og 2", "Spørgsmål 1, 2 og 3", "Spørgsmål 1-3".
+function covers(heading) {
+  const m = heading.match(/^Spørgsmål\s+(.+)$/i);
+  if (!m) return [];
+  const nums = new Set();
+  for (const part of m[1].split(/,|\bog\b/)) {
+    const r = part.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/);
+    if (r) for (let k = +r[1]; k <= +r[2]; k++) nums.add(k);
+    else { const n = part.trim().match(/^(\d+)/); if (n) nums.add(+n[1]); }
+  }
+  return [...nums];
+}
+
+function lawFor(text, q, depth = 0) {
+  const start = text.search(/^(## )?Lovgrundlag, forarbejder og praksis/m);
+  if (start < 0) return '';
+  const part = text.slice(start);
+  const blocks = [...part.matchAll(/^## (Spørgsmål[^\n]*)$/gm)];
+  for (let b = 0; b < blocks.length; b++) {
+    if (!covers(blocks[b][1]).includes(q)) continue;
+    const body = part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
+    const lg = body.search(/^(## )?Lovgrundlag\s*$/m);
+    if (lg < 0) return '';
+    const after = body.slice(lg).replace(/^(## )?Lovgrundlag\s*\n/, '');
+    const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal)/m);
+    const law = (end < 0 ? after : after.slice(0, end)).replace(/^## /gm, '').trim();
+    // A block that only says "Se under spørgsmål N" gets question N's law.
+    const ref = law.match(/^Se (under|ovenfor under) spørgsmål (\d+)\.?$/i);
+    if (ref) return depth < 3 ? lawFor(text, +ref[2], depth + 1) : '';
+    return law;
+  }
+  return '';
+}
+
+const items = fs.readFileSync(IN, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const stats = { items: items.length, withLaw: 0, none: 0, truncated: 0, leakWords: 0 };
+const out = items.map((it) => {
+  const stem = it.source_eli.replace(/^eli\//, '').replaceAll('/', '_');
+  const t = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
+  const q = Number(it.id.match(/-(\d+)$/)[1]);
+  // "(Skattestyrelsens fremhævelse)" marks the tax agency's own emphasis, a hint at what it found decisive.
+  let law = lawFor(t, q).replace(/\s*\(Skattestyrelsens fremhævelse(r)?\)/g, '');
+  if (!law) { stats.none++; return null; }
+  if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
+  if (LEAK.test(law)) stats.leakWords++;
+  stats.withLaw++;
+  return { ...it, rules: law };
+});
+// Items whose decision gives no law text for the question are left out of the "with law" set.
+fs.writeFileSync(OUT, out.filter(Boolean).map((it) => JSON.stringify(it)).join('\n') + '\n');
+console.log(JSON.stringify(stats));
+console.log(`wrote ${OUT.replace(ROOT, '')}`);

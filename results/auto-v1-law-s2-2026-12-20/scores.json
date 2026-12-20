@@ -1,0 +1,75 @@
+{
+ "run": "auto-v1-law-s2-2026-12-20",
+ "items": 110,
+ "after": null,
+ "models": [
+  {
+   "model": "google/gemma-4-31b-it",
+   "right": 57,
+   "n": 110,
+   "acc": 0.5181818181818182,
+   "ci95": [
+    0.42577772382313195,
+    0.6093588167736271
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 57,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 70,
+   "missing": 19,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.04112524499999998
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "right": 55,
+   "n": 110,
+   "acc": 0.5,
+   "ci95": [
+    0.40815075723076516,
+    0.5918492427692348
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 55,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 50,
+   "missing": 19,
+   "errors": 0,
+   "unparsed": 6,
+   "cost": 0.182582136
+  }
+ ],
+ "pairs": [
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 16,
+   "onlyB": 14,
+   "p": 0.8555355519056327,
+   "pHolm": 0.8555355519056327
+  }
+ ]
+}

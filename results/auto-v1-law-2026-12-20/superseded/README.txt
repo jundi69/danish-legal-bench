@@ -1,0 +1,1 @@
+Answers to 11 items whose law text changed when tools/add_law_text.mjs was fixed on 2026-12-20 (pointer "Se under spørgsmål N" resolved, Den juridiske vejledning cut, ## markers removed; 2026_9969-4 dropped). Kept as a log; not scored.

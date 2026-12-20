@@ -1,0 +1,188 @@
+{
+  "runs": [
+    "auto-v1-2026-12-20",
+    "auto-v1-nofacts-2026-12-20"
+  ],
+  "models": {
+    "anthropic__claude-sonnet-5.5": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 67,
+          "pct": 60.9,
+          "unparsed": 0,
+          "saidJa": 56,
+          "rightOnJa": "34/55",
+          "rightOnNej": "33/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 54,
+          "pct": 49.1,
+          "unparsed": 0,
+          "saidJa": 63,
+          "rightOnJa": "31/55",
+          "rightOnNej": "23/55",
+          "vsFirst": {
+            "gained": 13,
+            "lost": 26,
+            "p": 0.0533,
+            "pHolm": 0.2665
+          }
+        }
+      ]
+    },
+    "deepseek__deepseek-v4-pro": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 63,
+          "pct": 57.3,
+          "unparsed": 0,
+          "saidJa": 50,
+          "rightOnJa": "29/55",
+          "rightOnNej": "34/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 62,
+          "pct": 56.4,
+          "unparsed": 0,
+          "saidJa": 61,
+          "rightOnJa": "34/55",
+          "rightOnNej": "28/55",
+          "vsFirst": {
+            "gained": 21,
+            "lost": 22,
+            "p": 1,
+            "pHolm": 1
+          }
+        }
+      ]
+    },
+    "google__gemma-4-31b-it": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 61,
+          "pct": 55.5,
+          "unparsed": 0,
+          "saidJa": 90,
+          "rightOnJa": "48/55",
+          "rightOnNej": "13/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 56,
+          "pct": 50.9,
+          "unparsed": 0,
+          "saidJa": 83,
+          "rightOnJa": "42/55",
+          "rightOnNej": "14/55",
+          "vsFirst": {
+            "gained": 14,
+            "lost": 19,
+            "p": 0.4869,
+            "pHolm": 1
+          }
+        }
+      ]
+    },
+    "openai__gpt-6.1-sol": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 83,
+          "pct": 75.5,
+          "unparsed": 0,
+          "saidJa": 58,
+          "rightOnJa": "43/55",
+          "rightOnNej": "40/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 69,
+          "pct": 62.7,
+          "unparsed": 1,
+          "saidJa": 55,
+          "rightOnJa": "35/55",
+          "rightOnNej": "34/55",
+          "vsFirst": {
+            "gained": 12,
+            "lost": 26,
+            "p": 0.0336,
+            "pHolm": 0.2016
+          }
+        }
+      ]
+    },
+    "openai__gpt-oss-120b": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 58,
+          "pct": 52.7,
+          "unparsed": 0,
+          "saidJa": 71,
+          "rightOnJa": "37/55",
+          "rightOnNej": "21/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 56,
+          "pct": 50.9,
+          "unparsed": 1,
+          "saidJa": 67,
+          "rightOnJa": "34/55",
+          "rightOnNej": "22/55",
+          "vsFirst": {
+            "gained": 17,
+            "lost": 19,
+            "p": 0.8679,
+            "pHolm": 1
+          }
+        }
+      ]
+    },
+    "qwen__qwen4-35b-a3b": {
+      "n": 110,
+      "runs": [
+        {
+          "run": "auto-v1-2026-12-20",
+          "correct": 66,
+          "pct": 60,
+          "unparsed": 5,
+          "saidJa": 66,
+          "rightOnJa": "39/55",
+          "rightOnNej": "27/55",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-nofacts-2026-12-20",
+          "correct": 53,
+          "pct": 48.2,
+          "unparsed": 2,
+          "saidJa": 57,
+          "rightOnJa": "28/55",
+          "rightOnNej": "25/55",
+          "vsFirst": {
+            "gained": 14,
+            "lost": 27,
+            "p": 0.0596,
+            "pHolm": 0.2665
+          }
+        }
+      ]
+    }
+  }
+}

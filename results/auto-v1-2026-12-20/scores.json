@@ -1,0 +1,768 @@
+{
+ "run": "auto-v1-2026-12-20",
+ "items": 110,
+ "after": null,
+ "models": [
+  {
+   "model": "openai/gpt-6.1-sol",
+   "right": 83,
+   "n": 110,
+   "acc": 0.7545454545454545,
+   "ci95": [
+    0.6664346908368605,
+    0.8254768775177657
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 83,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 58,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.7746919999999998
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5",
+   "right": 67,
+   "n": 110,
+   "acc": 0.6090909090909091,
+   "ci95": [
+    0.5156976365529585,
+    0.6951216070275956
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 67,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 56,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 1.681896
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "right": 66,
+   "n": 110,
+   "acc": 0.6,
+   "ci95": [
+    0.506568730082792,
+    0.6866822431993825
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 66,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 66,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 5,
+   "cost": 0.2784142200000001
+  },
+  {
+   "model": "deepseek/deepseek-v4-pro",
+   "right": 63,
+   "n": 110,
+   "acc": 0.5727272727272728,
+   "ci95": [
+    0.4793675269277536,
+    0.6611786354592825
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 63,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 50,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.52874831
+  },
+  {
+   "model": "google/gemma-4-31b-it",
+   "right": 61,
+   "n": 110,
+   "acc": 0.5545454545454546,
+   "ci95": [
+    0.46138519294934005,
+    0.644024428840937
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 61,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 90,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.05286120000000001
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "right": 58,
+   "n": 110,
+   "acc": 0.5272727272727272,
+   "ci95": [
+    0.4346352821640567,
+    0.6180695287310817
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 58,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 71,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.12107768999999999
+  },
+  {
+   "model": "nvidia/nemotron-3-nano-30b-a3b",
+   "right": 57,
+   "n": 110,
+   "acc": 0.5181818181818182,
+   "ci95": [
+    0.42577772382313195,
+    0.6093588167736271
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 57,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 60,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.03763176
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "right": 57,
+   "n": 110,
+   "acc": 0.5181818181818182,
+   "ci95": [
+    0.42577772382313195,
+    0.6093588167736271
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 57,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 65,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 3,
+   "cost": 0.08147296000000005
+  },
+  {
+   "model": "google/gemma-4-26b-a4b-it",
+   "right": 54,
+   "n": 110,
+   "acc": 0.4909090909090909,
+   "ci95": [
+    0.3993812926379583,
+    0.5830504370636622
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 54,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 77,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.0383587
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "right": 53,
+   "n": 110,
+   "acc": 0.4818181818181818,
+   "ci95": [
+    0.3906411832263729,
+    0.5742222761768682
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 53,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 45,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 22,
+   "cost": 0.5571942
+  },
+  {
+   "model": "qwen/qwen3.5-9b",
+   "right": 53,
+   "n": 110,
+   "acc": 0.4818181818181818,
+   "ci95": [
+    0.3906411832263729,
+    0.5742222761768682
+   ],
+   "byGroup": {
+    "Skatterådet": {
+     "right": 53,
+     "n": 110
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 60,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.023561881000000007
+  }
+ ],
+ "pairs": [
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 27,
+   "onlyB": 11,
+   "p": 0.013852965261321473,
+   "pHolm": 0.6372364020207878
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 24,
+   "onlyB": 7,
+   "p": 0.0033268928527832005,
+   "pHolm": 0.15636396408081044
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 30,
+   "onlyB": 10,
+   "p": 0.0022214337732293695,
+   "pHolm": 0.10662882111500974
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 31,
+   "onlyB": 9,
+   "p": 0.0006795482549932794,
+   "pHolm": 0.03329786449467069
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 34,
+   "onlyB": 9,
+   "p": 0.00017015517460095038,
+   "pHolm": 0.00867791390464847
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 36,
+   "onlyB": 10,
+   "p": 0.00015641720852954634,
+   "pHolm": 0.00813369484353641
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 38,
+   "onlyB": 12,
+   "p": 0.0003058640016035938,
+   "pHolm": 0.01529320008017969
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 38,
+   "onlyB": 9,
+   "p": 0.000024904030624384,
+   "pHolm": 0.001319913623092352
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 35,
+   "onlyB": 5,
+   "p": 0.0000013826120266458015,
+   "pHolm": 0.00007604366146551908
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 40,
+   "onlyB": 10,
+   "p": 0.000023861331676755448,
+   "pHolm": 0.0012885119105447943
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 20,
+   "onlyB": 19,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 21,
+   "onlyB": 17,
+   "p": 0.627102570157148,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 27,
+   "onlyB": 21,
+   "p": 0.47087901362171275,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 24,
+   "onlyB": 15,
+   "p": 0.19959086691960765,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 22,
+   "onlyB": 12,
+   "p": 0.12144948495551966,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 26,
+   "onlyB": 16,
+   "p": 0.16414940178310627,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 28,
+   "onlyB": 15,
+   "p": 0.06599403445579827,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 25,
+   "onlyB": 11,
+   "p": 0.028816719655878884,
+   "pHolm": 1
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 32,
+   "onlyB": 18,
+   "p": 0.0649086470722718,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 17,
+   "onlyB": 14,
+   "p": 0.7201001318171616,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 20,
+   "onlyB": 15,
+   "p": 0.4995598332025133,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 21,
+   "onlyB": 13,
+   "p": 0.22948101302608892,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 27,
+   "onlyB": 18,
+   "p": 0.23269319190831078,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 28,
+   "onlyB": 19,
+   "p": 0.2429602172833246,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 25,
+   "onlyB": 13,
+   "p": 0.07295138851623029,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 24,
+   "onlyB": 11,
+   "p": 0.04095959151163721,
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 27,
+   "onlyB": 14,
+   "p": 0.05958388801809672,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 25,
+   "onlyB": 23,
+   "p": 0.8854334972865153,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 20,
+   "onlyB": 15,
+   "p": 0.4995598332025133,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 26,
+   "onlyB": 20,
+   "p": 0.4613911821367647,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 28,
+   "onlyB": 22,
+   "p": 0.47988766169832464,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 27,
+   "onlyB": 18,
+   "p": 0.23269319190831078,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 27,
+   "onlyB": 17,
+   "p": 0.1741711472707263,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 26,
+   "onlyB": 16,
+   "p": 0.16414940178310627,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 20,
+   "onlyB": 17,
+   "p": 0.742829358729069,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 25,
+   "onlyB": 21,
+   "p": 0.6587380770236556,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 23,
+   "onlyB": 19,
+   "p": 0.643968956370372,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 17,
+   "onlyB": 10,
+   "p": 0.24778856337070432,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 26,
+   "onlyB": 18,
+   "p": 0.2912152365458945,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 27,
+   "onlyB": 19,
+   "p": 0.3019956131896603,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "nvidia/nemotron-3-nano-30b-a3b",
+   "onlyA": 20,
+   "onlyB": 19,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 22,
+   "onlyB": 21,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 20,
+   "onlyB": 16,
+   "p": 0.6177193170296967,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 23,
+   "onlyB": 18,
+   "p": 0.5327092552361176,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-120b",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 20,
+   "onlyB": 15,
+   "p": 0.4995598332025133,
+   "pHolm": 1
+  },
+  {
+   "a": "nvidia/nemotron-3-nano-30b-a3b",
+   "b": "openai/gpt-oss-20b",
+   "onlyA": 20,
+   "onlyB": 20,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "nvidia/nemotron-3-nano-30b-a3b",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 27,
+   "onlyB": 24,
+   "p": 0.779767930553079,
+   "pHolm": 1
+  },
+  {
+   "a": "nvidia/nemotron-3-nano-30b-a3b",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 28,
+   "onlyB": 24,
+   "p": 0.6778086391424591,
+   "pHolm": 1
+  },
+  {
+   "a": "nvidia/nemotron-3-nano-30b-a3b",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 26,
+   "onlyB": 22,
+   "p": 0.6654658120766199,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-20b",
+   "b": "google/gemma-4-26b-a4b-it",
+   "onlyA": 27,
+   "onlyB": 24,
+   "p": 0.779767930553079,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-20b",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 24,
+   "onlyB": 20,
+   "p": 0.6515878272089122,
+   "pHolm": 1
+  },
+  {
+   "a": "openai/gpt-oss-20b",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 26,
+   "onlyB": 22,
+   "p": 0.6654658120766199,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-26b-a4b-it",
+   "b": "deepseek/deepseek-v4.1-flash-1214",
+   "onlyA": 18,
+   "onlyB": 17,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-26b-a4b-it",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 20,
+   "onlyB": 19,
+   "p": 1,
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4.1-flash-1214",
+   "b": "qwen/qwen3.5-9b",
+   "onlyA": 20,
+   "onlyB": 20,
+   "p": 1,
+   "pHolm": 1
+  }
+ ]
+}

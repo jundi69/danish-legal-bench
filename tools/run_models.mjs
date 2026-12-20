@@ -32,22 +32,27 @@ if (!PROVIDERS[PROVIDER]) { console.error(`--provider must be one of ${Object.ke
 const API = PROVIDERS[PROVIDER];
 const DRY = args.includes('--dry');
 const MAX_TOKENS = Number(opt('--max-tokens', 16000));
-const PROMPT_VERSION = 'p1';
+const PROMPT_VERSION = 'p2';
 const LIMIT = Number(opt('--limit', 0)); // ask only the first N items, for a cheap test
 const RESULTS = opt('--results-dir', `${ROOT}results`);
 
-const SYSTEM = 'Du er en erfaren dansk jurist. Du får de faktiske omstændigheder i en konkret sag og de regler, myndigheden anvendte. '
+const NO_FACTS = args.includes('--no-facts'); // question only: a probe for memorised outcomes and priors
+// The system message names only what the item actually gives (p1 claimed rules even when an item had none).
+const system = (it) => 'Du er en erfaren dansk jurist. '
+  + (NO_FACTS ? 'Du får et spørgsmål fra en konkret sag. '
+    : it.rules ? 'Du får de faktiske omstændigheder i en konkret sag og de regler, myndigheden anvendte. '
+      : 'Du får de faktiske omstændigheder i en konkret sag. ')
   + 'Afgør spørgsmålet, som myndigheden afgjorde det.';
 const prompt = (it) => [
   `Myndighed: ${it.authority}`,
-  '', 'Sagens omstændigheder:', it.context,
+  ...(NO_FACTS ? [] : ['', 'Sagens omstændigheder:', it.context]),
   ...(it.rules ? ['', 'Anvendte regler:', it.rules] : []),
   '', `Spørgsmål: ${it.question}`,
   '', 'Svar med Ja eller Nej. Du må gerne begrunde kort først, men afslut med en linje, der kun består af "Svar: Ja" eller "Svar: Nej".',
 ].join('\n');
 // The last "Svar: Ja/Nej" wins; a bare Ja or Nej as the whole reply is accepted too.
 function parse(text) {
-  const m = [...(text || '').matchAll(/svar\s*:\s*\**\s*(ja|nej)\b/giu)];
+  const m = [...(text || '').matchAll(/svar\**\s*:\s*\**\s*(ja|nej)\b/giu)];
   if (m.length) return m[m.length - 1][1].toLowerCase() === 'ja' ? 'Ja' : 'Nej';
   const t = (text || '').trim().replace(/[.!*"]/g, '').toLowerCase();
   return t === 'ja' ? 'Ja' : t === 'nej' ? 'Nej' : null;
@@ -58,13 +63,13 @@ const items = fs.readFileSync(ITEMS, 'utf8').split('\n').filter(Boolean).map((l)
 // (tools/run_mimir.py), so local models see byte-for-byte the same prompt as the API models.
 if (opt('--dump-prompts', '')) {
   fs.writeFileSync(opt('--dump-prompts'), items.map((it) => JSON.stringify({ id: it.id, key: it.options[it.answer], prompt: PROMPT_VERSION,
-    system: SYSTEM, user: prompt(it) })).join('\n') + '\n');
+    system: system(it), user: prompt(it) })).join('\n') + '\n');
   console.log(`wrote ${items.length} prompts to ${opt('--dump-prompts')}`);
   process.exit(0);
 }
 if (DRY) {
-  const chars = items.reduce((s, it) => s + SYSTEM.length + prompt(it).length, 0);
-  console.log(`--- system\n${SYSTEM}\n--- user (item ${items[0].id})\n${prompt(items[0])}\n---`);
+  const chars = items.reduce((s, it) => s + system(it).length + prompt(it).length, 0);
+  console.log(`--- system\n${system(items[0])}\n--- user (item ${items[0].id})\n${prompt(items[0])}\n---`);
   console.log(`${items.length} items, about ${Math.round(chars / 3.5 / 1000)}k input tokens per model (3.5 characters per token)`);
   process.exit(0);
 }
@@ -79,7 +84,7 @@ const catalog = new Map((await (await fetch(`${API.base}/models`)).json()).data.
 }));
 const unknown = MODELS.filter((m) => !catalog.has(m));
 if (unknown.length) { console.error(`not in ${PROVIDER}'s model list: ${unknown.join(', ')}`); process.exitCode = 2; }
-const inTok = unknown.length ? 0 : items.reduce((s, it) => s + SYSTEM.length + prompt(it).length, 0) / 3.5;
+const inTok = unknown.length ? 0 : items.reduce((s, it) => s + system(it).length + prompt(it).length, 0) / 3.5;
 let est = 0;
 for (const m of unknown.length ? [] : MODELS) {
   const { inp, out } = catalog.get(m);
@@ -103,7 +108,7 @@ let spent = 0;
 async function ask(model, it) {
   const body = {
     model, max_tokens: MAX_TOKENS, ...(PROVIDER === 'openrouter' ? { usage: { include: true } } : {}),
-    messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt(it) }],
+    messages: [{ role: 'system', content: system(it) }, { role: 'user', content: prompt(it) }],
   };
   const t0 = Date.now();
   for (let attempt = 1; attempt <= 4; attempt++) {
@@ -143,7 +148,7 @@ for (const model of MODELS) {
   let next = 0, right = 0, n = 0;
   await Promise.all(Array.from({ length: CONC }, async () => {
     while (next < todo.length) {
-      if (spent > MAX_USD) return;
+      if (spent >= MAX_USD) return;
       const it = todo[next++];
       const res = await ask(model, it);
       const key = it.options[it.answer];
@@ -155,6 +160,6 @@ for (const model of MODELS) {
     }
   }));
   console.log(`  ${model}: ${right}/${n} right this session; spent so far $${spent.toFixed(2)}`);
-  if (spent > MAX_USD) { console.log(`stopped: spent $${spent.toFixed(2)}, over --max-usd ${MAX_USD}`); break; }
+  if (spent >= MAX_USD) { console.log(`stopped: spent $${spent.toFixed(2)}, over --max-usd ${MAX_USD}`); break; }
 }
 }

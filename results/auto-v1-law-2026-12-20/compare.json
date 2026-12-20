@@ -1,0 +1,158 @@
+{
+  "runs": [
+    "auto-v1-p2-2026-12-20",
+    "auto-v1-law-2026-12-20"
+  ],
+  "models": {
+    "anthropic__claude-sonnet-5.5": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-p2-2026-12-20",
+          "correct": 48,
+          "pct": 52.7,
+          "unparsed": 0,
+          "saidJa": 55,
+          "rightOnJa": "29/46",
+          "rightOnNej": "19/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 57,
+          "pct": 62.6,
+          "unparsed": 0,
+          "saidJa": 46,
+          "rightOnJa": "29/46",
+          "rightOnNej": "28/45",
+          "vsFirst": {
+            "gained": 20,
+            "lost": 11,
+            "p": 0.1496,
+            "pHolm": 0.3555
+          }
+        }
+      ]
+    },
+    "deepseek__deepseek-v4-pro": {
+      "n": 79,
+      "runs": [
+        {
+          "run": "auto-v1-p2-2026-12-20",
+          "correct": 46,
+          "pct": 58.2,
+          "unparsed": 0,
+          "saidJa": 44,
+          "rightOnJa": "26/41",
+          "rightOnNej": "20/38",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 46,
+          "pct": 58.2,
+          "unparsed": 0,
+          "saidJa": 36,
+          "rightOnJa": "22/41",
+          "rightOnNej": "24/38",
+          "vsFirst": {
+            "gained": 14,
+            "lost": 14,
+            "p": 1,
+            "pHolm": 1
+          }
+        }
+      ]
+    },
+    "google__gemma-4-31b-it": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-p2-2026-12-20",
+          "correct": 49,
+          "pct": 53.8,
+          "unparsed": 0,
+          "saidJa": 72,
+          "rightOnJa": "38/46",
+          "rightOnNej": "11/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 59,
+          "pct": 64.8,
+          "unparsed": 0,
+          "saidJa": 68,
+          "rightOnJa": "41/46",
+          "rightOnNej": "18/45",
+          "vsFirst": {
+            "gained": 14,
+            "lost": 4,
+            "p": 0.0309,
+            "pHolm": 0.1236
+          }
+        }
+      ]
+    },
+    "openai__gpt-6.1-sol": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-p2-2026-12-20",
+          "correct": 68,
+          "pct": 74.7,
+          "unparsed": 0,
+          "saidJa": 41,
+          "rightOnJa": "32/46",
+          "rightOnNej": "36/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 75,
+          "pct": 82.4,
+          "unparsed": 0,
+          "saidJa": 42,
+          "rightOnJa": "36/46",
+          "rightOnNej": "39/45",
+          "vsFirst": {
+            "gained": 11,
+            "lost": 4,
+            "p": 0.1185,
+            "pHolm": 0.3555
+          }
+        }
+      ]
+    },
+    "qwen__qwen4-35b-a3b": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-p2-2026-12-20",
+          "correct": 48,
+          "pct": 52.7,
+          "unparsed": 11,
+          "saidJa": 54,
+          "rightOnJa": "31/46",
+          "rightOnNej": "17/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 63,
+          "pct": 69.2,
+          "unparsed": 2,
+          "saidJa": 54,
+          "rightOnJa": "36/46",
+          "rightOnNej": "27/45",
+          "vsFirst": {
+            "gained": 21,
+            "lost": 6,
+            "p": 0.0059,
+            "pHolm": 0.0295
+          }
+        }
+      ]
+    }
+  }
+}

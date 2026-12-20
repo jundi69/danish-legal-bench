@@ -1,0 +1,68 @@
+{
+  "runs": [
+    "auto-v1-law-2026-12-20",
+    "auto-v1-law-s2-2026-12-20"
+  ],
+  "models": {
+    "google__gemma-4-31b-it": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 59,
+          "pct": 64.8,
+          "unparsed": 0,
+          "saidJa": 68,
+          "rightOnJa": "41/46",
+          "rightOnNej": "18/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-s2-2026-12-20",
+          "correct": 57,
+          "pct": 62.6,
+          "unparsed": 0,
+          "saidJa": 70,
+          "rightOnJa": "41/46",
+          "rightOnNej": "16/45",
+          "vsFirst": {
+            "gained": 4,
+            "lost": 6,
+            "p": 0.7539,
+            "pHolm": 0.7539
+          }
+        }
+      ]
+    },
+    "qwen__qwen4-35b-a3b": {
+      "n": 91,
+      "runs": [
+        {
+          "run": "auto-v1-law-2026-12-20",
+          "correct": 63,
+          "pct": 69.2,
+          "unparsed": 2,
+          "saidJa": 54,
+          "rightOnJa": "36/46",
+          "rightOnNej": "27/45",
+          "vsFirst": null
+        },
+        {
+          "run": "auto-v1-law-s2-2026-12-20",
+          "correct": 55,
+          "pct": 60.4,
+          "unparsed": 6,
+          "saidJa": 50,
+          "rightOnJa": "32/46",
+          "rightOnNej": "23/45",
+          "vsFirst": {
+            "gained": 5,
+            "lost": 13,
+            "p": 0.0963,
+            "pHolm": 0.1926
+          }
+        }
+      ]
+    }
+  }
+}
