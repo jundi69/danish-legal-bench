@@ -1,0 +1,521 @@
+{
+ "file": "items/auto_skat_v1_test.jsonl",
+ "items": 110,
+ "ja": 55,
+ "perms": 500,
+ "views": {
+  "context": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2026_10290-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-4",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.05788423153692615,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.07385229540918163,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 59,
+      "n": 110,
+      "acc": 0.5363636363636364,
+      "p": 0.37524950099800397,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 97/110",
+       "året 91/110",
+       "deltage 68/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 59,
+      "n": 110,
+      "acc": 0.5363636363636364,
+      "p": 0.36726546906187624,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 97/110",
+       "året 91/110",
+       "deltage 68/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 56,
+      "n": 110,
+      "acc": 0.509090909090909,
+      "p": 0.4311377245508982,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 56,
+      "n": 110,
+      "acc": 0.509090909090909,
+      "p": 0.37924151696606784,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "midler (+2.16)",
+     "hinanden (+2.07)",
+     "de tre (+1.75)",
+     "året (+1.75)",
+     "deltage (+1.75)",
+     "særlig (+1.75)",
+     "om året (+1.75)",
+     "beskatning (+1.75)"
+    ],
+    "nej": [
+     "henset til (-2.27)",
+     "henset (-2.27)",
+     "eller den (-2.27)",
+     "som fx (-2.12)",
+     "lade (-2.12)",
+     "spørger udfører (-2.12)",
+     "aftalen med (-2.12)",
+     "betaling for (-2.12)"
+    ]
+   }
+  },
+  "context+rules": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2026_10290-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-4",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.05588822355289421,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.05389221556886228,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 59,
+      "n": 110,
+      "acc": 0.5363636363636364,
+      "p": 0.4251497005988024,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 97/110",
+       "året 91/110",
+       "deltage 68/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 59,
+      "n": 110,
+      "acc": 0.5363636363636364,
+      "p": 0.36127744510978044,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 97/110",
+       "året 91/110",
+       "deltage 68/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 56,
+      "n": 110,
+      "acc": 0.509090909090909,
+      "p": 0.43912175648702595,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 56,
+      "n": 110,
+      "acc": 0.509090909090909,
+      "p": 0.4171656686626746,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "de tre 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "midler (+2.16)",
+     "hinanden (+2.07)",
+     "de tre (+1.75)",
+     "året (+1.75)",
+     "deltage (+1.75)",
+     "særlig (+1.75)",
+     "om året (+1.75)",
+     "beskatning (+1.75)"
+    ],
+    "nej": [
+     "henset til (-2.27)",
+     "henset (-2.27)",
+     "eller den (-2.27)",
+     "som fx (-2.12)",
+     "lade (-2.12)",
+     "spørger udfører (-2.12)",
+     "aftalen med (-2.12)",
+     "betaling for (-2.12)"
+    ]
+   }
+  },
+  "context+rules+question": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2026_10290-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-4",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.07784431137724551,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 66,
+      "n": 110,
+      "acc": 0.6,
+      "p": 0.06786427145708583,
+      "words": [
+       "midler 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 61,
+      "n": 110,
+      "acc": 0.5545454545454546,
+      "p": 0.30538922155688625,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "vil 109/110",
+       "året 96/110",
+       "deltage 89/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 61,
+      "n": 110,
+      "acc": 0.5545454545454546,
+      "p": 0.3393213572854291,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "vil 109/110",
+       "året 96/110",
+       "deltage 89/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 54,
+      "n": 110,
+      "acc": 0.4909090909090909,
+      "p": 0.5029940119760479,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "vil 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Skatterådet": {
+      "right": 54,
+      "n": 110,
+      "acc": 0.4909090909090909,
+      "p": 0.469061876247505,
+      "words": [
+       "midler 110/110",
+       "hinanden 110/110",
+       "vil 110/110",
+       "året 110/110",
+       "deltage 110/110"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.001996007984031936,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "midler (+2.17)",
+     "hinanden (+2.09)",
+     "året (+1.77)",
+     "deltage (+1.77)",
+     "særlig (+1.77)",
+     "om året (+1.77)",
+     "tilsyn med (+1.77)",
+     "forventeligt (+1.64)"
+    ],
+    "nej": [
+     "henset til (-2.26)",
+     "henset (-2.26)",
+     "eller den (-2.26)",
+     "betaling for (-2.26)",
+     "forudsat at (-2.10)",
+     "som fx (-2.10)",
+     "lade (-2.10)",
+     "spørger udfører (-2.10)"
+    ]
+   }
+  }
+ },
+ "authorityOnly": {
+  "right": 0,
+  "n": 110,
+  "acc": 0,
+  "p": 1,
+  "words": [
+   "authority:Skatterådet 110/110"
+  ]
+ }
+}

@@ -1,13 +1,18 @@
-// Harvest recent decisions from Retsinformation's open data (ELI sitemap + per-document XML).
-// Writes data/index.jsonl (metadata for every 2025-2026 retsinfo/fob document) and keeps the full
-// XML of decisions (DocumentType KEN, and Folketingets Ombudsmand statements under eli/fob) in data/raw/.
+// Harvest decisions from Retsinformation's open data (ELI sitemap + per-document XML).
+// Writes data/index.jsonl (metadata for every retsinfo/fob document of the chosen years) and keeps the full XML of
+// decisions (DocumentType KEN or AFG, and Folketingets Ombudsmand statements under eli/fob) in data/raw/.
 // Polite: one request per second. Resumable: documents already in the index are skipped.
+//   node tools/harvest.mjs [--years 2025,2026] [--types KEN,AFG]
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const INDEX = `${ROOT}data/index.jsonl`;
 const RAW = `${ROOT}data/raw/`;
-const YEARS = /eli\/(retsinfo|fob)\/(2025|2026)\/\d+$/;
+const argv = process.argv.slice(2);
+const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
+const YEAR_LIST = opt('--years', '2025,2026').split(',');
+const TYPES = opt('--types', 'KEN,AFG').split(',');
+const YEARS = new RegExp(`eli\\/(retsinfo|fob)\\/(${YEAR_LIST.join('|')})\\/\\d+$`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = async (url) => {
   for (let i = 0; i < 3; i++) {
@@ -34,7 +39,7 @@ for (const p of pages) {
   await sleep(1000);
 }
 const todo = urls.filter((u) => !done.has(u.replace(/^https?:\/\/(www\.)?retsinformation\.dk\//, '')));
-console.log(`sitemap: ${urls.length} documents from 2025-2026, ${todo.length} still to fetch`);
+console.log(`sitemap: ${urls.length} documents from ${YEAR_LIST.join(', ')}, ${todo.length} still to fetch`);
 
 let kept = 0;
 for (const [i, u] of todo.entries()) {
@@ -53,7 +58,7 @@ for (const [i, u] of todo.entries()) {
     status: tag(x, 'Status'),
     bytes: x.length,
   };
-  if (rec.type.startsWith('KEN') || eli.startsWith('eli/fob/')) {
+  if (TYPES.some((t) => rec.type.startsWith(t)) || eli.startsWith('eli/fob/')) {
     fs.writeFileSync(`${RAW}${eli.replace(/^eli\//, '').replaceAll('/', '_')}.xml`, x);
     rec.kept = true; kept++;
   }
