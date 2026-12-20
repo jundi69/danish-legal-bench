@@ -34,7 +34,10 @@ function lawFor(text, q, depth = 0) {
   const start = text.search(/^(## )?Lovgrundlag, forarbejder og praksis/m);
   if (start < 0) return '';
   const part = text.slice(start);
-  const blocks = [...part.matchAll(/^## (Spørgsmål[^\n]*)$/gm)];
+  // Block headings are bold ("## Spørgsmål 2") in newer decisions and plain lines ("Spørgsmål 1 - 5") in older ones;
+  // a plain line counts only when it is nothing but question numbers, so question text is not taken for a heading.
+  const blocks = [...part.matchAll(/^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm)]
+    .map((m) => Object.assign(m, { 1: (m[1] || m[2]).replace(/:$/, '') }));
   for (let b = 0; b < blocks.length; b++) {
     if (!covers(blocks[b][1]).includes(q)) continue;
     const body = part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
@@ -57,8 +60,8 @@ const out = items.map((it) => {
   const stem = it.source_eli.replace(/^eli\//, '').replaceAll('/', '_');
   const t = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
   const q = Number(it.id.match(/-(\d+)$/)[1]);
-  // "(Skattestyrelsens fremhævelse)" marks the tax agency's own emphasis, a hint at what it found decisive.
-  let law = lawFor(t, q).replace(/\s*\(Skattestyrelsens fremhævelse(r)?\)/g, '');
+  // "(Skattestyrelsens fremhævelse)", "[...]" or "(Skattestyrelsens understregning)" marks the tax agency's own emphasis, a hint at what it found decisive.
+  let law = lawFor(t, q).replace(/\s*[([]Skattestyrelsens (fremhævelse|understregning)(er)?\.?[)\]]/g, '');
   if (!law) { stats.none++; return null; }
   if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
   if (LEAK.test(law)) stats.leakWords++;
