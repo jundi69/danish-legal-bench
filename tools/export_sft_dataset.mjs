@@ -1,4 +1,4 @@
-// Write the supervised training items as chat rows for prime-rl SFT (a `messages` column; loss on the assistant turn).
+// Write the supervised training items as chat rows for train/sft.py (a `messages` column; loss on the assistant turn).
 // The system and user messages are the exact p2 evaluation prompt (from `run_models.mjs --dump-prompts`); the
 // assistant message is the agency's reasoning followed by "Svar: Ja" or "Svar: Nej".
 //

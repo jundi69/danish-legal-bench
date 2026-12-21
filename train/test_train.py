@@ -1,0 +1,186 @@
+"""Tests for the training and scoring code. They run on CPU in about a minute: python -m pytest train/test_train.py
+
+The model is a tiny, randomly initialised copy of the Qwen3.5 architecture (4 layers, 64 wide) with the real
+Qwen3.5 tokenizer and chat template, so the layer names, the prompt format and the end token are the real ones.
+The first run downloads the tokenizer and config of Qwen/Qwen3.5-9B (about 23 MB, no weights).
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+import torch.nn.functional as F
+from huggingface_hub import hf_hub_download
+from transformers import AutoConfig, AutoModelForImageTextToText, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generate  # noqa: E402
+import sft  # noqa: E402
+from common import load, prompt_ids, read_jsonl  # noqa: E402
+from lora import TARGETS, LoRALinear, add_lora, load_lora  # noqa: E402
+
+REAL = "Qwen/Qwen3.5-9B"
+SYSTEM = "Du er en erfaren dansk jurist."
+ROWS = [
+    {"id": "a", "messages": [{"role": "system", "content": SYSTEM},
+                             {"role": "user", "content": "Myndighed: Skatterådet\n\nSpørgsmål: Kan spørger få fradrag for udgiften?"},
+                             {"role": "assistant", "content": "Udgiften er afholdt for at erhverve indkomsten.\nSvar: Ja"}]},
+    {"id": "b", "messages": [{"role": "system", "content": SYSTEM},
+                             {"role": "user", "content": "Myndighed: Skatterådet\n\nSpørgsmål: Er gaven skattefri for modtageren, når den overstiger beløbsgrænsen?"},
+                             {"role": "assistant", "content": "Gaven overstiger grænsen i loven.\nSvar: Nej"}]},
+]
+
+
+@pytest.fixture(scope="module")
+def tiny(tmp_path_factory):
+    """Folder with a tiny random Qwen3.5 model and the real tokenizer."""
+    d = tmp_path_factory.mktemp("tiny")
+    c = json.loads(Path(hf_hub_download(REAL, "config.json")).read_text())
+    t = c["text_config"]
+    t.update(hidden_size=64, intermediate_size=128, num_hidden_layers=4, layer_types=t["layer_types"][:4],
+             num_attention_heads=4, num_key_value_heads=2, head_dim=16, linear_key_head_dim=8, linear_value_head_dim=8,
+             linear_num_key_heads=4, linear_num_value_heads=8)
+    c["vision_config"].update(hidden_size=32, intermediate_size=64, depth=1, num_heads=2, out_hidden_size=64)
+    (d / "config.json").write_text(json.dumps(c))
+    torch.manual_seed(0)
+    model = AutoModelForImageTextToText.from_config(AutoConfig.from_pretrained(d))
+    # The output layer stays frozen in training. At its random initial size no hidden state can make one token
+    # likely among 248,320, so nothing could be learned; scaled up, the adapters can.
+    model.lm_head.weight.data.mul_(50)
+    model.save_pretrained(d)
+    AutoTokenizer.from_pretrained(REAL).save_pretrained(d)
+    return str(d)
+
+
+@pytest.fixture(scope="module")
+def tok(tiny):
+    return AutoTokenizer.from_pretrained(tiny)
+
+
+def test_training_sequence_is_the_scoring_prompt_plus_target(tok):
+    for row in ROWS:
+        ids, n = sft.encode(tok, row, 10 ** 9)
+        system, user, target = (m["content"] for m in row["messages"])
+        assert ids[:n].tolist() == prompt_ids(tok, system, user)
+        assert tok.decode(ids[n:]) == target + "<|im_end|>"
+        # and the whole sequence is what the model's own chat template writes for this conversation
+        assert tok.decode(ids) + "\n" == tok.apply_chat_template(row["messages"], tokenize=False, enable_thinking=False)
+
+
+def test_a_row_that_is_too_long_is_left_out_not_cut(tok):
+    ids, _ = sft.encode(tok, ROWS[0], 10 ** 9)
+    assert sft.encode(tok, ROWS[0], len(ids) - 1) is None
+    assert sft.encode(tok, ROWS[0], len(ids)) is not None
+
+
+def test_fresh_adapter_changes_nothing_and_covers_the_decoder(tiny, tok):
+    _, model, _ = load(tiny)
+    ids, _ = sft.encode(tok, ROWS[0], 10 ** 9)
+    before = model(input_ids=ids[None]).logits
+    model.requires_grad_(False)
+    names = add_lora(model, rank=4, alpha=4)
+    assert torch.equal(model(input_ids=ids[None]).logits, before)
+    assert {n.rpartition(".")[2] for n in names} == set(TARGETS)
+    assert all("language_model.layers." in n for n in names)
+    assert sorted(n for n, p in model.named_parameters() if p.requires_grad) == sorted(f"{n}.{k}" for n in names for k in "AB")
+
+
+def test_chunked_loss_and_its_gradient_match_the_plain_computation(tiny, tok):
+    _, model, _ = load(tiny)
+    model.requires_grad_(False)
+    add_lora(model, rank=4, alpha=4)
+    lora = [m for m in model.modules() if isinstance(m, LoRALinear)]
+    torch.manual_seed(1)
+    for m in lora:  # B starts at zero, which would leave A without a gradient
+        torch.nn.init.normal_(m.B, std=0.05)
+    ids, n = sft.encode(tok, ROWS[1], 10 ** 9)
+    plain = F.cross_entropy(model(input_ids=ids[None]).logits[0, n - 1:-1], ids[n:])
+    plain.backward()
+    want = [(m.A.grad.clone(), m.B.grad.clone()) for m in lora]
+    assert all(a.abs().sum() > 0 and b.abs().sum() > 0 for a, b in want)
+
+    model.zero_grad()
+    model.activation_checkpointing_enable()  # as in a real run
+    model.train()
+    got = sft.target_loss(model, ids, n, backward_scale=1.0, chunk=3)
+    assert got == pytest.approx(plain.item(), rel=1e-5)
+    for m, (a, b) in zip(lora, want):
+        assert torch.allclose(m.A.grad, a, atol=1e-6) and torch.allclose(m.B.grad, b, atol=1e-6)
+    model.eval()
+    assert sft.target_loss(model, ids, n) == pytest.approx(plain.item(), rel=1e-5)
+
+    # Two rows accumulated at half weight each give the gradient of their mean loss, as one optimizer step does.
+    model.zero_grad()
+    rows = [sft.encode(tok, r, 10 ** 9) for r in ROWS]
+    torch.stack([F.cross_entropy(model(input_ids=i[None]).logits[0, k - 1:-1], i[k:]) for i, k in rows]).mean().backward()
+    want = [(m.A.grad.clone(), m.B.grad.clone()) for m in lora]
+    model.zero_grad()
+    model.train()
+    for i, k in rows:
+        sft.target_loss(model, i, k, backward_scale=0.5, chunk=5)
+    for m, (a, b) in zip(lora, want):
+        assert torch.allclose(m.A.grad, a, atol=1e-6) and torch.allclose(m.B.grad, b, atol=1e-6)
+
+
+def test_left_padding_does_not_change_what_the_model_sees(tiny, tok):
+    # 24 of the 32 layers carry a running state, so padding in front of a short prompt must be masked out.
+    _, model, _ = load(tiny)
+    model.eval()
+    prompts = [prompt_ids(tok, SYSTEM, 'Sagens omstændigheder: ' + 'Spørger ejer en ejendom. ' * k) for k in (120, 1, 25)]
+    width = max(map(len, prompts))
+    assert width > 20 * min(map(len, prompts))
+    ids = torch.tensor([[tok.pad_token_id] * (width - len(p)) + p for p in prompts])
+    mask = torch.tensor([[0] * (width - len(p)) + [1] * len(p) for p in prompts])
+    with torch.no_grad():
+        batched = model(input_ids=ids, attention_mask=mask).logits[:, -1]
+        for row, p in zip(batched, prompts):
+            assert torch.allclose(row, model(input_ids=torch.tensor([p])).logits[0, -1], atol=1e-4)
+
+
+def test_train_save_reload_and_score(tiny, tok, tmp_path):
+    data = tmp_path / "rows.jsonl"
+    data.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ROWS) + "\n", encoding="utf-8")
+    out = tmp_path / "run"
+    sft.main(["--model", tiny, "--train", str(data), "--val", str(data), "--out", str(out), "--passes", "60",
+              "--batch", "2", "--lr", "0.003", "--warmup", "1", "--rank", "16", "--alpha", "16", "--seed", "3"])
+    record = json.loads((out / "run.json").read_text())
+    last = record["passes"][-1]
+    assert "error" not in record and record["finished"] and len(record["passes"]) == 60
+    assert record["train_rows"] == 2 and record["train_left_out"] == []
+    assert last["val_loss"] < 0.05 < record["passes"][0]["val_loss"]
+    assert len(read_jsonl(out / "log.jsonl")) == 60
+
+    # A fresh copy of the base model with the saved adapter gives the loss the training run measured.
+    adapter = out / last["adapter"]
+    _, model, _ = load(tiny)
+    load_lora(model, adapter)
+    model.eval()
+    reloaded = sum(sft.target_loss(model, *sft.encode(tok, r, 10 ** 9)) for r in ROWS) / 2
+    assert reloaded == pytest.approx(last["val_loss"], rel=1e-4)
+
+    # The scoring script, given only the prompts, writes the trained answers; batched and one at a time agree.
+    prompts = tmp_path / "prompts.jsonl"
+    prompts.write_text("\n".join(json.dumps({"id": r["id"], "key": r["messages"][2]["content"].split("Svar: ")[1], "prompt": "p2",
+                                             "system": r["messages"][0]["content"], "user": r["messages"][1]["content"]},
+                                            ensure_ascii=False) for r in ROWS) + "\n", encoding="utf-8")
+    texts = {}
+    for run, batch in (("batched", "2"), ("single", "1")):
+        generate.main(["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", run,
+                       "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "60", "--batch", batch])
+        rows = {r["id"]: r for r in read_jsonl(tmp_path / "results" / run / "tiny__sft.jsonl")}
+        for r in ROWS:
+            got = rows[r["id"]]
+            assert got["text"] == r["messages"][2]["content"] and got["correct"] is True and got["finish"] == "stop"
+            assert got["adapter_sha256"] == last["adapter_sha256"] and got["sampling"]["temperature"] == 0.0
+        with pytest.raises(SystemExit):  # the same results file with other sampling settings is refused
+            generate.main(["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", run,
+                           "--results-dir", str(tmp_path / "results"), "--batch", batch, "--temperature", "0.7"])
+        texts[run] = {i: r["text"] for i, r in rows.items()}
+    assert texts["batched"] == texts["single"]
+
+    # The untuned model runs through the same script (the baseline path); a random model's answer is not checked.
+    generate.main(["--model", tiny, "--name", "tiny/base", "--prompts", str(prompts), "--run", "base",
+                   "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "8", "--temperature", "0.7", "--top-k", "20"])
+    base = read_jsonl(tmp_path / "results" / "base" / "tiny__base.jsonl")
+    assert len(base) == 2 and all("error" not in r and r["adapter"] is None and r["finish"] in ("stop", "length") for r in base)

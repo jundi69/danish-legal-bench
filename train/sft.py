@@ -1,0 +1,180 @@
+"""Supervised fine-tuning with LoRA: teach a small model to write the agency's reasoning and end with its answer.
+
+    python train/sft.py --model Qwen/Qwen3.5-9B --train train/skat-sft-v4/train.jsonl \
+        --val train/skat-sft-v4/validation.jsonl --out train/runs/qwen3.5-9b-sft-s0 --seed 0
+    python train/sft.py --model Qwen/Qwen3.5-9B --train ... --val ... --dry     # token counts only, no model loaded
+
+Each row (tools/export_sft_dataset.mjs) holds the exact scoring prompt and the target text. A training sequence is
+the prompt as the scoring script builds it (common.prompt_ids), then the target, then the end-of-turn token. The
+loss is the cross-entropy on the target and end tokens only, averaged per row, so every row weighs the same.
+
+Fixed before any run, not chosen from validation or test scores: 3 passes over the data (ported from "Quagmires
+in SFT-RL post-training", arXiv 2510.01624, which warns against picking the stopping point from held-out scores),
+rank 32, alpha 32, learning rate 1e-4 with 20 warm-up steps (about 10 times a full fine-tuning rate, after
+"LoRA Without Regret"). The validation loss is logged after each pass and decides nothing.
+
+A row longer than --max-tokens is left out and counted, never cut: a cut row would lose its answer line.
+
+Every run writes run.json (settings, seed, commit, data hashes, losses per pass, an error if it failed) and
+log.jsonl (one line per step) next to the adapters.
+"""
+import argparse
+import json
+import signal
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import git_commit, load, prompt_ids, read_jsonl, sha256  # noqa: E402
+from lora import TARGETS, add_lora, save_lora  # noqa: E402
+
+
+def encode(tok, row, max_tokens):
+    """(token ids, number of prompt tokens) for one chat row, or None when it is longer than max_tokens."""
+    system, user, target = row["messages"]
+    assert (system["role"], user["role"], target["role"]) == ("system", "user", "assistant"), row["id"]
+    prompt = prompt_ids(tok, system["content"], user["content"])
+    answer = tok(target["content"], add_special_tokens=False).input_ids + [tok.eos_token_id]
+    if len(prompt) + len(answer) > max_tokens:
+        return None
+    return torch.tensor(prompt + answer), len(prompt)
+
+
+def target_loss(model, ids, n_prompt, backward_scale=None, chunk=2048):
+    """Mean cross-entropy on the tokens after the prompt. With backward_scale set, also adds scale * gradient.
+
+    The vocabulary has about 248,000 entries, so the logits of a long target do not fit in memory at once. The
+    output layer therefore runs on `chunk` positions at a time: each chunk's gradient is collected on the hidden
+    states, and one backward pass then carries it through the rest of the model.
+    """
+    with torch.set_grad_enabled(backward_scale is not None):
+        hidden = model.model(input_ids=ids[None]).last_hidden_state[0, n_prompt - 1:-1]
+    targets = ids[n_prompt:]
+    h = hidden.detach().requires_grad_(backward_scale is not None)
+    total = 0.0
+    for i in range(0, len(targets), chunk):
+        with torch.set_grad_enabled(backward_scale is not None):
+            part = F.cross_entropy(model.lm_head(h[i:i + chunk]).float(), targets[i:i + chunk], reduction="sum") / len(targets)
+        if backward_scale is not None:
+            (part * backward_scale).backward()
+        total += part.item()
+    if backward_scale is not None:
+        hidden.backward(h.grad)
+    return total
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--train", required=True)
+    ap.add_argument("--val", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--passes", type=int, default=3)
+    ap.add_argument("--batch", type=int, default=4, help="rows per optimizer step; they are run one at a time")
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--warmup", type=int, default=20)
+    ap.add_argument("--rank", type=int, default=32)
+    ap.add_argument("--alpha", type=float, default=32.0)
+    ap.add_argument("--max-tokens", type=int, default=20480)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-grad-checkpoint", action="store_true", help="faster, needs far more memory on long rows")
+    ap.add_argument("--allow-slow", action="store_true", help="run on a GPU without the fast linear-attention kernels")
+    ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args(argv)
+
+    if a.dry:
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(a.model)
+        for name, path in (("train", a.train), ("validation", a.val)):
+            rows = read_jsonl(path)
+            enc = [encode(tok, r, 10 ** 9) for r in rows]
+            total = sorted(len(ids) for ids, _ in enc)
+            target = sorted(len(ids) - n for ids, n in enc)
+            over = sum(t > a.max_tokens for t in total)
+            print(f"{name}: {len(rows)} rows, {sum(total)} tokens; row median {total[len(total) // 2]}, longest {total[-1]}; "
+                  f"target median {target[len(target) // 2]}, longest {target[-1]}; {over} rows over {a.max_tokens}")
+        return
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    record = {"args": vars(a), "commit": git_commit(), "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "torch": torch.__version__, "data": {"train": sha256(a.train), "val": sha256(a.val)}, "passes": []}
+
+    def save_record():
+        (out / "run.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
+
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stopped node raises here, so run.json records it
+    try:
+        torch.manual_seed(a.seed)
+        tok, model, device = load(a.model, a.allow_slow)
+        record.update(device=torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
+                      model_revision=getattr(model.config, "_commit_hash", None))
+        sets = {}
+        for name, path in (("train", a.train), ("val", a.val)):
+            rows = read_jsonl(path)
+            enc = [encode(tok, r, a.max_tokens) for r in rows]
+            sets[name] = [e for e in enc if e]
+            record[f"{name}_rows"] = len(sets[name])
+            record[f"{name}_left_out"] = [r["id"] for r, e in zip(rows, enc) if not e]
+            print(f"{name}: {len(sets[name])} rows, {len(rows) - len(sets[name])} left out as longer than {a.max_tokens} tokens")
+
+        model.requires_grad_(False)
+        adapted = add_lora(model, a.rank, a.alpha)
+        params = [p for p in model.parameters() if p.requires_grad]
+        record.update(adapted_layers=len(adapted), trainable_params=sum(p.numel() for p in params),
+                      adapted_kinds=sorted({n.rpartition(".")[2] for n in adapted}))
+        print(f"{len(adapted)} layers adapted ({', '.join(record['adapted_kinds'])}), {record['trainable_params']:,} trainable weights")
+        if not a.no_grad_checkpoint:
+            model.activation_checkpointing_enable()  # recompute activations in the backward pass instead of storing them
+        model.train()  # no dropout in this model; train mode is what switches activation checkpointing on
+        opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
+        order = torch.Generator().manual_seed(a.seed)
+        save_record()
+
+        step, t0 = 0, time.time()
+        with (out / "log.jsonl").open("a", encoding="utf-8") as log:
+            for p in range(1, a.passes + 1):
+                losses = []
+                perm = torch.randperm(len(sets["train"]), generator=order).tolist()
+                for b in range(0, len(perm), a.batch):
+                    batch = [sets["train"][i] for i in perm[b:b + a.batch]]
+                    step += 1
+                    for g in opt.param_groups:
+                        g["lr"] = a.lr * min(1.0, step / max(1, a.warmup))
+                    loss = sum(target_loss(model, ids.to(device), n, backward_scale=1 / len(batch)) for ids, n in batch) / len(batch)
+                    norm = torch.nn.utils.clip_grad_norm_(params, 1.0).item()
+                    opt.step()
+                    opt.zero_grad(set_to_none=True)
+                    losses.append(loss)
+                    log.write(json.dumps({"step": step, "pass": p, "loss": round(loss, 5), "grad_norm": round(norm, 4),
+                                          "lr": opt.param_groups[0]["lr"], "tokens": sum(len(ids) for ids, _ in batch),
+                                          "seconds": round(time.time() - t0, 1)}) + "\n")
+                    log.flush()
+                    if step % 10 == 0:
+                        print(f"pass {p} step {step} loss {statistics.mean(losses[-10:]):.4f} {time.time() - t0:.0f}s", flush=True)
+                model.eval()
+                val = statistics.mean(target_loss(model, ids.to(device), n) for ids, n in sets["val"])
+                model.train()
+                adapter = out / f"adapter-pass{p}.safetensors"
+                save_lora(model, adapter, a.rank, a.alpha, TARGETS)
+                record["passes"].append({"pass": p, "steps": step, "train_loss": statistics.mean(losses), "val_loss": val,
+                                         "seconds": round(time.time() - t0, 1), "adapter": adapter.name, "adapter_sha256": sha256(adapter)})
+                if device == "cuda":
+                    record["peak_mem_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+                save_record()
+                print(f"pass {p} done: train loss {statistics.mean(losses):.4f}, validation loss {val:.4f} -> {adapter}", flush=True)
+        record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    except BaseException as e:  # a failed run keeps its record
+        record["error"] = repr(e)[:1000]
+        raise
+    finally:
+        save_record()
+
+
+if __name__ == "__main__":
+    main()

@@ -7,3 +7,7 @@ data/*.log
 items/*_train_*.jsonl
 # Chat-format export of the SFT items, rebuilt by tools/export_sft_dataset.mjs
 train/skat-sft-*/
+# Adapter weights from train/sft.py; the run records (run.json, log.jsonl) beside them are kept
+train/runs/**/*.safetensors
+__pycache__/
+.pytest_cache/
