@@ -1,5 +1,5 @@
 # Supervised LoRA fine-tune of the student, Qwen3.5 9B, on Skatterådet decisions made from 2015 to 2023
-# (808 rows; 64 rows from 2024 are the validation set).
+# (802 rows; 58 rows from 2024 are the validation set).
 # DRAFT, not yet dispatched or validated. Written on 2026-12-21 from prime-rl's recipes/qwen3.5-9b/sft.toml,
 # recipes/qwen3.5-9b/gpu/sft/h100.toml and the LoRAConfig block in
 # packages/prime-rl-configs/src/prime_rl/configs/components/trainer/model.py. `prime train` checks a config on the
@@ -22,7 +22,7 @@
 #   prime volumes put <volume> ./train/<dataset> datasets/
 #   prime train train/qwen3.5-9b-sft-lora.toml --volume <volume> --gpu-type H100_80GB
 mode = "sft"
-max_steps = 606            # 808 rows x 3 passes / batch_size 4
+max_steps = 602            # 802 rows x 3 passes / batch_size 4, rounded up
 
 [model]
 name = "Qwen/Qwen3.5-9B"
@@ -57,7 +57,7 @@ dataset = "datasets/skat-sft-v4"   # the folder on the volume, from train/skat-s
 split = "train"
 
 [ckpt]
-interval = 202             # one checkpoint per pass (808 rows / batch_size 4)
+interval = 201             # about one checkpoint per pass (802 rows / batch_size 4)
 keep_last = 3
 
 [deployment]

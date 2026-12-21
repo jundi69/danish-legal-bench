@@ -1,141 +1,141 @@
 {
-  "train": 808,
-  "val": 64,
+  "train": 802,
+  "val": 58,
   "test": 278,
   "sets": {
     "question": {
-      "features": 486,
+      "features": 461,
       "l2": 0.003,
-      "trainAcc": 78,
-      "valRight": 38,
-      "valN": 64,
-      "testRight": 163,
+      "trainAcc": 77.6,
+      "valRight": 36,
+      "valN": 58,
+      "testRight": 161,
       "testN": 278,
-      "testPct": 58.6,
+      "testPct": 57.9,
       "testCi95": [
-        52.8,
-        64.3
+        52,
+        63.6
       ],
-      "rightOnJa": "129/199",
-      "rightOnNej": "34/79",
-      "balancedPct": 53.9,
-      "saidJa": 174,
+      "rightOnJa": "126/199",
+      "rightOnNej": "35/79",
+      "balancedPct": 53.8,
+      "saidJa": 170,
       "topWords": [
         [
           "ligningslovens",
-          -0.69
-        ],
-        [
-          "moms",
-          -0.59
-        ],
-        [
-          "anvendes",
-          0.59
-        ],
-        [
-          "har",
-          -0.58
-        ],
-        [
-          "selskabsskattelovens",
-          0.57
-        ],
-        [
-          "kursgevinstlovens",
-          0.52
-        ],
-        [
-          "være",
-          0.5
-        ],
-        [
-          "udløser",
-          0.49
+          -0.75
         ],
         [
           "bekræftes",
-          0.47
+          0.63
         ],
         [
-          "driftssted",
-          -0.46
+          "kursgevinstlovens",
+          0.54
         ],
         [
-          "forbindelse",
+          "når",
+          -0.53
+        ],
+        [
+          "afgiftspligtig",
+          0.52
+        ],
+        [
+          "sine",
+          -0.51
+        ],
+        [
+          "selskabsskattelovens",
+          0.49
+        ],
+        [
+          "moms",
+          -0.48
+        ],
+        [
+          "anvendes",
+          0.48
+        ],
+        [
+          "være",
           0.44
         ],
         [
-          "anparter",
+          "udløser",
           0.44
+        ],
+        [
+          "hvis",
+          0.43
         ]
       ]
     },
     "all": {
-      "features": 7414,
-      "l2": 0.003,
-      "trainAcc": 98.8,
-      "valRight": 43,
-      "valN": 64,
-      "testRight": 169,
+      "features": 7559,
+      "l2": 0.01,
+      "trainAcc": 98.6,
+      "valRight": 37,
+      "valN": 58,
+      "testRight": 167,
       "testN": 278,
-      "testPct": 60.8,
+      "testPct": 60.1,
       "testCi95": [
-        54.9,
-        66.3
+        54.2,
+        65.7
       ],
-      "rightOnJa": "116/199",
-      "rightOnNej": "53/79",
-      "balancedPct": 62.7,
-      "saidJa": 142,
+      "rightOnJa": "118/199",
+      "rightOnNej": "49/79",
+      "balancedPct": 60.7,
+      "saidJa": 148,
       "topWords": [
         [
-          "september",
-          -0.44
+          "lov",
+          -0.43
         ],
         [
-          "anvendes",
-          0.44
-        ],
-        [
-          "ret",
-          0.4
-        ],
-        [
-          "betales",
-          -0.4
-        ],
-        [
-          "skattepligt",
-          0.4
-        ],
-        [
-          "anmodning",
-          0.38
-        ],
-        [
-          "dag",
-          0.36
+          "vegne",
+          0.34
         ],
         [
           "hvorfor",
-          -0.36
+          -0.33
         ],
         [
-          "omfattet",
-          -0.36
+          "opfylder",
+          0.33
         ],
         [
-          "gæld",
-          0.36
+          "uddrag",
+          0.33
         ],
         [
-          "muligt",
-          -0.36
+          "indkomstår",
+          -0.32
         ],
         [
-          "fordi",
-          -0.36
+          "rådighed",
+          -0.32
+        ],
+        [
+          "foretage",
+          0.32
+        ],
+        [
+          "foretaget",
+          -0.31
+        ],
+        [
+          "lægges",
+          0.31
+        ],
+        [
+          "ingen",
+          0.31
+        ],
+        [
+          "bekræfte",
+          0.29
         ]
       ]
     }

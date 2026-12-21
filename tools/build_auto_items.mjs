@@ -87,6 +87,10 @@ for (const r of docs) {
     if (!/^(ja|nej)$/i.test(word)) { stats.skipOther++; return; }
     if (!plain) { stats.skipQualified++; return; }
     if (/spørgsmål\s+\d|^(\d+[.)]\s*)?(Hvis|Såfremt|Forudsat|I tilfælde af)\b/i.test(q)) { stats.skipRefers++; return; }
+    // The decision's question list repeats one question's text for another (the source's own error): the text no
+    // longer says what was asked, so both are skipped.
+    const bare = (s) => s.replace(/^\d+[.)]\s*/, '').trim();
+    if (questions.filter((o) => bare(o) === bare(q)).length > 1) { stats.skipRepeated = (stats.skipRepeated || 0) + 1; return; }
     if (f.length > MAX) { stats.skipLong++; return; }
     if (LEAK.test(f)) { stats.skipLeak = (stats.skipLeak || 0) + 1; return; }
     const key = word[0].toUpperCase() + word.slice(1).toLowerCase();

@@ -1,0 +1,61 @@
+{
+ "about": "Hand-recorded notes on the training and validation rows (items/auto_skat_v4_sft_train.jsonl, items/auto_skat_v4_sft_val.jsonl) from an independent read on 2026-12-21, before any model was trained. Rows listed here were left in; rows the read found defective by a rule that could be stated (a repeated question text, a bare citation as law text, a council that wrote its own reasoning, a reasoning block shared by several questions) were removed by the tools instead. Only ids still in the files are listed. 'checked' says whether the benchmark author re-checked the reviewer's finding against the source.",
+ "notes": [
+  {
+   "kind": "law text holds more than statute wording",
+   "detail": "The decision itself lists a judgment, guidance, OECD commentary, bill remarks or an agency sentence under 'Lovgrundlag', so the tool cannot tell it from law. The test file has the same kind of rows (checks/test_notes_auto_skat_v4.json).",
+   "ids": [
+    "auto_retsinfo_2020_10137-1",
+    "auto_retsinfo_2019_10258-1",
+    "auto_retsinfo_2016_9811-1",
+    "auto_retsinfo_2016_9651-4",
+    "auto_retsinfo_2016_9287-1",
+    "auto_retsinfo_2017_9441-1",
+    "auto_retsinfo_2020_9456-1",
+    "auto_retsinfo_2024_9529-1",
+    "auto_retsinfo_2015_10456-2",
+    "auto_retsinfo_2020_10102-1"
+   ],
+   "checked": false
+  },
+  {
+   "kind": "law text holds more than statute wording",
+   "detail": "Seen by the author in a pattern search: bill remarks and EU case commentary (2016_9287-1); a quoted minister's answer with the agency's view (2021_9421-3).",
+   "ids": [
+    "auto_retsinfo_2016_9287-1"
+   ],
+   "checked": true
+  },
+  {
+   "kind": "facts hint at the answer without stating it",
+   "detail": "The facts mention an earlier binding answer or the agency's view.",
+   "ids": [
+    "auto_retsinfo_2016_9570-1",
+    "auto_retsinfo_2016_9570-4",
+    "auto_retsinfo_2023_9469-1"
+   ],
+   "checked": false
+  },
+  {
+   "kind": "target ends in or contains a pointer",
+   "detail": "2016_9965-3 ends by pointing to the reasoning of question 4; 2019_9170-1 has a 'Praksis' heading inside the target.",
+   "ids": [
+    "auto_retsinfo_2016_9965-3",
+    "auto_retsinfo_2019_9170-1"
+   ],
+   "checked": false
+  },
+  {
+   "kind": "source character artefacts",
+   "detail": "The character U+00AC appears where the source has a line break, in 131 training and validation rows and in 12 of the 278 test rows; soft hyphens appear in a few of each. Left as in the source, the same in training and test.",
+   "ids": [],
+   "checked": true
+  },
+  {
+   "kind": "differences between training and test a model could pick up",
+   "detail": "Training is half Ja and half Nej in every year; the test is 72% Ja. Nej targets are longer than Ja targets in every year. 37 training questions from 2015-2016 say 'SKAT'; no test question does. Bold sub-headings in the facts are more common in the test rows than in training rows.",
+   "ids": [],
+   "checked": false
+  }
+ ]
+}

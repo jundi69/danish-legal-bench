@@ -73,7 +73,7 @@ function lawFor(text, q, depth = 0) {
     // spørgsmål 1.", "Der henvises i øvrigt til lovgrundlag, forarbejder og praksis i spørgsmål 1.") is replaced by
     // that question's law, unless this block already holds it. The whole block may be such a line.
     // Also "Se spørgsmål 1 og 2", "Se under spørgsmål nr. 1.", "Samme lovgrundlag som under spørgsmål 1.", a range "1-3".
-    const POINTER = /^(?:Se|Der henvises|Samme lovgrundlag)\b[^\n]{0,90}?spørgsmål"?\s*(?:nr\.\s*)?(\d+(?:\s*(?:[-–,]|og)\s*\d+)*)"?\.?$/gim;
+    const POINTER = /^(?:Se|Der henvises|Samme lovgrundlag)\b[^\n]{0,90}?(?:spørgsmål|spm\.?)"?\s*(?:nr\.\s*)?(\d+(?:\s*(?:[-–,]|og)\s*\d+)*)"?\.?$/gim;
     const refs = [...new Set([...law.matchAll(POINTER)].flatMap((m) => covers(`Spørgsmål ${m[1]}`)))].filter((n) => n !== q);
     law = law.replace(POINTER, '').replace(/\n{3,}/g, '\n\n').trim();
     for (const n of refs) {
@@ -93,6 +93,8 @@ const out = items.map((it) => {
   const q = Number(it.id.match(/-(\d+)$/)[1]);
   // "(Skattestyrelsens fremhævelse)", "[...]" or "(Skattestyrelsens understregning)" marks the tax agency's own emphasis, a hint at what it found decisive.
   let law = lawFor(t, q).replace(/\s*[([](med )?(Skattestyrelsens|SKATs) (fremhævelse|fremhævning|understregning)(er)?\.?[)\]]\.?/g, '');
+  // Under 150 characters with neither a quotation mark nor "Stk.": a citation or a remark, with no statute wording.
+  if (law.length < 150 && !/["“”„»«]|Stk\./.test(law)) law = '';
   if (!law) { stats.none++; return null; }
   if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
   if (LEAK.test(law)) stats.leakWords++;
