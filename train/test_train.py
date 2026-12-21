@@ -147,7 +147,7 @@ def test_train_save_reload_and_score(tiny, tok, tmp_path):
     record = json.loads((out / "run.json").read_text())
     last = record["passes"][-1]
     assert "error" not in record and record["finished"] and len(record["passes"]) == 60
-    assert record["train_rows"] == 2 and record["train_left_out"] == []
+    assert record["train_rows"] == 2 and record["train_left_out"] == [] and record["activation_checkpointing"] is True
     assert last["val_loss"] < 0.05 < record["passes"][0]["val_loss"]
     assert len(read_jsonl(out / "log.jsonl")) == 60
 

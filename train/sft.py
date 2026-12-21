@@ -132,6 +132,7 @@ def main(argv=None):
         if not a.no_grad_checkpoint:
             model.activation_checkpointing_enable()  # recompute activations in the backward pass instead of storing them
         model.train()  # no dropout in this model; train mode is what switches activation checkpointing on
+        record["activation_checkpointing"] = bool(model.is_activation_checkpointing)
         opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
         order = torch.Generator().manual_seed(a.seed)
         save_record()

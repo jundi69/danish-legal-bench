@@ -1,0 +1,5 @@
+# For a GPU node, on top of requirements.txt (install the torch build that matches the node's CUDA version first).
+# Not yet tried. Without these two, Qwen3.5's linear-attention layers run on a slow reference implementation, and
+# sft.py and generate.py refuse to start on a GPU (override: --allow-slow).
+flash-linear-attention>=0.2.2
+causal-conv1d

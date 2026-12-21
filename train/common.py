@@ -1,6 +1,7 @@
 """Shared by sft.py and generate.py, so that training and scoring load the model and build the prompt the same way."""
 import hashlib
 import json
+import logging
 import subprocess
 from pathlib import Path
 
@@ -26,13 +27,29 @@ def git_commit():
         return "unknown"
 
 
+class _SlowKernel(logging.Handler):
+    def emit(self, record):
+        if "falling back to its reference" in record.getMessage():
+            raise RuntimeError(record.getMessage() + " Fix the install or pass --allow-slow.")
+
+
+def refuse_slow_kernels():
+    """Stop a GPU run that would use the slow path of Qwen3.5's linear-attention layers (24 of its 32 layers).
+
+    Transformers runs them on a reference implementation, correct but slow, when flash-linear-attention or
+    causal-conv1d is missing or does not support the inputs, and says so in a warning. Missing packages are caught
+    before the weights load; the warning itself is turned into an error at the first forward pass.
+    """
+    if not (is_flash_linear_attention_available() and is_causal_conv1d_available()):
+        raise RuntimeError("flash-linear-attention and causal-conv1d are not both installed; install them or pass --allow-slow")
+    logging.getLogger("transformers.integrations.hub_kernels").addHandler(_SlowKernel())
+
+
 def load(model_name, allow_slow=False):
     """Tokenizer and model. bfloat16 on a GPU, float32 on CPU (CPU is for the tests only)."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    # Without these two packages Transformers runs Qwen3.5's linear-attention layers (24 of 32) on a slow reference
-    # implementation. That is correct but wastes paid GPU time, so a GPU run stops here unless told otherwise.
-    if device == "cuda" and not allow_slow and not (is_flash_linear_attention_available() and is_causal_conv1d_available()):
-        raise RuntimeError("flash-linear-attention and causal-conv1d are not both installed; install them or pass --allow-slow")
+    if device == "cuda" and not allow_slow:
+        refuse_slow_kernels()
     tok = AutoTokenizer.from_pretrained(model_name)
     cfg = AutoConfig.from_pretrained(model_name)
     # Qwen3.5 checkpoints are vision-language models; load them as what they are and feed text only.

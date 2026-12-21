@@ -1,10 +1,5 @@
-# Versions the tests in train/test_train.py passed with (CPU, 2026-12-21). On a GPU node, install the torch build
-# that matches its CUDA version first.
+# Versions the tests in train/test_train.py passed with (CPU, 2026-12-21).
 torch==2.15.0
 transformers==5.27.1
 safetensors==0.8.0
 pytest==9.2.0
-# GPU only, not yet tried: without these two, Qwen3.5's linear-attention layers run on a slow reference
-# implementation, and sft.py and generate.py refuse to start on a GPU (override: --allow-slow).
-flash-linear-attention>=0.2.2
-causal-conv1d
