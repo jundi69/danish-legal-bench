@@ -1,0 +1,29 @@
+{
+ "about": "Hand-recorded notes on items of items/auto_skat_v4_test_law.jsonl from an independent read on 2026-12-21, before any model was scored on the file. No item was removed for these; scores can be reported with and without the noted items. 'checked' says whether the benchmark author re-checked the reviewer's observation against the source.",
+ "notes": [
+  { "kind": "facts hint at the answer without stating it",
+    "detail": "The facts section of the source itself contains the applicant's own conclusion, or names an earlier related ruling without its outcome. All eight are keyed Ja.",
+    "ids": ["auto_retsinfo_2025_9824-1", "auto_retsinfo_2025_9889-1", "auto_retsinfo_2025_9889-2", "auto_retsinfo_2025_9665-1", "auto_retsinfo_2025_9972-1", "auto_retsinfo_2025_9972-2", "auto_retsinfo_2025_9773-1", "auto_retsinfo_2025_9773-2"],
+    "checked": false },
+  { "kind": "question refers to another question",
+    "detail": "\"... at denne virkning allerede indtræder ...\" points back to question 1, which the model is not shown. The builder's filter for dependent questions did not catch it.",
+    "ids": ["auto_retsinfo_2025_9773-2"],
+    "checked": true },
+  { "kind": "law text holds a circular",
+    "detail": "The decision lists an administrative circular under its law (in 2026_9523-2 the valuation circular the question turns on). It is the rule the authority applied, not another case's outcome, but it is not statute.",
+    "ids": ["auto_retsinfo_2026_9523-2", "auto_retsinfo_2025_10182-1", "auto_retsinfo_2025_9778-1", "auto_retsinfo_2025_9971-2", "auto_retsinfo_2025_9971-3"],
+    "checked": false },
+  { "kind": "law text holds OECD commentary or a connecting sentence by the agency",
+    "detail": "OECD commentary on article 4 (2026_9321-1 and -2); one sentence by the tax agency saying which directive article a provision rests on (2026_9420-2).",
+    "ids": ["auto_retsinfo_2026_9321-1", "auto_retsinfo_2026_9321-2", "auto_retsinfo_2026_9420-2"],
+    "checked": false },
+  { "kind": "decision date is the signing date, not the council meeting",
+    "detail": "`case_decided` comes from Retsinformation's metadata. In these decisions the text gives a different meeting date; 2025/9889 was decided at the meeting of 26 August 2025 although its items carry 2025-06-24 and the tag decidedBeforeJuly2025. Every item of the file is still decided after the last training decision.",
+    "ids": ["eli/retsinfo/2025/9889", "eli/retsinfo/2025/10294", "eli/retsinfo/2026/10142", "eli/retsinfo/2026/9197", "eli/retsinfo/2026/9312", "eli/retsinfo/2026/9441"],
+    "checked": "2025/9889 only" },
+  { "kind": "very short facts",
+    "detail": "Facts of under 750 characters; not judged whether the question can be answered from them.",
+    "ids": ["auto_retsinfo_2025_9660-2", "auto_retsinfo_2025_9751-1"],
+    "checked": false }
+ ]
+}

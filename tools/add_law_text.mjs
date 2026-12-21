@@ -47,13 +47,17 @@ function lawFor(text, q, depth = 0) {
   // a plain line counts only when it is nothing but question numbers, so question text is not taken for a heading.
   const blocks = [...part.matchAll(/^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm)]
     .map((m) => Object.assign(m, { 1: (m[1] || m[2]).replace(/:$/, '') }));
+  // A question can be covered by a shared block ("Spørgsmål 1-5") and by one of its own ("Spørgsmål 2"); the law of
+  // every covering block is kept, in the decision's order. (Until 2026-12-21 only the first block was used, which
+  // left one test question without the section it names.)
+  const laws = [];
   for (let b = 0; b < blocks.length; b++) {
     if (!covers(blocks[b][1]).includes(q)) continue;
     const body = part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
     const lg = body.search(/^(## )?Lovgrundlag\s*$/m);
-    if (lg < 0) return '';
+    if (lg < 0) continue;
     const after = body.slice(lg).replace(/^(## )?Lovgrundlag\s*\n/, '');
-    const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal)/m);
+    const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Lovbem\p{L}*|Forslag til [Ll]ov|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal)/mu);
     let law = (end < 0 ? after : after.slice(0, end)).replace(/^## /gm, '').trim();
     // A line that only points to another question's law ("Se lovgrundlag under spørgsmål 1.", "Se i øvrigt under
     // spørgsmål 1.", "Der henvises i øvrigt til lovgrundlag, forarbejder og praksis i spørgsmål 1.") is replaced by
@@ -65,9 +69,9 @@ function lawFor(text, q, depth = 0) {
       const other = depth < 3 ? lawFor(text, n, depth + 1) : '';
       if (other && !law.includes(other)) law = law ? `${law}\n\n${other}` : other;
     }
-    return law;
+    if (law && !laws.some((l) => l.includes(law))) laws.push(law);
   }
-  return '';
+  return laws.join('\n\n');
 }
 
 const items = fs.readFileSync(IN, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
