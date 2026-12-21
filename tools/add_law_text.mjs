@@ -10,10 +10,9 @@
 // their statutes alphabetically, so that cap cut off the very section some questions name (6 of 198 test items).
 // It is now 24,000, which keeps the named section in all of those.
 //
-// Test files, do not rebuild in place: items/auto_skat_v1_test_law.jsonl (91 items, 2026-12-20, cap 8,000; the scored
-// runs of 2026-12-20 refer to it as committed) and items/auto_skat_v2_test_law.jsonl (198 = those 91 + 107 more
-// post-July-2025 items, cap 8,000, never scored). items/auto_skat_v3_test_law.jsonl holds the same 198 questions with
-// the law text rebuilt by this version of the tool.
+// Do not rebuild items/auto_skat_v1_test_law.jsonl in place (91 items, 2026-12-20, cap 8,000): the scored runs of
+// 2026-12-20 refer to it as committed. items/auto_skat_v4_test_law.jsonl (278 = those 91 questions + 187 more) holds
+// the law text built by this version of the tool; rebuild it only before any model has been scored on it.
 //
 //   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 24000]
 import fs from 'node:fs';
