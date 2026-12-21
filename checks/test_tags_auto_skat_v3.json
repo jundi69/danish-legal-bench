@@ -5,10 +5,10 @@
   "items": 198,
   "decisions": 146,
   "twoPerDecision": 104,
-  "lawTruncated": 7,
+  "lawTruncated": 6,
   "redactedFacts": 6,
-  "noReasoningFound": 12,
-  "sharedReasoningAtLeast20": 17,
+  "noReasoningFound": 5,
+  "sharedReasoningAtLeast20": 18,
   "sharedReasoningAtLeast40": 8
  },
  "items": [
@@ -18,7 +18,7 @@
    "perDecision": 1,
    "lawTruncated": false,
    "redactedFacts": true,
-   "sharedReasoning": null,
+   "sharedReasoning": 0,
    "sharedReasoningWith": null
   },
   {
@@ -34,7 +34,7 @@
    "id": "auto_retsinfo_2025_10004-2",
    "answer": "Ja",
    "perDecision": 2,
-   "lawTruncated": true,
+   "lawTruncated": false,
    "redactedFacts": false,
    "sharedReasoning": 0.02,
    "sharedReasoningWith": null
@@ -243,8 +243,8 @@
    "perDecision": 2,
    "lawTruncated": false,
    "redactedFacts": false,
-   "sharedReasoning": null,
-   "sharedReasoningWith": null
+   "sharedReasoning": 0.22,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
   },
   {
    "id": "auto_retsinfo_2026_10140-1",
@@ -1071,7 +1071,7 @@
    "perDecision": 2,
    "lawTruncated": false,
    "redactedFacts": false,
-   "sharedReasoning": null,
+   "sharedReasoning": 0.18,
    "sharedReasoningWith": null
   },
   {
@@ -1260,7 +1260,7 @@
    "perDecision": 2,
    "lawTruncated": true,
    "redactedFacts": false,
-   "sharedReasoning": null,
+   "sharedReasoning": 0.01,
    "sharedReasoningWith": null
   },
   {
@@ -1476,7 +1476,7 @@
    "perDecision": 1,
    "lawTruncated": false,
    "redactedFacts": false,
-   "sharedReasoning": null,
+   "sharedReasoning": 0,
    "sharedReasoningWith": null
   },
   {
@@ -1503,7 +1503,7 @@
    "perDecision": 1,
    "lawTruncated": false,
    "redactedFacts": false,
-   "sharedReasoning": null,
+   "sharedReasoning": 0.01,
    "sharedReasoningWith": null
   },
   {
@@ -1647,7 +1647,7 @@
    "perDecision": 2,
    "lawTruncated": true,
    "redactedFacts": false,
-   "sharedReasoning": null,
+   "sharedReasoning": 0.01,
    "sharedReasoningWith": null
   },
   {

@@ -3,7 +3,7 @@
 // each other and of the training targets than a single accuracy figure suggests.
 //
 //   perDecision      how many test items come from the same decision (they share their facts)
-//   lawTruncated     the law text was cut at the cap of tools/add_law_text.mjs
+//   lawTruncated     the law text was cut at the cap of tools/add_law_text.mjs (--law-cap, default 24000)
 //   redactedFacts    the facts contain three or more "[udeladt ...]" gaps left by the source's anonymisation
 //   sharedReasoning  the largest share of one training or validation target's 8-word runs that also occur in the
 //                    reasoning the tax agency wrote for THIS test question (runs that occur in either item's law text
@@ -13,7 +13,7 @@
 //
 // The test reasoning is never stored in the test file. Extract it to a scratch file first, and rerun this tool
 // whenever the training set changes:
-//   node tools/add_reasoning.mjs items/auto_skat_v3_test_law.jsonl --out <scratch>/test_reasoning.jsonl --max-chars 10000000
+//   node tools/add_reasoning.mjs items/auto_skat_v3_test_law.jsonl --out <scratch>/test_reasoning.jsonl --raw
 //   node tools/tag_test_items.mjs items/auto_skat_v3_test_law.jsonl --reasoning <scratch>/test_reasoning.jsonl \
 //        --train items/auto_skat_v1_sft_train.jsonl,items/auto_skat_v1_sft_val.jsonl --out checks/test_tags_auto_skat_v3.json
 import fs from 'node:fs';
@@ -25,6 +25,7 @@ const test = read(args[0]);
 const reasoning = new Map(read(opt('--reasoning')).map((it) => [it.id, it.reasoning]));
 const train = opt('--train').split(',').flatMap(read);
 const OUT = opt('--out');
+const CAP = Number(opt('--law-cap', 24000));
 
 const runs = (s, n = 8) => {
   const w = s.toLowerCase().replace(/[^a-zæøå0-9§ ]+/g, ' ').split(/\s+/).filter(Boolean);
@@ -48,7 +49,7 @@ const items = test.map((it) => {
     shared = Math.round(shared * 100) / 100;
   }
   return { id: it.id, answer: it.options[it.answer], perDecision: perDecision.get(it.source_eli),
-    lawTruncated: / …$/.test(it.rules), redactedFacts: (it.context.match(/\[udeladt/g) || []).length >= 3,
+    lawTruncated: / …$/.test(it.rules) && it.rules.length >= CAP - 200, redactedFacts: (it.context.match(/\[udeladt/g) || []).length >= 3,
     sharedReasoning: shared, sharedReasoningWith: shared >= 0.2 ? from : null };
 });
 const count = (f) => items.filter(f).length;

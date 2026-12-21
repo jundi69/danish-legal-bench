@@ -11,7 +11,7 @@
 //     recommended the same way),
 //   - the reasoning states three or more distinct amounts ("1.250.000 kr.") found in neither the facts nor the law: the target
 //     would teach asserting facts the prompt does not give,
-//   - the reasoning leans on another question's reasoning or answer (see the code), or is longer than --max-chars,
+//   - the reasoning leans on another question's reasoning or answer (see the code), or is longer than --max-chars, or the whole row (facts, law, question, target) is longer than --max-row-chars,
 //   - --exclude-near is given and the item's question is near-identical (word Jaccard >= 0.75, the same test as
 //     build_auto_items --balanced) to a question there, or its facts are identical: keeps test questions out of training.
 // The part of a reasoning that answers the applicant's hearing reply is cut off, because the prompt does not contain it.
@@ -19,17 +19,19 @@
 // review on 2026-12-21; the v1 training files were built before that.)
 //
 //   node tools/add_reasoning.mjs items/auto_skat_v1_train_law.jsonl --out items/auto_skat_v1_train_sft.jsonl \
-//        [--exclude-near items/auto_skat_v1_test.jsonl] [--max-chars 16000]
+//        [--exclude-near items/auto_skat_v1_test.jsonl] [--max-chars 24000] [--max-row-chars 49000] [--raw]
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const VALUED = new Set(['--out', '--exclude-near', '--max-chars']);
+const VALUED = new Set(['--out', '--exclude-near', '--max-chars', '--max-row-chars']);
 const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_sft.jsonl'));
 const NEAR = opt('--exclude-near', '');
-const MAX = Number(opt('--max-chars', 16000));
+const MAX = Number(opt('--max-chars', 24000));
+const MAX_ROW = Number(opt('--max-row-chars', 49000)); // 16,384 tokens at 3 characters per token, the training sequence length
+const RAW = args.includes('--raw'); // the reasoning block as published, with none of the target rules: for checks, not for training
 const read = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 // Same question-number parsing and block headings as tools/add_law_text.mjs.
@@ -70,10 +72,12 @@ const words = (s) => new Set(s.toLowerCase().match(/\p{L}{3,}/gu) || []);
 const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
 const near = NEAR ? NEAR.split(',').flatMap(read).map((it) => ({ w: words(it.question), context: it.context })) : [];
 
-const stats = { items: 0, kept: 0, noReasoning: 0, noRecommendation: 0, disagrees: 0, nearTest: 0, pointerResolved: 0, pointerDropped: 0, unseenAmounts: 0, hearingCut: 0, leansOnOther: 0, tooLong: 0 };
+const stats = { items: 0, kept: 0, noReasoning: 0, noRecommendation: 0, disagrees: 0, nearTest: 0, pointerResolved: 0, pointerDropped: 0, unseenAmounts: 0, hearingCut: 0, hearingDropped: 0, leansOnOther: 0, tooLong: 0 };
 // "nr." is matched before the sentence boundary so that "spørgsmål nr. 1" is seen as one reference.
 const POINTER = /(henvis|se (begrundelsen|besvarelsen|ovenfor|under))(?:[^.]|nr\.)*spørgsmål\s*(nr\.\s*)?(\d+)/i;
-const OUTSIDE = /(udvalg|lovforslag|L ?\d+ ?[A-Z]?[ ,)-]|betænkning|Folketing|Domstolen|FSR|SAU|alm\. del|ministerens)/;
+const BILL = /(høringsskema|lovforslag|\blov nr\.|\bL ?\d+|betænkning|minister|Folketing|Danske Advokater|FSR|Dansk Erhverv|Dansk Industri|SEGES|CEPOS)/;
+const CONCLUDES = /(opfattelse|således|derfor|på (denne|den) baggrund|herefter|kan (ikke )?(bekræfte|anses)|finder|anses|opfyldt|sammenfattende|samlet)/i;
+const OUTSIDE =/(udvalg|lovforslag|L ?\d+ ?[A-Z]?[ ,)-]|betænkning|Folketing|Domstolen|FSR|SAU|alm\. del|ministerens)/;
 const AMOUNT = /\b\d{1,3}(?:\.\d{3})+(?:,\d+)?(?=\s*(?:kr|mio|mia))/g;
 const out = [];
 for (const it of read(IN)) {
@@ -84,6 +88,7 @@ for (const it of read(IN)) {
   const text = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
   const r = reasoningFor(text, Number(it.id.match(/-(\d+)$/)[1]));
   if (!r || !r.reasoning) { stats.noReasoning++; continue; }
+  if (RAW) { out.push({ ...it, reasoning: r.reasoning, recommended: r.recommended }); stats.kept++; continue; }
   const ptr = r.reasoning.length < 400 && r.reasoning.match(POINTER);
   if (ptr) {
     const other = reasoningFor(text, Number(ptr[4]));
@@ -98,9 +103,18 @@ for (const it of read(IN)) {
   if (r.recommended !== it.options[it.answer]) { stats.disagrees++; continue; }
   let reasoning = r.reasoning;
   // The part that answers the applicant's hearing reply (høringssvar) discusses text the prompt does not contain, and
-  // it comes almost only with a Nej (52 of the 56 such targets in the first build). Cut from its first line on.
-  const hearing = reasoning.search(/^[^\n]*høringssvar/im);
-  if (hearing >= 0) { reasoning = reasoning.slice(0, hearing).trim(); stats.hearingCut++; }
+  // it comes almost only with a Nej (52 of the 56 such targets in the first build). It is cut from its first line on.
+  // Hearing replies to a bill ("Danske Advokaters høringssvar til L 84") are legislative history and stay. The item
+  // is dropped instead when the agency says it changed its view after the hearing, when less than half is left, or
+  // when what is left no longer ends in a conclusion (the hearing brought new facts and the conclusion came after).
+  const hearing = [...reasoning.matchAll(/^[^\n]*høringssvar[^\n]*$/gim)].find((m) => !BILL.test(m[0]));
+  if (hearing) {
+    const kept = reasoning.slice(0, hearing.index).trim(), removed = reasoning.slice(hearing.index);
+    const changed = (removed.match(/[^.\n]*\b(ændret|ændre[rt]?|tilrette[rt]|justere[rt])\b[^.\n]*/gi) || [])
+      .some((s) => /(opfattelse|indstilling|begrundelse|vurdering)/i.test(s) && !/\b(ikke|ingen|ej)\b/i.test(s));
+    if (changed || kept.length < 0.5 * reasoning.length || !CONCLUDES.test(kept.slice(-500))) { stats.hearingDropped++; continue; }
+    reasoning = kept; stats.hearingCut++;
+  }
   // A target that leans on another question's reasoning or answer, which the prompt does not contain, is dropped: it
   // opens with a reference to another question, or little is left once the sentences that refer to one are removed.
   // Question numbers of parliamentary committees and courts ("Skatteudvalgets spørgsmål 16") do not count.
@@ -113,7 +127,7 @@ for (const it of read(IN)) {
   if (reasoning.length < 200) { stats.noReasoning++; continue; }
   // Over --max-chars: dropped. (Until 2026-12-21 the middle was cut out, which spliced unrelated passages together
   // and in some targets removed the conclusion.)
-  if (reasoning.length > MAX) { stats.tooLong++; continue; }
+  if (reasoning.length > MAX || given.length + it.question.length + reasoning.length > MAX_ROW) { stats.tooLong++; continue; }
   out.push({ ...it, reasoning });
   stats.kept++;
 }
