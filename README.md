@@ -72,9 +72,11 @@ A second set is built from Skatterådet's binding answers with no model involved
 |---|---|---|---|
 | `items/auto_skat_v1_test.jsonl` | 110 (55 Ja, 55 Nej) | after 2025-07-01 | scored, facts only |
 | `items/auto_skat_v1_test_law.jsonl` | 91 (46 Ja, 45 Nej) | after 2025-07-01 | frozen; scored with and without law text |
-| `items/auto_skat_v2_test_law.jsonl` | 198 (142 Ja, 56 Nej) from 146 decisions | 2025-08-26 to 2026-10-27 | frozen on 2026-12-21; the 107 new items are not scored yet |
+| `items/auto_skat_v3_test_law.jsonl` | 198 (142 Ja, 56 Nej) from 146 decisions | 2025-08-26 to 2026-10-27 | the 91 above plus 107 more; no model has been scored on it yet |
 
-Version 2 keeps the source's two-to-one share of Ja answers, so it is scored by balanced accuracy.
+The 198-item file keeps the source's two-to-one share of Ja answers, so it is scored by balanced accuracy: the mean of the share right on Ja items and on Nej items, which is 50% for a model that always gives the same answer. `tools/score_models.mjs` reports it with an interval that resamples whole decisions, because 52 of the 146 decisions contribute two questions that share their facts.
+
+An independent review of the 198 items before any scoring found three defects in the law text, all fixed by rule in the tool, not by hand: a cap of 8,000 characters cut off the section the question names in 6 items (the cap is now 24,000, and 6 long texts are still cut), a reference to another question's law was not followed in 4 items, and one marker of the agency's own emphasis was left in. `items/auto_skat_v2_test_law.jsonl` is the same 198 questions before those fixes, kept for the record. `checks/test_tags_auto_skat_v3.json` tags each item (two per decision, cut law text, redacted facts, and how much of a training target's wording the agency reused when it decided the test case), so scores can be reported by tag.
 
 ### First runs
 
@@ -93,12 +95,13 @@ Right answers on the 91 items that have law text:
 - **Most models are near chance on facts alone.** On all 110 items, eleven models were run with the pilot's prompt: GPT-6.1 Sol scored 83 and the other ten scored 53 to 67, where 55 is chance. The runs in the table use a revised system message that names only what the model is given; the revision made no significant difference for any of the five models run both ways.
 - **The cited law text may help, but one sample cannot size it.** Four of five models gained 7 to 15 items. After correction for the five comparisons, only one gain holds (Qwen4, McNemar's exact test, Holm, p = 0.03), part of it comes from fewer answers cut off at the token limit, and that model's second sample was 8 items lower. Run-to-run variation is as large as the effect.
 - **The question alone carries some signal.** Shown the question without the facts, the strongest model scored 69 of 110 and the others 53 to 62.
-- **A word-count classifier sets the floor.** A logistic regression on which words appear in the question ([tools/shortcut_baseline.mjs](tools/shortcut_baseline.mjs), after the shortcut-learning check in a 2026 study of UK Employment Tribunal prediction), trained on 440 questions from earlier decisions, gets 54 of 91, and 118 of 198 on version 2 (balanced accuracy 59%). A trained model has to beat that, not 50%.
+- **A word-count classifier sets the floor.** A logistic regression on which words appear in the question ([tools/shortcut_baseline.mjs](tools/shortcut_baseline.mjs), after the shortcut-learning check in a 2026 study of UK Employment Tribunal prediction), trained on 440 questions from earlier decisions, gets 54 of 91, and 118 of the 198 (balanced accuracy 59%). A trained model has to beat that, not 50%. The classifier is retrained whenever the training set changes, so this floor moves.
+- **What 198 items can and cannot show.** Only 56 of them are Nej, so one model's balanced accuracy carries an interval of about ±7 points (simulation, one sample). A model can be compared with its own untrained version more tightly, because both tend to miss the same questions; two unrelated models a few points apart cannot be told apart on this set.
 - **The keyword leak test on version 2 found nothing that survives correction** (`checks/leak_scan_auto_skat_v2.json`). Always answering Ja gets 142 of 198 there, which is why balanced accuracy is the measure.
 
 ### In progress
 
-The next stage post-trains a small open model on decisions made before July 2025 and compares it with the models above on the frozen version 2, with several samples per model. The training target is the tax agency's published reasoning for each question ([tools/add_reasoning.mjs](tools/add_reasoning.mjs)); the split tools keep test questions, and series of decisions on the same matter, out of training ([tools/make_sft_split.mjs](tools/make_sft_split.mjs)). No trained-model result exists yet.
+The next stage post-trains a small open model on decisions made before July 2025 and compares it with the models above on the 198 items, with several samples per model. The training target is the tax agency's published reasoning for each question ([tools/add_reasoning.mjs](tools/add_reasoning.mjs)), without the parts a model could not have written from the prompt: replies to the applicant's hearing comments, and reasoning that leans on another question of the same decision. The split tools keep test questions, and series of decisions on the same matter, out of training ([tools/make_sft_split.mjs](tools/make_sft_split.mjs)). No trained-model result exists yet.
 
 ## Limits
 

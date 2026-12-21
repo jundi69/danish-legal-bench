@@ -6,11 +6,16 @@
 // starts. Only that law text is kept: preparatory works and practice are left out, because practice summarises other
 // rulings and their outcomes. Items whose decision has no such block are left out and counted.
 //
-// Frozen test files, do not rebuild in place: items/auto_skat_v1_test_law.jsonl (91 items, 2026-12-20; this tool
-// would now find law text for 2 more of the 110) and items/auto_skat_v2_test_law.jsonl (198 = those 91 + 107 more
-// post-July-2025 items, 2026-12-21). Scored runs refer to these files as committed.
+// Law text longer than --max-chars is cut at the end. The cap was 8,000 characters until 2026-12-21; decisions list
+// their statutes alphabetically, so that cap cut off the very section some questions name (6 of 198 test items).
+// It is now 24,000, which keeps the named section in all of those.
 //
-//   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 8000]
+// Test files, do not rebuild in place: items/auto_skat_v1_test_law.jsonl (91 items, 2026-12-20, cap 8,000; the scored
+// runs of 2026-12-20 refer to it as committed) and items/auto_skat_v2_test_law.jsonl (198 = those 91 + 107 more
+// post-July-2025 items, cap 8,000, never scored). items/auto_skat_v3_test_law.jsonl holds the same 198 questions with
+// the law text rebuilt by this version of the tool.
+//
+//   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 24000]
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -18,7 +23,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const IN = args.find((a) => a.endsWith('.jsonl') && args[args.indexOf(a) - 1] !== '--out');
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_law.jsonl'));
-const MAX = Number(opt('--max-chars', 8000));
+const MAX = Number(opt('--max-chars', 24000));
 const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|indstill|bekræfte[rs]?\b|nærværende/i;
 
 // Question numbers a block heading covers: "Spørgsmål 2", "Spørgsmål 1 og 2", "Spørgsmål 1, 2 og 3", "Spørgsmål 1-3".
@@ -49,10 +54,17 @@ function lawFor(text, q, depth = 0) {
     if (lg < 0) return '';
     const after = body.slice(lg).replace(/^(## )?Lovgrundlag\s*\n/, '');
     const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal)/m);
-    const law = (end < 0 ? after : after.slice(0, end)).replace(/^## /gm, '').trim();
-    // A block that only says "Se under spørgsmål N" gets question N's law.
-    const ref = law.match(/^Se (under|ovenfor under) spørgsmål (\d+)\.?$/i);
-    if (ref) return depth < 3 ? lawFor(text, +ref[2], depth + 1) : '';
+    let law = (end < 0 ? after : after.slice(0, end)).replace(/^## /gm, '').trim();
+    // A line that only points to another question's law ("Se lovgrundlag under spørgsmål 1.", "Se i øvrigt under
+    // spørgsmål 1.", "Der henvises i øvrigt til lovgrundlag, forarbejder og praksis i spørgsmål 1.") is replaced by
+    // that question's law, unless this block already holds it. The whole block may be such a line.
+    const POINTER = /^(?:Se|Der henvises)\b[^\n]{0,90}?spørgsmål (\d+)\.?$/gim;
+    const refs = [...new Set([...law.matchAll(POINTER)].map((m) => +m[1]))].filter((n) => n !== q);
+    law = law.replace(POINTER, '').replace(/\n{3,}/g, '\n\n').trim();
+    for (const n of refs) {
+      const other = depth < 3 ? lawFor(text, n, depth + 1) : '';
+      if (other && !law.includes(other)) law = law ? `${law}\n\n${other}` : other;
+    }
     return law;
   }
   return '';
@@ -65,7 +77,7 @@ const out = items.map((it) => {
   const t = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
   const q = Number(it.id.match(/-(\d+)$/)[1]);
   // "(Skattestyrelsens fremhævelse)", "[...]" or "(Skattestyrelsens understregning)" marks the tax agency's own emphasis, a hint at what it found decisive.
-  let law = lawFor(t, q).replace(/\s*[([]Skattestyrelsens (fremhævelse|understregning)(er)?\.?[)\]]/g, '');
+  let law = lawFor(t, q).replace(/\s*[([]Skattestyrelsens (fremhævelse|fremhævning|understregning)(er)?\.?[)\]]\.?/g, '');
   if (!law) { stats.none++; return null; }
   if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
   if (LEAK.test(law)) stats.leakWords++;

@@ -1,6 +1,10 @@
-// Score saved model answers: accuracy per model and per authority group with 95% intervals, and paired comparisons.
+// Score saved model answers: accuracy and balanced accuracy per model with 95% intervals, and paired comparisons.
 //
 //   node tools/score_models.mjs results/<run> [--items items/pilot_v0.jsonl] [--after 2026-01-01] [--out <file>.json]
+//
+// Balanced accuracy is the mean of the share right on Ja items and on Nej items, so always answering one way scores
+// 50% whatever the mix of keys. Its interval, and the interval of the difference between two models, come from
+// resampling whole decisions (2,000 draws, seeded), because questions from one decision share their facts.
 //
 // An unparsed answer or an API error counts as wrong, and is reported, so a model cannot gain by failing to answer.
 // --after keeps only items published after a date, for models whose training cutoff falls inside the item range.
@@ -12,7 +16,7 @@ import path from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const VALUED = new Set(['--items', '--after', '--out']);
+const VALUED = new Set(['--items', '--after', '--out', '--seed']);
 const dir = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1])) || '';
 if (!dir || !fs.existsSync(dir)) { console.error('give a results/<run> folder'); process.exit(2); }
 const ITEMS = opt('--items', `${ROOT}items/pilot_v0.jsonl`);
@@ -30,6 +34,26 @@ function wilson(k, n, z = 1.96) {
   const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
   return [(c - h) / d, (c + h) / d];
 }
+// Balanced accuracy of a true/false "correct" list over item indexes idx (repeats allowed); a class with no item is skipped.
+const isJa = items.map((it) => it.options[it.answer] === 'Ja');
+function balanced(correct, idx) {
+  let rj = 0, nj = 0, rn = 0, nn = 0;
+  for (const i of idx) { if (isJa[i]) { nj++; if (correct[i]) rj++; } else { nn++; if (correct[i]) rn++; } }
+  if (!nj || !nn) return nj ? rj / nj : nn ? rn / nn : 0;
+  return (rj / nj + rn / nn) / 2;
+}
+// Resamples of the item indexes, drawn decision by decision.
+let seed = Number(opt('--seed', 20261221));
+const rnd = () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const byDecision = Object.values(items.reduce((m, it, i) => { (m[it.source_eli] ||= []).push(i); return m; }, {}));
+const ALL = items.map((_, i) => i);
+const DRAWS = Array.from({ length: 2000 }, () => byDecision.flatMap(() => byDecision[Math.floor(rnd() * byDecision.length)]));
+const interval = (xs) => { const v = [...xs].sort((a, b) => a - b); return [v[Math.floor(0.025 * v.length)], v[Math.ceil(0.975 * v.length) - 1]]; };
 // Two-sided exact binomial (McNemar) p-value for b against c discordant pairs.
 function mcnemar(b, c) {
   const n = b + c; if (!n) return 1;
@@ -59,7 +83,10 @@ for (const [model, ans] of Object.entries(models)) {
     const idx = items.map((it, i) => [it, i]).filter(([it]) => group(it) === g);
     return [g, { right: idx.filter(([, i]) => correct[i]).length, n: idx.length }];
   }));
-  table.push({ model, right: k, n: items.length, acc: k / items.length, ci95: wilson(k, items.length), byGroup, saidJa, missing, errors, unparsed, cost, correct });
+  const rightOnJa = correct.filter((c, i) => c && isJa[i]).length;
+  table.push({ model, right: k, n: items.length, acc: k / items.length, ci95: wilson(k, items.length),
+    balanced: balanced(correct, ALL), balancedCi95: interval(DRAWS.map((d) => balanced(correct, d))),
+    rightOnJa, rightOnNej: k - rightOnJa, byGroup, saidJa, missing, errors, unparsed, cost, correct });
 }
 table.sort((a, b) => b.acc - a.acc);
 
@@ -67,7 +94,9 @@ const pairs = [];
 for (let a = 0; a < table.length; a++) for (let b = a + 1; b < table.length; b++) {
   let onlyA = 0, onlyB = 0;
   table[a].correct.forEach((x, i) => { const yv = table[b].correct[i]; if (x && !yv) onlyA++; if (!x && yv) onlyB++; });
-  pairs.push({ a: table[a].model, b: table[b].model, onlyA, onlyB, p: mcnemar(onlyA, onlyB) });
+  const diffs = DRAWS.map((d) => balanced(table[a].correct, d) - balanced(table[b].correct, d));
+  pairs.push({ a: table[a].model, b: table[b].model, onlyA, onlyB, p: mcnemar(onlyA, onlyB),
+    balancedDiff: table[a].balanced - table[b].balanced, balancedDiffCi95: interval(diffs) });
 }
 // Holm step-down correction.
 const order = pairs.map((p, i) => [p.p, i]).sort((x, y) => x[0] - y[0]);
@@ -76,15 +105,18 @@ order.forEach(([p, i], r) => { running = Math.max(running, Math.min(1, (pairs.le
 
 const pct = (x) => `${(100 * x).toFixed(0)}%`;
 const ja = items.filter((it) => it.options[it.answer] === 'Ja').length;
-console.log(`${items.length} items${AFTER ? ` published after ${AFTER}` : ''}; always answering Ja scores ${ja}/${items.length}, always Nej ${items.length - ja}/${items.length}\n`);
+console.log(`${items.length} items from ${byDecision.length} decisions${AFTER ? ` published after ${AFTER}` : ''}; always answering Ja scores ${ja}/${items.length}, always Nej ${items.length - ja}/${items.length}, and either scores 50% balanced\n`);
 for (const t of table) {
   const g = GROUPS.map((x) => `${x} ${t.byGroup[x].right}/${t.byGroup[x].n}`).join(', ');
   const flags = [t.missing && `${t.missing} not asked`, t.errors && `${t.errors} errors`, t.unparsed && `${t.unparsed} unparsed`].filter(Boolean).join(', ');
-  console.log(`${t.model.padEnd(40)} ${String(t.right).padStart(2)}/${t.n} ${pct(t.acc).padStart(4)} [${pct(t.ci95[0])}-${pct(t.ci95[1])}]  said Ja ${t.saidJa}  $${t.cost.toFixed(2)}  ${g}${flags ? '  (' + flags + ')' : ''}`);
+  console.log(`${t.model.padEnd(40)} ${String(t.right).padStart(2)}/${t.n} ${pct(t.acc).padStart(4)} [${pct(t.ci95[0])}-${pct(t.ci95[1])}]  balanced ${pct(t.balanced)} [${pct(t.balancedCi95[0])}-${pct(t.balancedCi95[1])}]  Ja ${t.rightOnJa}/${ja} Nej ${t.rightOnNej}/${items.length - ja}  said Ja ${t.saidJa}  $${t.cost.toFixed(2)}  ${g}${flags ? '  (' + flags + ')' : ''}`);
 }
 const sig = pairs.filter((p) => p.pHolm < 0.05);
 console.log(`\npaired differences significant after Holm correction (p<0.05): ${sig.length ? '' : 'none'}`);
 for (const p of sig) console.log(`  ${p.a} vs ${p.b}: ${p.onlyA} items only the first got right, ${p.onlyB} only the second; p=${p.pHolm.toFixed(3)}`);
+const apart = pairs.filter((p) => p.balancedDiffCi95[0] > 0 || p.balancedDiffCi95[1] < 0);
+console.log(`\nbalanced-accuracy differences whose 95% interval excludes zero (resampled by decision, not corrected for the number of pairs): ${apart.length ? '' : 'none'}`);
+for (const p of apart) console.log(`  ${p.a} vs ${p.b}: ${(100 * p.balancedDiff).toFixed(1)} points [${(100 * p.balancedDiffCi95[0]).toFixed(1)} to ${(100 * p.balancedDiffCi95[1]).toFixed(1)}]`);
 
 for (const t of table) delete t.correct;
 fs.writeFileSync(OUT, JSON.stringify({ run: path.basename(dir), items: items.length, after: AFTER || null, models: table, pairs }, null, 1) + '\n');

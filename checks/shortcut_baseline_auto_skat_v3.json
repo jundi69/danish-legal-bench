@@ -1,0 +1,143 @@
+{
+  "train": 440,
+  "val": 58,
+  "test": 198,
+  "sets": {
+    "question": {
+      "features": 266,
+      "l2": 0.3,
+      "trainAcc": 70.2,
+      "valRight": 36,
+      "valN": 58,
+      "testRight": 118,
+      "testN": 198,
+      "testPct": 59.6,
+      "testCi95": [
+        52.6,
+        66.2
+      ],
+      "rightOnJa": "86/142",
+      "rightOnNej": "32/56",
+      "balancedPct": 58.9,
+      "saidJa": 110,
+      "topWords": [
+        [
+          "der",
+          -0.06
+        ],
+        [
+          "efter",
+          0.06
+        ],
+        [
+          "selskabsskattelovens",
+          0.06
+        ],
+        [
+          "når",
+          -0.05
+        ],
+        [
+          "bekræfte",
+          0.04
+        ],
+        [
+          "vil",
+          0.04
+        ],
+        [
+          "bekræftet",
+          -0.04
+        ],
+        [
+          "skattepligtig",
+          0.04
+        ],
+        [
+          "som",
+          0.03
+        ],
+        [
+          "har",
+          -0.03
+        ],
+        [
+          "henhold",
+          0.03
+        ],
+        [
+          "kan",
+          0.03
+        ]
+      ]
+    },
+    "all": {
+      "features": 5452,
+      "l2": 0.003,
+      "trainAcc": 99.8,
+      "valRight": 34,
+      "valN": 58,
+      "testRight": 115,
+      "testN": 198,
+      "testPct": 58.1,
+      "testCi95": [
+        51.1,
+        64.7
+      ],
+      "rightOnJa": "83/142",
+      "rightOnNej": "32/56",
+      "balancedPct": 57.8,
+      "saidJa": 107,
+      "topWords": [
+        [
+          "ingen",
+          0.44
+        ],
+        [
+          "reglerne",
+          0.42
+        ],
+        [
+          "anskaffelsessummen",
+          -0.36
+        ],
+        [
+          "samtlige",
+          -0.36
+        ],
+        [
+          "løbende",
+          -0.36
+        ],
+        [
+          "fuld",
+          -0.36
+        ],
+        [
+          "ligningslovens",
+          -0.35
+        ],
+        [
+          "driver",
+          0.35
+        ],
+        [
+          "anvendelse",
+          0.33
+        ],
+        [
+          "blot",
+          0.33
+        ],
+        [
+          "skyldes",
+          -0.33
+        ],
+        [
+          "afsnit",
+          0.33
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,1798 @@
+{
+ "test": "items/auto_skat_v3_test_law.jsonl",
+ "train": "items/auto_skat_v1_sft_train.jsonl,items/auto_skat_v1_sft_val.jsonl",
+ "summary": {
+  "items": 198,
+  "decisions": 146,
+  "twoPerDecision": 104,
+  "lawTruncated": 7,
+  "redactedFacts": 6,
+  "noReasoningFound": 12,
+  "sharedReasoningAtLeast20": 17,
+  "sharedReasoningAtLeast40": 8
+ },
+ "items": [
+  {
+   "id": "auto_retsinfo_2025_10002-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10003-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.3,
+   "sharedReasoningWith": "auto_retsinfo_2025_9697-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_10004-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10007-2",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10107-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10111-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10180-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10184-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10289-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10290-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.29,
+   "sharedReasoningWith": "auto_retsinfo_2024_9547-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_10294-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10295-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10300-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.19,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9892-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9939-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9940-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9942-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9943-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9964-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9968-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9969-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9970-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.27,
+   "sharedReasoningWith": "auto_retsinfo_2023_9125-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_9977-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9985-6",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.29,
+   "sharedReasoningWith": "auto_retsinfo_2022_10017-2"
+  },
+  {
+   "id": "auto_retsinfo_2025_9991-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.51,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2025_9994-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10140-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10142-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10143-4",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10147-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10286-2",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10287-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10288-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10289-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10294-4",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10298-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10299-3",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10300-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9197-7",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9253-5",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9259-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9308-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9310-2",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9312-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9316-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9318-6",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9421-2",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.09,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9433-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.56,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9435-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9439-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9441-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9505-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9507-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9509-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9510-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9515-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9516-3",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9518-8",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9522-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9524-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.12,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9525-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9529-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9575-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9681-2",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9683-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9684-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9686-4",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9696-3",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9697-3",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9700-6",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9703-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9704-6",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9705-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9706-2",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9708-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.05,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9709-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9715-4",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9718-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.05,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9720-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9721-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9724-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.54,
+   "sharedReasoningWith": "auto_retsinfo_2024_9337-1"
+  },
+  {
+   "id": "auto_retsinfo_2026_9725-2",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9730-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9733-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9740-2",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9758-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.09,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9762-3",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9772-4",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9968-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9970-4",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9972-1",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10000-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10004-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10005-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10110-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10111-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.05,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10120-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10120-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10178-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10179-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10179-2",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10182-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.7,
+   "sharedReasoningWith": "auto_retsinfo_2025_9778-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_10289-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.22,
+   "sharedReasoningWith": "auto_retsinfo_2021_9953-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_10298-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10298-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10302-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10320-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_10320-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9941-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9943-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": 0.18,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9965-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9966-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9967-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9968-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.06,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9977-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.22,
+   "sharedReasoningWith": "auto_retsinfo_2022_9177-1"
+  },
+  {
+   "id": "auto_retsinfo_2025_9985-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9991-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9994-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2025_9995-5",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10143-5",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10289-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10290-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.13,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10290-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.21,
+   "sharedReasoningWith": "auto_retsinfo_2024_9855-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_10293-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.18,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10294-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10299-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10301-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10304-2",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_10314-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9196-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.15,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9197-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9250-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9250-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9252-7",
+   "answer": "Nej",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9255-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9259-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.52,
+   "sharedReasoningWith": "auto_retsinfo_2021_9950-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9308-3",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9310-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9318-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9319-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9321-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9321-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9420-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9420-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.18,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9423-2",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.22,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9425-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9433-3",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.08,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9439-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9508-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9513-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9516-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9518-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9523-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9523-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9576-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.1,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9676-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9676-12",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9677-2",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9678-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9678-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9682-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9683-2",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9685-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9686-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9692-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.07,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9693-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9695-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.69,
+   "sharedReasoningWith": "auto_retsinfo_2025_9782-1"
+  },
+  {
+   "id": "auto_retsinfo_2026_9696-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.07,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9697-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.57,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9700-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9702-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9705-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9712-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.37,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9712-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9713-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9715-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9717-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9725-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9729-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9729-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9730-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9740-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": true,
+   "redactedFacts": false,
+   "sharedReasoning": null,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9756-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9759-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": 0.55,
+   "sharedReasoningWith": "auto_retsinfo_2024_9711-2"
+  },
+  {
+   "id": "auto_retsinfo_2026_9760-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9762-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.05,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9763-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9764-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9764-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9771-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9771-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": true,
+   "sharedReasoning": 0.02,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9772-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.01,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9965-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.03,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9967-1",
+   "answer": "Ja",
+   "perDecision": 1,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.04,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9968-1",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9969-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9969-2",
+   "answer": "Ja",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0.07,
+   "sharedReasoningWith": null
+  },
+  {
+   "id": "auto_retsinfo_2026_9970-1",
+   "answer": "Nej",
+   "perDecision": 2,
+   "lawTruncated": false,
+   "redactedFacts": false,
+   "sharedReasoning": 0,
+   "sharedReasoningWith": null
+  }
+ ]
+}
