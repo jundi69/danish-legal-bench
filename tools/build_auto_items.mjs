@@ -18,6 +18,7 @@
 //
 //   node tools/build_auto_items.mjs --from 2025-07-01 [--to 2026-12-31] [--max-chars 14000] \
 //        [--exclude items/pilot_v0.jsonl] [--balanced | --series [--not-near <files>]] [--out items/auto_skat_v1.jsonl]
+//        [--index data/index_dynaword.jsonl]   (decisions from tools/dynaword_skat_to_text.py, dated by year only)
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -29,6 +30,7 @@ const MAX = Number(opt('--max-chars', 14000));
 const EXCLUDE = opt('--exclude', `${ROOT}items/pilot_v0.jsonl`);
 const OUT = opt('--out', `${ROOT}items/auto_skat_v1.jsonl`);
 const TEXT = opt('--text-dir', `${ROOT}data/text`);
+const POINTER_ANSWERS = args.includes('--pointer-answers');
 const BALANCED = args.includes('--balanced'); // at most 2 items per decision, then equal Ja and Nej, seeded
 const SEED = Number(opt('--seed', 20261220));
 // Facts that quote an answer, a recommendation or the applicant's expected answer (found by reading every flagged
@@ -36,7 +38,7 @@ const SEED = Number(opt('--seed', 20261220));
 const LEAK = /besvares med|besvare\p{L}*\s[^.\n]{0,60}med\s+"?(ja|nej)\b|besvares (bekræftende|benægtende)|skal besvares|stadfæst|^\s*(Ja|Nej)\.?\s*$|Skattestyrelsens (forslag|indstilling)|forslag til afgørelse|svaret (bekræftende|benægtende)|bekræftede Skatterådet|Skatterådet bekræftede|Skatterådet har (svaret|bekræftet)/imu;
 const DENTAL = /(?<![a-zæøå])tand|tandpleje|tandlæge|tandbehandl|tandskade|odontolog/i;
 
-const index = fs.readFileSync(`${ROOT}data/index.jsonl`, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const index = fs.readFileSync(opt('--index', `${ROOT}data/index.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const excluded = new Set(fs.existsSync(EXCLUDE) ? fs.readFileSync(EXCLUDE, 'utf8').split('\n').filter(Boolean)
   .map((l) => JSON.parse(l).source_eli) : []);
 const all = index.filter((r) => r.type.startsWith('AFG') && r.authority === 'Skatterådet');
@@ -58,7 +60,7 @@ const facts = (t) => {
   const m = t.match(/^(## )?Beskrivelse af de faktiske forhold\s*:?\s*$/m);
   if (!m) return null;
   const rest = t.slice(m.index + m[0].length);
-  const end = rest.search(/^(## )?(Spørgers opfattelse|Skattestyrelsens indstilling|Skatterådets afgørelse|Lovgrundlag)/m);
+  const end = rest.search(/^(## )?(Spørgers opfattelse|(Skattestyrelsens|SKATs|SKATS|SKAT's|Skatteministeriets) indstilling|Skatterådets afgørelse|Lovgrundlag)/m);
   return (end < 0 ? null : rest.slice(0, end)).trim();
 };
 const lines = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -83,7 +85,10 @@ for (const r of docs) {
   if (!questions.length || questions.length !== answers.length) { stats.countMismatch++; continue; }
   questions.forEach((q, i) => {
     const [, , word, tail] = answers[i].match(ANSWER);
-    const plain = /^\s*\.?\s*$/.test(tail);
+    // --pointer-answers: "Ja, se indstilling og begrundelse" also counts as plain (a bare pointer to the reasoning,
+    // common before 2011). "Ja, se dog ..." stays a qualified answer.
+    const plain = /^\s*\.?\s*$/.test(tail) || (POINTER_ANSWERS
+      && /^[.,]? ?se (SKATs |SKATS |Skattestyrelsens |Skatteministeriets )?(sagsfremstilling og begrundelse|indstilling(en)?( og begrundelse)?|begrundelse[n]?)\.?\s*$/i.test(tail));
     if (!/^(ja|nej)$/i.test(word)) { stats.skipOther++; return; }
     if (!plain) { stats.skipQualified++; return; }
     if (/spørgsmål\s+\d|^(\d+[.)]\s*)?(Hvis|Såfremt|Forudsat|I tilfælde af)\b/i.test(q)) { stats.skipRefers++; return; }

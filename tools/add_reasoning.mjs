@@ -28,10 +28,11 @@ import fs from 'node:fs';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const VALUED = new Set(['--out', '--exclude-near', '--max-chars', '--max-row-chars']);
+const VALUED = new Set(['--text-dir', '--out', '--exclude-near', '--max-chars', '--max-row-chars']);
 const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_sft.jsonl'));
 const NEAR = opt('--exclude-near', '');
+const TEXT = opt('--text-dir', `${ROOT}data/text`);
 const MAX = Number(opt('--max-chars', 24000));
 const MAX_ROW = Number(opt('--max-row-chars', 49000)); // about 19,600 tokens at 2.5 characters per token; the training config's seq_len is 20,480
 const RAW = args.includes('--raw'); // the reasoning block as published, with none of the target rules: for checks, not for training
@@ -52,7 +53,7 @@ function covers(heading) {
 const HEAD = /^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm;
 
 function reasoningFor(text, q) {
-  const start = text.search(/^(## )?(Skattestyrelsens|SKATs) indstilling og begrundelse/m);
+  const start = text.search(/^(## )?(Skattestyrelsens|SKATs|SKATS|SKAT's|Skatteministeriets) indstilling og begrundelse/m);
   if (start < 0) return null;
   const endAll = text.slice(start).search(/^(## )?(Lovgrundlag, forarbejder og praksis|Skatterådets afgørelse)/m);
   const part = text.slice(start, endAll < 0 ? undefined : start + endAll);
@@ -102,7 +103,7 @@ for (const it of read(IN)) {
   const w = words(it.question);
   if (near.some((t) => t.context === it.context || jaccard(t.w, w) >= 0.75)) { stats.nearTest++; continue; }
   const stem = it.source_eli.replace(/^eli\//, '').replaceAll('/', '_');
-  const text = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
+  const text = fs.readFileSync(`${TEXT}/${stem}.txt`, 'utf8');
   const r = reasoningFor(text, Number(it.id.match(/-(\d+)$/)[1]));
   if (!r || !r.reasoning) { stats.noReasoning++; continue; }
   if (RAW) { out.push({ ...it, reasoning: r.reasoning, recommended: r.recommended }); stats.kept++; continue; }

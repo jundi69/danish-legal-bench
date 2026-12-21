@@ -11,3 +11,8 @@ train/skat-sft-*/
 train/runs/**/*.safetensors
 __pycache__/
 .pytest_cache/
+# Dynaword tax subset (CC-0), fetched by tools/fetch_dynaword_skat.py
+data/dynaword_skat/
+# Questions built from Dynaword decisions: kept out of git until publishing them is decided
+items/*_dyn_*
+data/index_dynaword.jsonl

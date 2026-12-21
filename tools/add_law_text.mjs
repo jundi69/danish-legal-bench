@@ -26,6 +26,11 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const IN = args.find((a) => a.endsWith('.jsonl') && args[args.indexOf(a) - 1] !== '--out');
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_law.jsonl'));
 const MAX = Number(opt('--max-chars', 24000));
+const TEXT = opt('--text-dir', `${ROOT}data/text`);
+// --strict, for decisions whose line breaks were restored by tools/dynaword_skat_to_text.py: an item is dropped, not
+// flagged, when its law text holds a leak word, a heading word of the agency's section (a missed heading lets the
+// reasoning run into the law text) or a pointer to another question's law (it cannot be resolved without lines).
+const STRICT = args.includes('--strict');
 const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|SKAT\b|indstill|bekræfte[rs]?\b|nærværende/i;
 
 // Question numbers a block heading covers: "Spørgsmål 2", "Spørgsmål 1 og 2", "Spørgsmål 1, 2 og 3", "Spørgsmål 1-3".
@@ -48,7 +53,7 @@ function lawFor(text, q, depth = 0) {
   else {
     // Decisions before 2017 have no such section: each question's block in the agency's section ("SKATs indstilling
     // og begrundelse") holds "Lovgrundlag", then "Praksis", "Begrundelse" and "Indstilling". Only the law is taken.
-    start = text.search(/^(## )?(Skattestyrelsens|SKATs) indstilling og begrundelse/m);
+    start = text.search(/^(## )?(Skattestyrelsens|SKATs|SKATS|SKAT's|Skatteministeriets) indstilling og begrundelse/m);
     if (start < 0) return '';
     const stop = text.slice(start).search(/^(## )?Skatterådets afgørelse/m);
     part = text.slice(start, stop < 0 ? undefined : start + stop);
@@ -89,7 +94,7 @@ const items = fs.readFileSync(IN, 'utf8').split('\n').filter(Boolean).map((l) =>
 const stats = { items: items.length, withLaw: 0, none: 0, truncated: 0, leakWords: 0 };
 const out = items.map((it) => {
   const stem = it.source_eli.replace(/^eli\//, '').replaceAll('/', '_');
-  const t = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
+  const t = fs.readFileSync(`${TEXT}/${stem}.txt`, 'utf8');
   const q = Number(it.id.match(/-(\d+)$/)[1]);
   // "(Skattestyrelsens fremhævelse)", "[...]" or "(Skattestyrelsens understregning)" marks the tax agency's own emphasis, a hint at what it found decisive.
   let law = lawFor(t, q).replace(/\s*[([](med )?(Skattestyrelsens|SKATs) (fremhævelse|fremhævning|understregning)(er)?\.?[)\]]\.?/g, '');
@@ -97,6 +102,8 @@ const out = items.map((it) => {
   if (law.length < 150 && !/["“”„»«]|Stk\./.test(law)) law = '';
   if (!law) { stats.none++; return null; }
   if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
+  if (STRICT && (LEAK.test(law) || /\b(Begrundelse|Indstilling|Praksis)\b/.test(law)
+    || /\b(Se|Der henvises|Samme lovgrundlag)\b[^.]{0,90}(spørgsmål|spm\.?)\s*(nr\.\s*)?\d/i.test(law))) { stats.strictDropped = (stats.strictDropped || 0) + 1; return null; }
   if (LEAK.test(law)) stats.leakWords++;
   stats.withLaw++;
   return { ...it, rules: law };
