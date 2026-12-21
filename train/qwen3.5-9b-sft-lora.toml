@@ -4,6 +4,10 @@
 # packages/prime-rl-configs/src/prime_rl/configs/components/trainer/model.py. `prime train` checks a config on the
 # cluster before any pod starts and bills nothing for a rejected one.
 # Not yet checked: the chat renderer prime-rl uses for this model family, and whether it adds a thinking block.
+# Open before dispatch: how a LoRA checkpoint gets scored afterwards. prime-rl's docs/training.md says its export
+# tool (tools/convert_dcp_to_bf16.py) "exports full fine-tunes only — LoRA checkpoints are rejected", and Prime's
+# "Deploy a training checkpoint" page does not say whether `prime train deploy` serves an adapter. If it does not,
+# the options are scoring through an [eval] block during the run, or full fine-tuning at the recipe's lr 1e-5.
 #
 # Why LoRA and this learning rate (ported, not our finding): "LoRA Without Regret" (Thinking Machines, 2025) reports
 # that LoRA matches full fine-tuning on small and medium supervised sets when applied to all layers including the
