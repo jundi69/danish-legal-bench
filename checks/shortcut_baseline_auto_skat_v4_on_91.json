@@ -1,141 +1,141 @@
 {
-  "train": 802,
-  "val": 58,
+  "trainAndVal": 860,
+  "folds": 5,
   "test": 91,
   "sets": {
     "question": {
-      "features": 461,
-      "l2": 0.003,
-      "trainAcc": 77.6,
-      "valRight": 36,
-      "valN": 58,
-      "testRight": 55,
+      "features": 500,
+      "l2": 0.01,
+      "trainAcc": 76,
+      "cvRight": 512,
+      "cvN": 860,
+      "testRight": 56,
       "testN": 91,
-      "testPct": 60.4,
+      "testPct": 61.5,
       "testCi95": [
-        50.2,
-        69.9
+        51.3,
+        70.9
       ],
-      "rightOnJa": "33/46",
-      "rightOnNej": "22/45",
-      "balancedPct": 60.3,
-      "saidJa": 56,
+      "rightOnJa": "32/46",
+      "rightOnNej": "24/45",
+      "balancedPct": 61.4,
+      "saidJa": 53,
       "topWords": [
         [
           "ligningslovens",
-          -0.75
-        ],
-        [
-          "bekræftes",
-          0.63
-        ],
-        [
-          "kursgevinstlovens",
-          0.54
-        ],
-        [
-          "når",
-          -0.53
-        ],
-        [
-          "afgiftspligtig",
-          0.52
-        ],
-        [
-          "sine",
-          -0.51
-        ],
-        [
-          "selskabsskattelovens",
-          0.49
-        ],
-        [
-          "moms",
           -0.48
         ],
         [
-          "anvendes",
-          0.48
+          "bekræftes",
+          0.42
+        ],
+        [
+          "når",
+          -0.42
+        ],
+        [
+          "afgiftspligtig",
+          0.37
+        ],
+        [
+          "moms",
+          -0.36
+        ],
+        [
+          "kursgevinstlovens",
+          0.35
+        ],
+        [
+          "selskabsskattelovens",
+          0.35
         ],
         [
           "være",
-          0.44
+          0.34
         ],
         [
-          "udløser",
-          0.44
+          "bekræfte",
+          0.32
         ],
         [
-          "hvis",
-          0.43
+          "ydelse",
+          0.32
+        ],
+        [
+          "pensionsbeskatningslovens",
+          0.32
+        ],
+        [
+          "anses",
+          0.3
         ]
       ]
     },
     "all": {
-      "features": 7559,
-      "l2": 0.01,
+      "features": 8008,
+      "l2": 0.003,
       "trainAcc": 98.6,
-      "valRight": 37,
-      "valN": 58,
-      "testRight": 59,
+      "cvRight": 501,
+      "cvN": 860,
+      "testRight": 58,
       "testN": 91,
-      "testPct": 64.8,
+      "testPct": 63.7,
       "testCi95": [
-        54.6,
-        73.9
+        53.5,
+        72.9
       ],
-      "rightOnJa": "32/46",
+      "rightOnJa": "31/46",
       "rightOnNej": "27/45",
-      "balancedPct": 64.8,
-      "saidJa": 50,
+      "balancedPct": 63.7,
+      "saidJa": 49,
       "topWords": [
         [
           "lov",
-          -0.43
-        ],
-        [
-          "vegne",
-          0.34
-        ],
-        [
-          "hvorfor",
-          -0.33
-        ],
-        [
-          "opfylder",
-          0.33
-        ],
-        [
-          "uddrag",
-          0.33
+          -0.47
         ],
         [
           "indkomstår",
-          -0.32
+          -0.42
         ],
         [
-          "rådighed",
-          -0.32
-        ],
-        [
-          "foretage",
-          0.32
+          "hvorfor",
+          -0.4
         ],
         [
           "foretaget",
-          -0.31
-        ],
-        [
-          "lægges",
-          0.31
+          -0.39
         ],
         [
           "ingen",
-          0.31
+          0.39
+        ],
+        [
+          "foretage",
+          0.39
+        ],
+        [
+          "bekræftes",
+          0.39
+        ],
+        [
+          "grundlag",
+          0.38
+        ],
+        [
+          "opfylder",
+          0.38
+        ],
+        [
+          "uddrag",
+          0.38
+        ],
+        [
+          "lægges",
+          0.37
         ],
         [
           "bekræfte",
-          0.29
+          0.35
         ]
       ]
     }

@@ -27,6 +27,14 @@
    "checked": true
   },
   {
+   "kind": "law text holds more than statute wording",
+   "detail": "2016_9811-1 (keyed Nej): the law text ends with the agency's paraphrase of the act's annex, 'der kan fradrages udgifter til isolering af tag'. Read by the author: it does not state the answer and points away from it.",
+   "ids": [
+    "auto_retsinfo_2016_9811-1"
+   ],
+   "checked": true
+  },
+  {
    "kind": "facts hint at the answer without stating it",
    "detail": "The facts mention an earlier binding answer or the agency's view.",
    "ids": [
@@ -56,6 +64,20 @@
    "detail": "Training is half Ja and half Nej in every year; the test is 72% Ja. Nej targets are longer than Ja targets in every year. 37 training questions from 2015-2016 say 'SKAT'; no test question does. Bold sub-headings in the facts are more common in the test rows than in training rows.",
    "ids": [],
    "checked": false
+  },
+  {
+   "kind": "pointer in law text not followed",
+   "detail": "'Se under spørgsmål 6 vedr. kildeskattelovens § 1, stk. 2.' stays in the law text of one row; the pointer rule only follows lines that end with the question number.",
+   "ids": [
+    "auto_retsinfo_2019_9151-7"
+   ],
+   "checked": true
+  },
+  {
+   "kind": "council section empty in the source",
+   "detail": "For 15 decisions of the training pool the source has no text under 'Skatterådets afgørelse og begrundelse', so the rule that drops a target when the council wrote its own reasoning cannot judge them; their rows are kept. The council's answer equals the agency's recommendation in every kept row.",
+   "ids": [],
+   "checked": true
   }
  ]
 }
