@@ -5,20 +5,21 @@
 //      decision on the same mink-compensation case as a test item).
 //   2. Group near-identical items from different decisions (question word Jaccard >= 0.75, or 50%+ shared 5-word runs
 //      in the facts) and keep one per group, so a series of decisions on one issue counts once; then at most 3 items per decision.
-//   3. Decisions signed in --val-year (default 2025) become the validation set, used only to choose a checkpoint.
+//   3. Items decided on or after the earliest test decision are dropped, so training always ends before the test
+//      period starts. Of the rest, decisions made on or after --val-from become the validation set.
 //   4. Within each decision year, Ja items are sampled down to the number of Nej items (seeded), because the source
 //      is two-thirds Ja and the base model already says Ja too often.
 //
 //   node tools/make_sft_split.mjs items/auto_skat_v1_train_sft.jsonl --test items/auto_skat_v1_test.jsonl \
-//        [--val-year 2025] [--seed 20261220] [--out-prefix items/auto_skat_v1_sft]
+//        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v1_sft]
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const VALUED = new Set(['--test', '--val-year', '--seed', '--out-prefix']);
+const VALUED = new Set(['--test', '--val-from', '--seed', '--out-prefix']);
 const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const TEST = opt('--test', 'items/auto_skat_v1_test.jsonl');
-const VAL_YEAR = opt('--val-year', '2025');
+const VAL_FROM = opt('--val-from', '2024-07-01');
 const PREFIX = opt('--out-prefix', 'items/auto_skat_v1_sft');
 let seed = Number(opt('--seed', 20261220));
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -36,7 +37,11 @@ const stats = {};
 let items = read(IN).map((it) => ({ ...it, _r: runs5(it.context), _w: words(it.question) }));
 stats.in = items.length;
 
-const test = TEST.split(',').flatMap(read).map((it) => runs5(it.context)); // --test takes a comma-separated list
+const testItems = TEST.split(',').flatMap(read); // --test takes a comma-separated list
+const testStart = testItems.map((it) => it.case_decided).sort()[0];
+items = items.filter((it) => it.case_decided < testStart);
+stats.testStart = testStart; stats.beforeTestStart = items.length;
+const test = testItems.map((it) => runs5(it.context));
 items = items.filter((it) => !test.some((t) => share(t, it._r) >= 0.3 || share(it._r, t) >= 0.3));
 stats.afterTestOverlap = items.length;
 
@@ -62,7 +67,7 @@ function balance(list) {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 const strip = ({ _r, _w, ...it }) => it;
-const isVal = (it) => it.case_decided.startsWith(VAL_YEAR);
+const isVal = (it) => it.case_decided >= VAL_FROM;
 const train = balance(items.filter((it) => !isVal(it))).map(strip);
 const val = balance(items.filter(isVal)).map(strip);
 for (const [name, list] of [['train', train], ['val', val]]) {

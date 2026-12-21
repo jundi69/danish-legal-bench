@@ -17,7 +17,7 @@
 // duplicates and clusters.)
 //
 //   node tools/build_auto_items.mjs --from 2025-07-01 [--to 2026-12-31] [--max-chars 14000] \
-//        [--exclude items/pilot_v0.jsonl] [--balanced] [--out items/auto_skat_v1.jsonl]
+//        [--exclude items/pilot_v0.jsonl] [--balanced | --series [--not-near <files>]] [--out items/auto_skat_v1.jsonl]
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -120,6 +120,29 @@ if (BALANCED) {
   const k = Math.min(ja.length, nej.length);
   out = [...ja.slice(0, k), ...nej.slice(0, k)].sort((a, b) => a.id.localeCompare(b.id));
   stats.balanced = out.length;
+}
+// --series: for a test set that keeps the source's mix of answers. One decision per series, then at most 2 items per
+// decision, in id order. Two decisions are a series when a question of one is near-identical to a question of the
+// other (word overlap of 75% or more), or their facts share 30% or more of the 8-word runs of the shorter one
+// (sibling applicants on the same matter). --not-near <files> also drops items in a series with an item of those files.
+if (args.includes('--series')) {
+  const words = (q) => new Set(q.toLowerCase().match(/\p{L}{3,}/gu) || []);
+  const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
+  const runs = (s) => { const w = s.toLowerCase().replace(/[^a-zæøå0-9§ ]+/g, ' ').split(/\s+/).filter(Boolean); const g = new Set(); for (let i = 0; i + 8 <= w.length; i++) g.add(w.slice(i, i + 8).join(' ')); return g; };
+  const shared = (a, b) => { let n = 0; for (const g of a) if (b.has(g)) n++; return n / (Math.min(a.size, b.size) || 1); };
+  const series = (r, it, w, f) => r.eli !== it.source_eli && (jaccard(r.words, w) >= 0.75 || shared(r.facts, f) >= 0.3);
+  const other = opt('--not-near', '').split(',').filter(Boolean)
+    .flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)))
+    .map((it) => ({ eli: it.source_eli, words: words(it.question), facts: runs(it.context) }));
+  const kept = [], perDoc = {};
+  for (const it of items.slice().sort((a, b) => a.id.localeCompare(b.id))) {
+    const w = words(it.question), f = runs(it.context);
+    if (other.some((r) => series(r, it, w, f))) { stats.nearOther = (stats.nearOther || 0) + 1; continue; }
+    if (kept.some((r) => series(r, it, w, f))) { stats.inSeries = (stats.inSeries || 0) + 1; continue; }
+    if ((perDoc[it.source_eli] = (perDoc[it.source_eli] || 0) + 1) > 2) { stats.overCap = (stats.overCap || 0) + 1; continue; }
+    kept.push({ eli: it.source_eli, words: w, facts: f, it });
+  }
+  out = kept.map((r) => r.it);
 }
 stats.items = items.length;
 fs.writeFileSync(OUT, out.map((it) => JSON.stringify(it)).join('\n') + '\n');

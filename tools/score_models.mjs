@@ -4,7 +4,8 @@
 //
 // Balanced accuracy is the mean of the share right on Ja items and on Nej items, so always answering one way scores
 // 50% whatever the mix of keys. Its interval, and the interval of the difference between two models, come from
-// resampling whole decisions (2,000 draws, seeded), because questions from one decision share their facts.
+// resampling whole decisions, or whole series of decisions on the same matter where the items carry a `series`
+// (2,000 draws, seeded), because such questions share their facts.
 //
 // An unparsed answer or an API error counts as wrong, and is reported, so a model cannot gain by failing to answer.
 // --after keeps only items published after a date, for models whose training cutoff falls inside the item range.
@@ -50,7 +51,8 @@ const rnd = () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const byDecision = Object.values(items.reduce((m, it, i) => { (m[it.source_eli] ||= []).push(i); return m; }, {}));
+// A unit is a series of decisions on the same matter when the items carry one (tools/merge_test_sets.mjs), else a decision.
+const byDecision = Object.values(items.reduce((m, it, i) => { (m[it.series || it.source_eli] ||= []).push(i); return m; }, {}));
 const ALL = items.map((_, i) => i);
 const DRAWS = Array.from({ length: 2000 }, () => byDecision.flatMap(() => byDecision[Math.floor(rnd() * byDecision.length)]));
 const interval = (xs) => { const v = [...xs].sort((a, b) => a - b); return [v[Math.floor(0.025 * v.length)], v[Math.ceil(0.975 * v.length) - 1]]; };
@@ -105,7 +107,7 @@ order.forEach(([p, i], r) => { running = Math.max(running, Math.min(1, (pairs.le
 
 const pct = (x) => `${(100 * x).toFixed(0)}%`;
 const ja = items.filter((it) => it.options[it.answer] === 'Ja').length;
-console.log(`${items.length} items from ${byDecision.length} decisions${AFTER ? ` published after ${AFTER}` : ''}; always answering Ja scores ${ja}/${items.length}, always Nej ${items.length - ja}/${items.length}, and either scores 50% balanced\n`);
+console.log(`${items.length} items in ${byDecision.length} resampling units${AFTER ? ` published after ${AFTER}` : ''}; always answering Ja scores ${ja}/${items.length}, always Nej ${items.length - ja}/${items.length}, and either scores 50% balanced\n`);
 for (const t of table) {
   const g = GROUPS.map((x) => `${x} ${t.byGroup[x].right}/${t.byGroup[x].n}`).join(', ');
   const flags = [t.missing && `${t.missing} not asked`, t.errors && `${t.errors} errors`, t.unparsed && `${t.unparsed} unparsed`].filter(Boolean).join(', ');
