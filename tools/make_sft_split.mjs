@@ -36,7 +36,7 @@ const stats = {};
 let items = read(IN).map((it) => ({ ...it, _r: runs5(it.context), _w: words(it.question) }));
 stats.in = items.length;
 
-const test = read(TEST).map((it) => runs5(it.context));
+const test = TEST.split(',').flatMap(read).map((it) => runs5(it.context)); // --test takes a comma-separated list
 items = items.filter((it) => !test.some((t) => share(t, it._r) >= 0.3 || share(it._r, t) >= 0.3));
 stats.afterTestOverlap = items.length;
 

@@ -64,7 +64,7 @@ function reasoningFor(text, q) {
 
 const words = (s) => new Set(s.toLowerCase().match(/\p{L}{3,}/gu) || []);
 const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
-const near = NEAR ? read(NEAR).map((it) => ({ w: words(it.question), context: it.context })) : [];
+const near = NEAR ? NEAR.split(',').flatMap(read).map((it) => ({ w: words(it.question), context: it.context })) : [];
 
 const stats = { items: 0, kept: 0, noReasoning: 0, noRecommendation: 0, disagrees: 0, nearTest: 0, pointerResolved: 0, pointerDropped: 0, unseenAmounts: 0, truncated: 0 };
 const POINTER = /(henvis|se (begrundelsen|besvarelsen|ovenfor|under))[^.]*spørgsmål\s*(nr\.\s*)?(\d+)/i;

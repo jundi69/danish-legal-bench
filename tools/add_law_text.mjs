@@ -6,6 +6,10 @@
 // starts. Only that law text is kept: preparatory works and practice are left out, because practice summarises other
 // rulings and their outcomes. Items whose decision has no such block are left out and counted.
 //
+// Frozen test files, do not rebuild in place: items/auto_skat_v1_test_law.jsonl (91 items, 2026-12-20; this tool
+// would now find law text for 2 more of the 110) and items/auto_skat_v2_test_law.jsonl (198 = those 91 + 107 more
+// post-July-2025 items, 2026-12-21). Scored runs refer to these files as committed.
+//
 //   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 8000]
 import fs from 'node:fs';
 
