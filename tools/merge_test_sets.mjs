@@ -4,7 +4,7 @@
 // the 8-word runs of the shorter one; series are closed under that relation. A decision on its own is its own series.
 // Nothing is dropped and no other field is changed.
 //
-//   node tools/merge_test_sets.mjs items/auto_skat_v3_test_law.jsonl <more.jsonl ...> --out items/auto_skat_v4_test_law.jsonl
+//   node tools/merge_test_sets.mjs <first.jsonl> <more.jsonl ...> --out items/auto_skat_v4_test_law.jsonl
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);

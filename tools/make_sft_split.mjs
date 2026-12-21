@@ -10,8 +10,8 @@
 //   4. Within each decision year, Ja items are sampled down to the number of Nej items (seeded), because the source
 //      is two-thirds Ja and the base model already says Ja too often.
 //
-//   node tools/make_sft_split.mjs items/auto_skat_v1_train_sft.jsonl --test items/auto_skat_v1_test.jsonl \
-//        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v1_sft]
+//   node tools/make_sft_split.mjs items/auto_skat_v4_train_sft.jsonl --test items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl \
+//        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v4_sft]
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -20,7 +20,7 @@ const VALUED = new Set(['--test', '--val-from', '--seed', '--out-prefix']);
 const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const TEST = opt('--test', 'items/auto_skat_v1_test.jsonl');
 const VAL_FROM = opt('--val-from', '2024-07-01');
-const PREFIX = opt('--out-prefix', 'items/auto_skat_v1_sft');
+const PREFIX = opt('--out-prefix', 'items/auto_skat_v4_sft');
 let seed = Number(opt('--seed', 20261220));
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

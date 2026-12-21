@@ -2,8 +2,8 @@
 // The system and user messages are the exact p2 evaluation prompt (from `run_models.mjs --dump-prompts`); the
 // assistant message is the agency's reasoning followed by "Svar: Ja" or "Svar: Nej".
 //
-//   node tools/run_models.mjs --items items/auto_skat_v1_sft_train.jsonl --dump-prompts p2_train.jsonl
-//   node tools/export_sft_dataset.mjs items/auto_skat_v1_sft_train.jsonl p2_train.jsonl train/skat-sft-v1/train.jsonl
+//   node tools/run_models.mjs --items items/auto_skat_v4_sft_train.jsonl --dump-prompts p2_train.jsonl
+//   node tools/export_sft_dataset.mjs items/auto_skat_v4_sft_train.jsonl p2_train.jsonl train/skat-sft-v4/train.jsonl
 import fs from 'node:fs';
 
 const [ITEMS, PROMPTS, OUT] = process.argv.slice(2);

@@ -5,6 +5,9 @@
 // a "Lovgrundlag" line is the quoted law; it ends where "Forarbejder", "Praksis", "Bemærkninger" or the next block
 // starts. Only that law text is kept: preparatory works and practice are left out, because practice summarises other
 // rulings and their outcomes. Items whose decision has no such block are left out and counted.
+// Decisions before 2017 have no such section; there the same "Lovgrundlag" block sits inside each question's part of
+// "SKATs indstilling og begrundelse" and ends at "Praksis", "Begrundelse" or "Indstilling" (read since 2026-12-21,
+// for training items only: every test decision has the separate section).
 //
 // Law text longer than --max-chars is cut at the end. The cap was 8,000 characters until 2026-12-21; decisions list
 // their statutes alphabetically, so that cap cut off the very section some questions name (6 of 198 test items).
@@ -23,7 +26,7 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const IN = args.find((a) => a.endsWith('.jsonl') && args[args.indexOf(a) - 1] !== '--out');
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_law.jsonl'));
 const MAX = Number(opt('--max-chars', 24000));
-const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|indstill|bekræfte[rs]?\b|nærværende/i;
+const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|SKAT\b|indstill|bekræfte[rs]?\b|nærværende/i;
 
 // Question numbers a block heading covers: "Spørgsmål 2", "Spørgsmål 1 og 2", "Spørgsmål 1, 2 og 3", "Spørgsmål 1-3".
 function covers(heading) {
@@ -39,9 +42,17 @@ function covers(heading) {
 }
 
 function lawFor(text, q, depth = 0) {
-  const start = text.search(/^(## )?Lovgrundlag, forarbejder og praksis/m);
-  if (start < 0) return '';
-  const part = text.slice(start);
+  let start = text.search(/^(## )?Lovgrundlag, forarbejder og praksis/m);
+  let part;
+  if (start >= 0) part = text.slice(start);
+  else {
+    // Decisions before 2017 have no such section: each question's block in the agency's section ("SKATs indstilling
+    // og begrundelse") holds "Lovgrundlag", then "Praksis", "Begrundelse" and "Indstilling". Only the law is taken.
+    start = text.search(/^(## )?(Skattestyrelsens|SKATs) indstilling og begrundelse/m);
+    if (start < 0) return '';
+    const stop = text.slice(start).search(/^(## )?Skatterådets afgørelse/m);
+    part = text.slice(start, stop < 0 ? undefined : start + stop);
+  }
   // Block headings are bold ("## Spørgsmål 2") in newer decisions and plain lines ("Spørgsmål 1 - 5") in older ones;
   // a plain line counts only when it is nothing but question numbers, so question text is not taken for a heading.
   const blocks = [...part.matchAll(/^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm)]
@@ -56,19 +67,20 @@ function lawFor(text, q, depth = 0) {
     const lg = body.search(/^(## )?Lovgrundlag\s*$/m);
     if (lg < 0) continue;
     const after = body.slice(lg).replace(/^(## )?Lovgrundlag\s*\n/, '');
-    const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Lovbem\p{L}*|Forslag til [Ll]ov|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal)/mu);
+    const end = after.search(/^(## )?(Forarbejder|Praksis|Bemærkninger|Lovforarbejder|Lovbem\p{L}*|Forslag til [Ll]ov|Afgørelser|Domme|(Den )?[Jj]uridiske? vejledning|Styresignal|Begrundelse\s*$|Indstilling\s*$)/mu);
     let law = (end < 0 ? after : after.slice(0, end)).replace(/^## /gm, '').trim();
     // A line that only points to another question's law ("Se lovgrundlag under spørgsmål 1.", "Se i øvrigt under
     // spørgsmål 1.", "Der henvises i øvrigt til lovgrundlag, forarbejder og praksis i spørgsmål 1.") is replaced by
     // that question's law, unless this block already holds it. The whole block may be such a line.
-    const POINTER = /^(?:Se|Der henvises)\b[^\n]{0,90}?spørgsmål (\d+)\.?$/gim;
-    const refs = [...new Set([...law.matchAll(POINTER)].map((m) => +m[1]))].filter((n) => n !== q);
+    // Also "Se spørgsmål 1 og 2", "Se under spørgsmål nr. 1.", "Samme lovgrundlag som under spørgsmål 1.", a range "1-3".
+    const POINTER = /^(?:Se|Der henvises|Samme lovgrundlag)\b[^\n]{0,90}?spørgsmål"?\s*(?:nr\.\s*)?(\d+(?:\s*(?:[-–,]|og)\s*\d+)*)"?\.?$/gim;
+    const refs = [...new Set([...law.matchAll(POINTER)].flatMap((m) => covers(`Spørgsmål ${m[1]}`)))].filter((n) => n !== q);
     law = law.replace(POINTER, '').replace(/\n{3,}/g, '\n\n').trim();
     for (const n of refs) {
       const other = depth < 3 ? lawFor(text, n, depth + 1) : '';
       if (other && !law.includes(other)) law = law ? `${law}\n\n${other}` : other;
     }
-    if (law && !laws.some((l) => l.includes(law))) laws.push(law);
+    if (/\p{L}/u.test(law) && !laws.some((l) => l.includes(law))) laws.push(law);
   }
   return laws.join('\n\n');
 }
@@ -80,7 +92,7 @@ const out = items.map((it) => {
   const t = fs.readFileSync(`${ROOT}data/text/${stem}.txt`, 'utf8');
   const q = Number(it.id.match(/-(\d+)$/)[1]);
   // "(Skattestyrelsens fremhævelse)", "[...]" or "(Skattestyrelsens understregning)" marks the tax agency's own emphasis, a hint at what it found decisive.
-  let law = lawFor(t, q).replace(/\s*[([]Skattestyrelsens (fremhævelse|fremhævning|understregning)(er)?\.?[)\]]\.?/g, '');
+  let law = lawFor(t, q).replace(/\s*[([](med )?(Skattestyrelsens|SKATs) (fremhævelse|fremhævning|understregning)(er)?\.?[)\]]\.?/g, '');
   if (!law) { stats.none++; return null; }
   if (law.length > MAX) { law = law.slice(0, MAX).replace(/\s+\S*$/, '') + ' …'; stats.truncated++; }
   if (LEAK.test(law)) stats.leakWords++;

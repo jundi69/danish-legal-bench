@@ -17,7 +17,7 @@
 // whenever the training set changes:
 //   node tools/add_reasoning.mjs items/auto_skat_v4_test_law.jsonl --out <scratch>/test_reasoning.jsonl --raw
 //   node tools/tag_test_items.mjs items/auto_skat_v4_test_law.jsonl --reasoning <scratch>/test_reasoning.jsonl \
-//        --train items/auto_skat_v1_sft_train.jsonl,items/auto_skat_v1_sft_val.jsonl --out checks/test_tags_auto_skat_v4.json
+//        --train items/auto_skat_v4_sft_train.jsonl,items/auto_skat_v4_sft_val.jsonl --out checks/test_tags_auto_skat_v4.json
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);

@@ -5,16 +5,16 @@
 // Feature sets: "question" (words of the question), "all" (words of question, facts and law), each with log lengths.
 // The L2 penalty is chosen on the validation items; the test items are scored once per feature set.
 //
-//   node tools/shortcut_baseline.mjs --train items/auto_skat_v1_sft_train.jsonl --val items/auto_skat_v1_sft_val.jsonl \
-//        --test items/auto_skat_v1_test_law.jsonl [--out checks/shortcut_baseline_auto_skat_v1.json]
+//   node tools/shortcut_baseline.mjs --train items/auto_skat_v4_sft_train.jsonl --val items/auto_skat_v4_sft_val.jsonl \
+//        --test items/auto_skat_v4_test_law.jsonl [--out checks/shortcut_baseline_auto_skat_v4.json]
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const read = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const train = read(opt('--train', 'items/auto_skat_v1_sft_train.jsonl'));
-const val = read(opt('--val', 'items/auto_skat_v1_sft_val.jsonl'));
-const test = read(opt('--test', 'items/auto_skat_v1_test_law.jsonl'));
+const train = read(opt('--train', 'items/auto_skat_v4_sft_train.jsonl'));
+const val = read(opt('--val', 'items/auto_skat_v4_sft_val.jsonl'));
+const test = read(opt('--test', 'items/auto_skat_v4_test_law.jsonl'));
 const OUT = opt('--out', '');
 const y = (it) => (it.options[it.answer] === 'Ja' ? 1 : 0);
 const words = (s) => new Set((s || '').toLowerCase().match(/\p{L}{3,}/gu) || []);

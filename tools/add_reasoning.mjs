@@ -16,10 +16,11 @@
 //     build_auto_items --balanced) to a question there, or its facts are identical: keeps test questions out of training.
 // The part of a reasoning that answers the applicant's hearing reply is cut off, because the prompt does not contain it.
 // (Leaning on another question, the hearing-reply cut and dropping over-long targets were added after an independent
-// review on 2026-12-21; the v1 training files were built before that.)
+// review on 2026-12-21. Decisions before mid-2018 call the agency SKAT ("SKATs indstilling og begrundelse"), and
+// decisions of 2017-2020 put the recommended answer in typographic quotes; both are read since 2026-12-21.)
 //
-//   node tools/add_reasoning.mjs items/auto_skat_v1_train_law.jsonl --out items/auto_skat_v1_train_sft.jsonl \
-//        [--exclude-near items/auto_skat_v1_test.jsonl] [--max-chars 24000] [--max-row-chars 49000] [--raw]
+//   node tools/add_reasoning.mjs items/auto_skat_v4_train_law.jsonl --out items/auto_skat_v4_train_sft.jsonl \
+//        [--exclude-near items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl] [--max-chars 24000] [--max-row-chars 49000] [--raw]
 import fs from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -30,7 +31,7 @@ const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const OUT = opt('--out', IN.replace(/\.jsonl$/, '_sft.jsonl'));
 const NEAR = opt('--exclude-near', '');
 const MAX = Number(opt('--max-chars', 24000));
-const MAX_ROW = Number(opt('--max-row-chars', 49000)); // 16,384 tokens at 3 characters per token, the training sequence length
+const MAX_ROW = Number(opt('--max-row-chars', 49000)); // about 19,600 tokens at 2.5 characters per token; the training config's seq_len is 20,480
 const RAW = args.includes('--raw'); // the reasoning block as published, with none of the target rules: for checks, not for training
 const read = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
@@ -49,7 +50,7 @@ function covers(heading) {
 const HEAD = /^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm;
 
 function reasoningFor(text, q) {
-  const start = text.search(/^(## )?Skattestyrelsens indstilling og begrundelse/m);
+  const start = text.search(/^(## )?(Skattestyrelsens|SKATs) indstilling og begrundelse/m);
   if (start < 0) return null;
   const endAll = text.slice(start).search(/^(## )?(Lovgrundlag, forarbejder og praksis|Skatterådets afgørelse)/m);
   const part = text.slice(start, endAll < 0 ? undefined : start + endAll);
@@ -61,8 +62,8 @@ function reasoningFor(text, q) {
     const ind = body.search(/^(## )?Indstilling\s*$/m);
     if (bg < 0 || ind < bg) return null;
     const reasoning = body.slice(bg, ind).replace(/^(## )?Begrundelse\s*\n/, '').replace(/^## /gm, '').trim();
-    const rec = body.slice(ind).match(new RegExp(`spørgsmål\\s+[^.\\n]*?\\b${q}\\b[^.\\n]*?besvares med\\s+"?(Ja|Nej)\\b`, 'i'))
-      || body.slice(ind).match(/besvares med\s+"?(Ja|Nej)\b/i);
+    const rec = body.slice(ind).match(new RegExp(`spørgsmål\\s+[^.\\n]*?\\b${q}\\b[^.\\n]*?besvares med\\s+(?:et\\s+)?["“”„»«'’‘]*(Ja|Nej)\\b`, 'i'))
+      || body.slice(ind).match(/besvares med\s+(?:et\s+)?["“”„»«'’‘]*(Ja|Nej)\b/i);
     return { reasoning, recommended: rec ? rec[1][0].toUpperCase() + rec[1].slice(1).toLowerCase() : null };
   }
   return null;

@@ -1,9 +1,9 @@
-# Rebuilt by tools/harvest.mjs, tools/fetch_type.mjs and tools/extract.mjs (~190 MB)
+# Rebuilt by tools/harvest.mjs, tools/fetch_type.mjs and tools/extract.mjs (~710 MB)
 data/raw/
 data/text/
 data/*.log
 .pod/
-# Training items, rebuilt by tools/build_auto_items.mjs --from 2021-01-01 --to 2025-06-30, add_law_text.mjs and add_reasoning.mjs (~27 MB)
+# Training pool, rebuilt by tools/build_auto_items.mjs --from 2015-01-01 --to 2025-02-03, add_law_text.mjs and add_reasoning.mjs
 items/*_train_*.jsonl
 # Chat-format export of the SFT items, rebuilt by tools/export_sft_dataset.mjs
 train/skat-sft-*/

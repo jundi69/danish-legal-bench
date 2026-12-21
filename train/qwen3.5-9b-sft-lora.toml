@@ -1,13 +1,15 @@
-# Supervised LoRA fine-tune of the student, Qwen3.5 9B, on Skatterådet decisions made before July 2025.
+# Supervised LoRA fine-tune of the student, Qwen3.5 9B, on Skatterådet decisions made from 2015 to 2023
+# (808 rows; 64 rows from 2024 are the validation set).
 # DRAFT, not yet dispatched or validated. Written on 2026-12-21 from prime-rl's recipes/qwen3.5-9b/sft.toml,
 # recipes/qwen3.5-9b/gpu/sft/h100.toml and the LoRAConfig block in
 # packages/prime-rl-configs/src/prime_rl/configs/components/trainer/model.py. `prime train` checks a config on the
 # cluster before any pod starts and bills nothing for a rejected one.
 # Not yet checked: the chat renderer prime-rl uses for this model family, and whether it adds a thinking block.
-# Open before dispatch: how a LoRA checkpoint gets scored afterwards. prime-rl's docs/training.md says its export
-# tool (tools/convert_dcp_to_bf16.py) "exports full fine-tunes only — LoRA checkpoints are rejected", and Prime's
-# "Deploy a training checkpoint" page does not say whether `prime train deploy` serves an adapter. If it does not,
-# the options are scoring through an [eval] block during the run, or full fine-tuning at the recipe's lr 1e-5.
+# Open before dispatch: where this runs. Prime's docs (read 2026-12-21) say on-demand Hosted Training trains every
+# parameter, that adapters can no longer be served through Prime Inference, and that LoRA runs with prime-rl "on your
+# own GPUs or on a Model Factory Cluster", where `uv run inference` serves the adapter and `uv run eval` scores it.
+# Not tested: whether a hosted run accepts the [model.lora] block below. The alternative is a hosted full fine-tune
+# at the recipe's lr 1e-5 (drop [model.lora]), scored through `prime train deploy`.
 #
 # Why LoRA and this learning rate (ported, not our finding): "LoRA Without Regret" (Thinking Machines, 2025) reports
 # that LoRA matches full fine-tuning on small and medium supervised sets when applied to all layers including the
@@ -20,7 +22,7 @@
 #   prime volumes put <volume> ./train/<dataset> datasets/
 #   prime train train/qwen3.5-9b-sft-lora.toml --volume <volume> --gpu-type H100_80GB
 mode = "sft"
-max_steps = 0              # SET BEFORE DISPATCH: rows x 3 passes / batch_size. 0 trains nothing.
+max_steps = 606            # 808 rows x 3 passes / batch_size 4
 
 [model]
 name = "Qwen/Qwen3.5-9B"
@@ -44,17 +46,18 @@ warmup_steps = 20
 decay_steps = 0
 
 [data]
-seq_len = 16384            # the longest v1 row is about 11k tokens; recheck after the data grows
+seq_len = 20480            # longest row 48,318 characters; Qwen4's tokenizer gave 2.5 to 3.1 characters per token on
+                           # these prompts (saved runs of 2026-12-20), so up to about 19,300 tokens. Qwen3.5's is not measured.
 batch_size = 4
 micro_batch_size = 1
 
 [[data.source]]
 name = "skat-sft"
-dataset = "datasets/skat-sft-v1"   # SET BEFORE DISPATCH: the dataset folder on the volume
+dataset = "datasets/skat-sft-v4"   # the folder on the volume, from train/skat-sft-v4/
 split = "train"
 
 [ckpt]
-interval = 100             # SET BEFORE DISPATCH: one checkpoint per pass (rows / batch_size)
+interval = 202             # one checkpoint per pass (808 rows / batch_size 4)
 keep_last = 3
 
 [deployment]

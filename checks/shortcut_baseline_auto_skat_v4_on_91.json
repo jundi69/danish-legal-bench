@@ -1,0 +1,143 @@
+{
+  "train": 808,
+  "val": 64,
+  "test": 91,
+  "sets": {
+    "question": {
+      "features": 486,
+      "l2": 0.003,
+      "trainAcc": 78,
+      "valRight": 38,
+      "valN": 64,
+      "testRight": 50,
+      "testN": 91,
+      "testPct": 54.9,
+      "testCi95": [
+        44.7,
+        64.8
+      ],
+      "rightOnJa": "31/46",
+      "rightOnNej": "19/45",
+      "balancedPct": 54.8,
+      "saidJa": 57,
+      "topWords": [
+        [
+          "ligningslovens",
+          -0.69
+        ],
+        [
+          "moms",
+          -0.59
+        ],
+        [
+          "anvendes",
+          0.59
+        ],
+        [
+          "har",
+          -0.58
+        ],
+        [
+          "selskabsskattelovens",
+          0.57
+        ],
+        [
+          "kursgevinstlovens",
+          0.52
+        ],
+        [
+          "være",
+          0.5
+        ],
+        [
+          "udløser",
+          0.49
+        ],
+        [
+          "bekræftes",
+          0.47
+        ],
+        [
+          "driftssted",
+          -0.46
+        ],
+        [
+          "forbindelse",
+          0.44
+        ],
+        [
+          "anparter",
+          0.44
+        ]
+      ]
+    },
+    "all": {
+      "features": 7414,
+      "l2": 0.003,
+      "trainAcc": 98.8,
+      "valRight": 43,
+      "valN": 64,
+      "testRight": 57,
+      "testN": 91,
+      "testPct": 62.6,
+      "testCi95": [
+        52.4,
+        71.9
+      ],
+      "rightOnJa": "26/46",
+      "rightOnNej": "31/45",
+      "balancedPct": 62.7,
+      "saidJa": 40,
+      "topWords": [
+        [
+          "september",
+          -0.44
+        ],
+        [
+          "anvendes",
+          0.44
+        ],
+        [
+          "ret",
+          0.4
+        ],
+        [
+          "betales",
+          -0.4
+        ],
+        [
+          "skattepligt",
+          0.4
+        ],
+        [
+          "anmodning",
+          0.38
+        ],
+        [
+          "dag",
+          0.36
+        ],
+        [
+          "hvorfor",
+          -0.36
+        ],
+        [
+          "omfattet",
+          -0.36
+        ],
+        [
+          "gæld",
+          0.36
+        ],
+        [
+          "muligt",
+          -0.36
+        ],
+        [
+          "fordi",
+          -0.36
+        ]
+      ]
+    }
+  }
+}
