@@ -6,4 +6,4 @@ data/*.log
 # Training items, rebuilt by tools/build_auto_items.mjs --from 2021-01-01 --to 2025-06-30, add_law_text.mjs and add_reasoning.mjs (~27 MB)
 items/*_train_*.jsonl
 # Chat-format export of the SFT items, rebuilt by tools/export_sft_dataset.mjs
-train/skat-sft-v1/
+train/skat-sft-*/

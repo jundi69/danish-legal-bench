@@ -1,0 +1,58 @@
+# Supervised LoRA fine-tune of the student, Qwen3.5 9B, on Skatterådet decisions made before July 2025.
+# DRAFT, not yet dispatched or validated. Written on 2026-12-21 from prime-rl's recipes/qwen3.5-9b/sft.toml,
+# recipes/qwen3.5-9b/gpu/sft/h100.toml and the LoRAConfig block in
+# packages/prime-rl-configs/src/prime_rl/configs/components/trainer/model.py. `prime train` checks a config on the
+# cluster before any pod starts and bills nothing for a rejected one.
+# Not yet checked: the chat renderer prime-rl uses for this model family, and whether it adds a thinking block.
+#
+# Why LoRA and this learning rate (ported, not our finding): "LoRA Without Regret" (Thinking Machines, 2025) reports
+# that LoRA matches full fine-tuning on small and medium supervised sets when applied to all layers including the
+# MLPs, with an optimal learning rate about 10 times the full fine-tuning one. The recipe's full fine-tuning rate is
+# 1e-5, so this starts at 1e-4. Rank and alpha are starting values, not tuned.
+#
+# The number of passes is fixed at 3 before training and is not chosen from validation or test scores.
+#
+# Data: tools/export_sft_dataset.mjs writes chat rows; put the folder on a volume first:
+#   prime volumes put <volume> ./train/<dataset> datasets/
+#   prime train train/qwen3.5-9b-sft-lora.toml --volume <volume> --gpu-type H100_80GB
+mode = "sft"
+max_steps = 0              # SET BEFORE DISPATCH: rows x 3 passes / batch_size. 0 trains nothing.
+
+[model]
+name = "Qwen/Qwen3.5-9B"
+
+[model.ac]
+mode = "full"
+
+[model.lora]
+rank = 32
+alpha = 32.0
+dropout = 0.0
+# target_modules: the prime-rl default, which covers the attention and MLP projections.
+
+[optim]
+type = "adamw"
+lr = 1e-4
+
+[scheduler]
+type = "linear"
+warmup_steps = 20
+decay_steps = 0
+
+[data]
+seq_len = 16384            # the longest v1 row is about 11k tokens; recheck after the data grows
+batch_size = 4
+micro_batch_size = 1
+
+[[data.source]]
+name = "skat-sft"
+dataset = "datasets/skat-sft-v1"   # SET BEFORE DISPATCH: the dataset folder on the volume
+split = "train"
+
+[ckpt]
+interval = 100             # SET BEFORE DISPATCH: one checkpoint per pass (rows / batch_size)
+keep_last = 3
+
+[deployment]
+type = "single_node"
+num_train_gpus = 2         # 2 x H100 at $4.79 per GPU-hour on 2026-12-21

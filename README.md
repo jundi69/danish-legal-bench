@@ -4,7 +4,7 @@ Can a language model reach the same result as a Danish authority, given the fact
 
 Danish Legal Bench tests this on recent Danish tax and administrative-law decisions: binding answers from Skatterådet, rulings from appeal boards such as Ankestyrelsen, and statements from Folketingets Ombudsmand. Every case is taken from Retsinformation's open data and was decided on or after 2025-07-01, after the cut-off of the largest open Danish training corpus.
 
-**Status: pilot v0.** 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer. A first scoring run of 17 models is [below](#first-results). Treat it as a method demonstration, not a leaderboard.
+**Status: pilot v0, plus an automatic set in progress.** The pilot is 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer; a first scoring run of 17 models is [below](#first-results). The [automatic set](#the-automatic-set) is 198 Skatterådet questions built with no model involved, with first runs on 91 of them. Treat both as a method demonstration, not a leaderboard.
 
 ## Why
 
@@ -63,6 +63,42 @@ What this pilot run shows, and what it does not:
 - **DFM's smallest Mimir model scored at chance here.** Mimir v1.5 Micro (311M parameters) answered Nej to 41 of 50 items and scored 27. This used one prompt format, not tuned for Mimir and not checked against DFM's published scores, so it says little about the model family. DFM's larger Mimir models use a different runtime and are not scored yet.
 
 Specific to this run: Claude models drafted and checked the items, so Claude scores may be flattered. GPT-6.2 Sol and GPT-6.3 Astra were listed by the provider but not served on the day, so GPT-6.1 Sol and GPT-6 Astra stand in; the failed attempts are kept in `results/v0-2026-12-17/failed/`. Claude Haiku 5.5 was not available, so Haiku 4.5 stands in. Some models' training cutoffs may fall inside the period the items cover, so they may have seen some of the decisions; scores are not adjusted for that.
+
+## The automatic set
+
+A second set is built from Skatterådet's binding answers with no model involved ([tools/build_auto_items.mjs](tools/build_auto_items.mjs)). Each item is one yes/no question an applicant put to the council, with the facts section of the decision as context and the council's own answer line as the key. The summary, the applicant's view and the tax agency's recommendation and reasoning are left out. Answers other than a plain Ja or Nej, questions that depend on another question, and documents that mention dental care are skipped. A second tool adds the statute text the decision cites for that question ([tools/add_law_text.mjs](tools/add_law_text.mjs)).
+
+| File | Items | Decided | State |
+|---|---|---|---|
+| `items/auto_skat_v1_test.jsonl` | 110 (55 Ja, 55 Nej) | after 2025-07-01 | scored, facts only |
+| `items/auto_skat_v1_test_law.jsonl` | 91 (46 Ja, 45 Nej) | after 2025-07-01 | frozen; scored with and without law text |
+| `items/auto_skat_v2_test_law.jsonl` | 198 (142 Ja, 56 Nej) from 146 decisions | 2025-08-26 to 2026-10-27 | frozen on 2026-12-21; the 107 new items are not scored yet |
+
+Version 2 keeps the source's two-to-one share of Ja answers, so it is scored by balanced accuracy.
+
+### First runs
+
+One sample per model and setting on 20 December 2026, through Prime Intellect's inference API with default sampling. An answer without a final Ja or Nej counts as wrong. Raw answers and paired tests: `results/auto-v1-*`.
+
+Right answers on the 91 items that have law text:
+
+| Model | Facts only | Facts and law text | Second sample, facts and law text |
+|---|---|---|---|
+| GPT-6.1 Sol | 68 | 75 | |
+| Qwen4 35B-A3B | 48 (11 without an answer) | 63 | 55 |
+| Gemma 4 31B | 49 | 59 | 57 |
+| Claude Sonnet 5.5 | 48 | 57 | |
+| DeepSeek V4 Pro (79 items completed in both) | 46 | 46 | |
+
+- **Most models are near chance on facts alone.** On all 110 items, eleven models were run with the pilot's prompt: GPT-6.1 Sol scored 83 and the other ten scored 53 to 67, where 55 is chance. The runs in the table use a revised system message that names only what the model is given; the revision made no significant difference for any of the five models run both ways.
+- **The cited law text may help, but one sample cannot size it.** Four of five models gained 7 to 15 items. After correction for the five comparisons, only one gain holds (Qwen4, McNemar's exact test, Holm, p = 0.03), part of it comes from fewer answers cut off at the token limit, and that model's second sample was 8 items lower. Run-to-run variation is as large as the effect.
+- **The question alone carries some signal.** Shown the question without the facts, the strongest model scored 69 of 110 and the others 53 to 62.
+- **A word-count classifier sets the floor.** A logistic regression on which words appear in the question ([tools/shortcut_baseline.mjs](tools/shortcut_baseline.mjs), after the shortcut-learning check in a 2026 study of UK Employment Tribunal prediction), trained on 440 questions from earlier decisions, gets 54 of 91, and 118 of 198 on version 2 (balanced accuracy 59%). A trained model has to beat that, not 50%.
+- **The keyword leak test on version 2 found nothing that survives correction** (`checks/leak_scan_auto_skat_v2.json`). Always answering Ja gets 142 of 198 there, which is why balanced accuracy is the measure.
+
+### In progress
+
+The next stage post-trains a small open model on decisions made before July 2025 and compares it with the models above on the frozen version 2, with several samples per model. The training target is the tax agency's published reasoning for each question ([tools/add_reasoning.mjs](tools/add_reasoning.mjs)); the split tools keep test questions, and series of decisions on the same matter, out of training ([tools/make_sft_split.mjs](tools/make_sft_split.mjs)). No trained-model result exists yet.
 
 ## Limits
 
