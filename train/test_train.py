@@ -277,6 +277,13 @@ def test_train_save_reload_and_score(tiny, tok, tmp_path, monkeypatch):
     assert len(base) == 2 and all("error" not in r and r["adapter"] is None and r["finish"] in ("stop", "length") for r in base)
 
 
+def test_a_hub_cache_folder_names_its_commit(tmp_path):
+    from common import snapshot
+    d = tmp_path / "models--x--y" / "snapshots" / "abc123"
+    d.mkdir(parents=True)
+    assert snapshot(str(d)) == (str(d), "abc123") and snapshot(str(tmp_path)) == (str(tmp_path), None)
+
+
 def test_answer_only_target_is_the_answer_line(tok):
     ids, n = sft.encode(tok, ROWS[1], 10 ** 9, answer_only=True)
     assert tok.decode(ids[n:]) == "Svar: Nej<|im_end|>"

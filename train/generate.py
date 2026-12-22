@@ -92,11 +92,14 @@ def main(argv=None):
     ap.add_argument("--revision", help="commit of --model on the Hub; the commit that was loaded is recorded either way")
     ap.add_argument("--endpoint", help="base URL of a vLLM server that serves --model, such as http://127.0.0.1:8000/v1")
     ap.add_argument("--served-name", default="model", help="the name the server gives the model")
+    ap.add_argument("--presence-penalty", type=float, default=0.0, help="with --endpoint only; the frozen setting is 0")
     a = ap.parse_args(argv)
     if a.batch < 1:
         ap.error("--batch must be at least 1")
     if a.endpoint and (a.adapter or a.batch_tokens or a.round_tokens):
         ap.error("--endpoint takes no --adapter (serve a folder from merge.py), --batch-tokens or --round-tokens")
+    if a.presence_penalty and not a.endpoint:
+        ap.error("--presence-penalty needs --endpoint: transformers' generate has no such setting")
 
     out = Path(a.results_dir) / a.run / (a.name.replace("/", "__") + ".jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -116,7 +119,7 @@ def main(argv=None):
         origin = json.loads(merged.read_text(encoding="utf-8")) if merged.exists() else {
             "base_model": a.model, "base_revision": commit, "adapter": None, "adapter_sha256": None, "lora": None}
         api = "vllm " + json.load(urlopen(a.endpoint.rsplit("/v1", 1)[0] + "/version", timeout=60))["version"]
-        sampling["presence_penalty"] = 0.0
+        sampling["presence_penalty"] = a.presence_penalty
     else:
         tok, model, device = load(a.model, a.allow_slow, a.revision)
         lora = load_lora(model, a.adapter) if a.adapter else None
@@ -158,7 +161,7 @@ def main(argv=None):
         """One prompt through the server: (result fields, seconds the request took, waiting in the server's queue included)."""
         t0 = time.time()
         body = {"model": a.served_name, "prompt": w["ids"], "max_tokens": a.max_new_tokens, "temperature": a.temperature,
-                "top_p": a.top_p, "seed": a.seed, "presence_penalty": 0.0, "stop_token_ids": stops}
+                "top_p": a.top_p, "seed": a.seed, "presence_penalty": a.presence_penalty, "stop_token_ids": stops}
         if a.top_k:
             body["top_k"] = a.top_k
         try:

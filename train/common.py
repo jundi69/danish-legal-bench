@@ -49,10 +49,12 @@ def snapshot(model_name, revision=None):
     """(folder, commit) of a Hub model. `revision` pins the commit; without it the newest one is fetched.
 
     The commit is read from the folder the files were loaded from, so a results file records what really ran and
-    not what was asked for. A local folder is returned as it is, with commit None.
+    not what was asked for. A local folder is returned as it is; its commit is known only when it is a folder of
+    the Hub cache (.../snapshots/<commit>).
     """
     if Path(model_name).is_dir():
-        return str(model_name), None
+        p = Path(model_name)
+        return str(model_name), p.name if p.parent.name == "snapshots" else None
     from huggingface_hub import snapshot_download
     path = snapshot_download(model_name, revision=revision)
     return path, Path(path).name
