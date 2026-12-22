@@ -10,6 +10,11 @@ built by common.prompt_ids, the same function the training sequences start from 
 --temperature 0 (the default) is greedy decoding. One sample per run name; each row records the sampling settings.
 Re-running the same command skips prompts already answered. A failed prompt is written with its error.
 With sampling, a prompt's sample depends on the batch it lands in, so the seed fixes a run only at the same --batch.
+
+Use a large --batch on a GPU. Measured on one H100 with Qwen3.5 9B (2026-12-22, 48 new tokens, timers on every
+layer): about 0.13 s per new token for 1 prompt, 0.14 s for 8 and 0.14 s for 32, so answers per second grow almost
+in step with the batch. A step is thousands of small operations started from Python, and the GPU waits between
+them. The default of 1 is only the safest for memory.
 """
 import argparse
 import json
