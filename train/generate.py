@@ -9,12 +9,30 @@ Without --adapter this scores the untuned model, the baseline every trained mode
 built by common.prompt_ids, the same function the training sequences start from (thinking switched off).
 --temperature 0 (the default) is greedy decoding. One sample per run name; each row records the sampling settings.
 Re-running the same command skips prompts already answered. A failed prompt is written with its error.
-With sampling, a prompt's sample depends on the batch it lands in, so the seed fixes a run only at the same --batch.
+With sampling, a prompt's sample depends on the batch it lands in, so the seed fixes a run only at the same --batch,
+--batch-tokens and --round-tokens.
 
-Use a large --batch on a GPU. Measured on one H100 with Qwen3.5 9B (2026-12-22, 48 new tokens, timers on every
+Use large batches on a GPU. Measured on one H100 with Qwen3.5 9B (2026-12-22, 48 new tokens, timers on every
 layer): about 0.13 s per new token for 1 prompt, 0.14 s for 8 and 0.14 s for 32, so answers per second grow almost
 in step with the batch. A step is thousands of small operations started from Python, and the GPU waits between
 them. The default of 1 is only the safest for memory.
+
+Two settings keep large batches cheap:
+
+--batch-tokens caps a batch by its size in tokens (prompts padded to the longest, plus the new tokens of the round),
+so short prompts go many to a batch and long ones few. --batch still caps the number of prompts and defaults to 1,
+so set it high as well. Memory follows the size in tokens, not the number of prompts: on an 80 GB H100, 24 prompts
+padded to 12,451 tokens peaked at 68 GiB and 32 of them did not fit (2026-12-22). One prompt over the cap still runs.
+
+--round-tokens generates in rounds. A batch lasts until its longest answer ends, and long answers are common: of 58
+untuned answers to the validation questions, 16 ran past 512 tokens and 4 were still going at the cap of 1,200,
+so all 3 batches ran the full 1,200 steps (2026-12-22). After each round the finished answers are written, and the unfinished ones continue from the
+tokens they already have, regrouped into fewer batches. An answer is still one left-to-right sample from the
+model; its earlier tokens are read again as part of the prompt instead of being kept in the cache.
+
+The tokens of answers still under way are kept in <results file>.partial.jsonl, and a re-run continues them. Without
+that, a re-run after an interruption would draw the long answers again and keep the short ones, which favours short
+answers.
 """
 import argparse
 import json
@@ -52,9 +70,13 @@ def main(argv=None):
     ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--top-k", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--batch", type=int, default=1)
+    ap.add_argument("--batch", type=int, default=1, help="most prompts in one batch")
+    ap.add_argument("--batch-tokens", type=int, default=0, help="most tokens in one batch, padding and the round's new tokens included; 0 = no limit")
+    ap.add_argument("--round-tokens", type=int, default=0, help="new tokens per round before unfinished answers are regrouped; 0 = one round")
     ap.add_argument("--allow-slow", action="store_true", help="run on a GPU without the fast linear-attention kernels")
     a = ap.parse_args(argv)
+    if a.batch < 1:
+        ap.error("--batch must be at least 1")
 
     out = Path(a.results_dir) / a.run / (a.name.replace("/", "__") + ".jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -70,46 +92,78 @@ def main(argv=None):
              "base_model": a.model, "base_revision": getattr(model.config, "_commit_hash", None),
              "adapter": a.adapter, "adapter_sha256": sha256(a.adapter) if a.adapter else None, "lora": lora,
              "sampling": {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k, "seed": a.seed,
-                          "max_new_tokens": a.max_new_tokens, "batch": a.batch, "thinking": False}}
+                          "max_new_tokens": a.max_new_tokens, "batch": a.batch, "batch_tokens": a.batch_tokens,
+                          "round_tokens": a.round_tokens, "thinking": False}}
     # A results file holds one setup: resuming with another adapter or other sampling settings would mix two models.
-    if any((r["adapter_sha256"], r["sampling"]) != (fixed["adapter_sha256"], fixed["sampling"]) for r in earlier):
+    # Files written before --batch-tokens and --round-tokens existed were made with neither.
+    setup = [fixed["adapter_sha256"], fixed["sampling"]]
+    if any([r["adapter_sha256"], {"batch_tokens": 0, "round_tokens": 0, **r["sampling"]}] != setup for r in earlier):
         raise SystemExit(f"{out} was written with another adapter or other sampling settings; use a new --run or --name")
     # <|im_end|> ends a turn; <|endoftext|> (also the padding token) is the checkpoint's other end token.
     stops = sorted({tok.eos_token_id, tok.pad_token_id})
     sample = dict(do_sample=True, temperature=a.temperature, top_p=a.top_p, top_k=a.top_k) if a.temperature > 0 else dict(do_sample=False)
 
-    # Longest prompts first: an out-of-memory failure shows at once, and a batch holds prompts of similar length.
-    todo = sorted(((p, prompt_ids(tok, p["system"], p["user"])) for p in todo), key=lambda x: -len(x[1]))
-    right = n = 0
-    for b in range(0, len(todo), a.batch):
-        batch = todo[b:b + a.batch]
-        t0 = time.time()
-        rows = [{"id": p["id"], "prompt": p["prompt"], "key": p["key"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **fixed}
-                for p, _ in batch]
-        try:
-            width = max(len(ids) for _, ids in batch)  # pad on the left, so every prompt ends where generation starts
-            input_ids = torch.tensor([[tok.pad_token_id] * (width - len(ids)) + ids for _, ids in batch], device=device)
-            mask = torch.tensor([[0] * (width - len(ids)) + [1] * len(ids) for _, ids in batch], device=device)
-            with torch.no_grad():
-                gen = model.generate(input_ids=input_ids, attention_mask=mask, max_new_tokens=a.max_new_tokens,
-                                     eos_token_id=stops, pad_token_id=tok.pad_token_id, **sample)
-            for row, (_, ids), new in zip(rows, batch, gen[:, width:].tolist()):
-                end = min((new.index(s) for s in stops if s in new), default=None)
-                stopped, new = end is not None, new[:end]
-                text = tok.decode(new, skip_special_tokens=True)
-                row.update(text=text, answer=parse(text), finish="stop" if stopped else "length",
-                           usage={"prompt_tokens": len(ids), "completion_tokens": len(new)})
-        except Exception as e:
-            for row in rows:
-                row.update(error=repr(e)[:500])
-        for row in rows:
-            row["seconds"] = round((time.time() - t0) / len(rows), 2)
-            row["correct"] = (row["answer"] == row["key"]) if row.get("answer") else None
-            with out.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
-            n += 1
-            right += bool(row["correct"])
-            print(f"  {row['id']:<28} {row.get('error', '')[:60] or (row['answer'] or 'unparsed')} (key {row['key']}) {row['seconds']}s", flush=True)
+    # Each prompt carries the tokens generated for it so far; a later round, or a re-run, continues from them.
+    partial = out.with_name(out.name + ".partial.jsonl")
+    saved = {r["id"]: r for r in (read_jsonl(partial) if partial.exists() else []) if r["setup"] == setup}  # the last line of an id wins
+    work = [{"p": p, "ids": prompt_ids(tok, p["system"], p["user"]), "new": saved.get(p["id"], {}).get("new", []),
+             "seconds": saved.get(p["id"], {}).get("seconds", 0.0)} for p in todo]
+    right = n = failed = 0
+
+    def write(w, **result):
+        nonlocal right, n, failed
+        p = w["p"]
+        row = {"id": p["id"], "prompt": p["prompt"], "key": p["key"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               **fixed, **result, "seconds": round(w["seconds"], 2)}
+        row["correct"] = (row["answer"] == row["key"]) if row.get("answer") else None
+        with out.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        n += 1
+        right += bool(row["correct"])
+        failed += "error" in row
+        print(f"  {row['id']:<28} {row.get('error', '')[:60] or (row['answer'] or 'unparsed')} (key {row['key']}) {row['seconds']}s", flush=True)
+
+    while work:
+        # No answer may pass the cap. Within one run every unfinished answer has the same number of new tokens; after a
+        # re-run they can differ, and the round is then as long as the answer nearest the cap allows.
+        step = min(a.round_tokens or a.max_new_tokens, a.max_new_tokens - max(len(w["new"]) for w in work))
+        # Longest first, so a batch holds sequences of similar length.
+        work.sort(key=lambda w: -len(w["ids"]) - len(w["new"]))
+        unfinished = []
+        while work:
+            width = len(work[0]["ids"]) + len(work[0]["new"])
+            size = min(a.batch, max(1, a.batch_tokens // (width + step))) if a.batch_tokens else a.batch
+            batch, work = work[:size], work[size:]
+            t0 = time.time()
+            try:
+                seqs = [w["ids"] + w["new"] for w in batch]
+                # pad on the left, so every sequence ends where generation starts
+                input_ids = torch.tensor([[tok.pad_token_id] * (width - len(x)) + x for x in seqs], device=device)
+                mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs], device=device)
+                with torch.no_grad():
+                    gen = model.generate(input_ids=input_ids, attention_mask=mask, max_new_tokens=step,
+                                         eos_token_id=stops, pad_token_id=tok.pad_token_id, **sample)
+                news, error = gen[:, width:].tolist(), None
+            except Exception as e:
+                news, error = [None] * len(batch), repr(e)[:500]
+            for w, new in zip(batch, news):
+                w["seconds"] += (time.time() - t0) / len(batch)
+                if error:
+                    write(w, error=error)
+                    continue
+                end = min((new.index(x) for x in stops if x in new), default=None)
+                w["new"] += new[:end]
+                if end is None and len(w["new"]) < a.max_new_tokens:
+                    unfinished.append(w)
+                    with partial.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps({"id": w["p"]["id"], "new": w["new"], "seconds": w["seconds"], "setup": setup}) + "\n")
+                    continue
+                text = tok.decode(w["new"], skip_special_tokens=True)
+                write(w, text=text, answer=parse(text), finish="stop" if end is not None else "length",
+                      usage={"prompt_tokens": len(w["ids"]), "completion_tokens": len(w["new"])})
+        work = unfinished
+    if not failed:  # a failed prompt is tried again by a re-run, from the tokens it has
+        partial.unlink(missing_ok=True)
     print(f"{a.name}: {right}/{n} right this session -> {out}")
 
 

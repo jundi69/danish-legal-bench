@@ -16,6 +16,7 @@ from transformers import AutoConfig, AutoModelForImageTextToText, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
+from transformers import GenerationMixin  # noqa: E402
 import sft  # noqa: E402
 from common import load, prompt_ids, read_jsonl  # noqa: E402
 from lora import TARGETS, LoRALinear, add_lora, load_lora  # noqa: E402
@@ -183,7 +184,7 @@ def test_left_padding_does_not_change_what_the_model_sees(tiny, tok):
             assert torch.allclose(row, model(input_ids=torch.tensor([p])).logits[0, -1], atol=1e-4)
 
 
-def test_train_save_reload_and_score(tiny, tok, tmp_path):
+def test_train_save_reload_and_score(tiny, tok, tmp_path, monkeypatch):
     data = tmp_path / "rows.jsonl"
     data.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ROWS) + "\n", encoding="utf-8")
     out = tmp_path / "run"
@@ -205,25 +206,68 @@ def test_train_save_reload_and_score(tiny, tok, tmp_path):
     reloaded = sum(sft.target_loss(model, *sft.encode(tok, r, 10 ** 9)) for r in ROWS) / 2
     assert reloaded == pytest.approx(last["val_loss"], rel=1e-4)
 
-    # The scoring script, given only the prompts, writes the trained answers; batched and one at a time agree.
+    # The scoring script, given only the prompts, writes the trained answers; batched, one at a time, and in rounds
+    # of 7 tokens with batches capped by size in tokens all agree.
     prompts = tmp_path / "prompts.jsonl"
     prompts.write_text("\n".join(json.dumps({"id": r["id"], "key": r["messages"][2]["content"].split("Svar: ")[1], "prompt": "p2",
                                              "system": r["messages"][0]["content"], "user": r["messages"][1]["content"]},
                                             ensure_ascii=False) for r in ROWS) + "\n", encoding="utf-8")
-    texts = {}
-    for run, batch in (("batched", "2"), ("single", "1")):
+    texts, calls = {}, []
+    plain = GenerationMixin.generate
+    monkeypatch.setattr(GenerationMixin, "generate", lambda self, **k: calls.append((len(k["input_ids"]), k["max_new_tokens"])) or plain(self, **k))
+    for run, batch, more in (("batched", "2", []), ("single", "1", []), ("rounds", "2", ["--round-tokens", "7", "--batch-tokens", "100000"]),
+                             ("rounds-single", "2", ["--round-tokens", "7", "--batch-tokens", "1"])):
+        calls.clear()
         generate.main(["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", run,
-                       "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "60", "--batch", batch])
+                       "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "60", "--batch", batch] + more)
         rows = {r["id"]: r for r in read_jsonl(tmp_path / "results" / run / "tiny__sft.jsonl")}
+        lens = sorted(r["usage"]["completion_tokens"] + 1 for r in rows.values())  # + 1: the stop token
+        # (prompts in the batch, new tokens asked for) of every call to the model
+        assert calls == {"batched": [(2, 60)], "single": [(1, 60)] * 2,
+                         "rounds": [(2, 7)] * -(-lens[0] // 7) + [(1, 7)] * (-(-lens[1] // 7) - -(-lens[0] // 7)),
+                         "rounds-single": [(1, 7)] * (-(-lens[0] // 7) + -(-lens[1] // 7))}[run]
+        assert not (tmp_path / "results" / run / "tiny__sft.jsonl.partial.jsonl").exists()
         for r in ROWS:
             got = rows[r["id"]]
             assert got["text"] == r["messages"][2]["content"] and got["correct"] is True and got["finish"] == "stop"
             assert got["adapter_sha256"] == last["adapter_sha256"] and got["sampling"]["temperature"] == 0.0
+            assert got["usage"]["completion_tokens"] > 14 and got["sampling"]["round_tokens"] == (7 if more else 0)
         with pytest.raises(SystemExit):  # the same results file with other sampling settings is refused
             generate.main(["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", run,
-                           "--results-dir", str(tmp_path / "results"), "--batch", batch, "--temperature", "0.7"])
+                           "--results-dir", str(tmp_path / "results"), "--batch", batch, "--temperature", "0.7"] + more)
         texts[run] = {i: r["text"] for i, r in rows.items()}
-    assert texts["batched"] == texts["single"]
+    assert texts["batched"] == texts["single"] == texts["rounds"] == texts["rounds-single"]
+
+    # An answer that never stops is cut at the cap, also when the cap falls inside a round.
+    generate.main(["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", "cut",
+                   "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "10", "--batch", "2", "--round-tokens", "7"])
+    cut = read_jsonl(tmp_path / "results" / "cut" / "tiny__sft.jsonl")
+    assert [(r["finish"], r["usage"]["completion_tokens"]) for r in cut] == [("length", 10)] * 2
+    assert all(texts["single"][r["id"]].startswith(r["text"]) and r["text"] for r in cut)
+
+    # A run interrupted after its first round continues the saved tokens; it does not draw the answers again.
+    class Stop(Exception):
+        pass
+
+    def one_round_then_stop(self, **k):
+        if calls:
+            raise Stop()
+        calls.append(1)
+        return plain(self, **k)
+
+    args = ["--model", tiny, "--adapter", str(adapter), "--name", "tiny/sft", "--prompts", str(prompts), "--run", "resumed",
+            "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "60", "--batch", "2", "--round-tokens", "7"]
+    calls.clear()
+    monkeypatch.setattr(GenerationMixin, "generate", one_round_then_stop)
+    generate.main(args)  # round 2 fails: both prompts get an error row, their 7 tokens stay in the partial file
+    file = tmp_path / "results" / "resumed" / "tiny__sft.jsonl"
+    assert all("error" in r for r in read_jsonl(file))
+    assert sorted(len(r["new"]) for r in read_jsonl(str(file) + ".partial.jsonl")) == [7, 7]
+    calls.clear()
+    monkeypatch.setattr(GenerationMixin, "generate", lambda self, **k: calls.append((k["input_ids"].shape[1], k["max_new_tokens"])) or plain(self, **k))
+    generate.main(args)
+    again = {r["id"]: r["text"] for r in read_jsonl(file) if "error" not in r}
+    assert again == texts["single"] and len(calls) == -(-lens[1] // 7) - 1 and not Path(str(file) + ".partial.jsonl").exists()
 
     # The untuned model runs through the same script (the baseline path); a random model's answer is not checked.
     generate.main(["--model", tiny, "--name", "tiny/base", "--prompts", str(prompts), "--run", "base",
