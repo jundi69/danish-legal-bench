@@ -48,6 +48,25 @@ def add_lora(model, rank, alpha, targets=TARGETS):
     return names
 
 
+def merge_lora(model):
+    """Fold every adapter into its layer and put the plain layer back: W <- W + (alpha / rank) * B A.
+
+    A serving engine can then load the tuned model as an ordinary checkpoint, and a step no longer passes through
+    one extra wrapper per layer. The sum is made in float32 and stored in the layer's own number format. In
+    bfloat16 that rounds each weight to about 3 significant digits, so the merged model is close to the wrapped
+    one, not identical: compare their scores on real prompts before trusting a merged checkpoint.
+    Returns the number of layers merged.
+    """
+    wrapped = [(n, m) for n, m in model.named_modules() if isinstance(m, LoRALinear)]
+    with torch.no_grad():
+        for n, m in wrapped:
+            w = m.base.weight
+            w.copy_((w.float() + m.scale * (m.B.float() @ m.A.float())).to(w.dtype))
+            parent, _, leaf = n.rpartition(".")
+            setattr(model.get_submodule(parent), leaf, m.base)
+    return len(wrapped)
+
+
 def lora_state(model):
     return {f"{n}.{k}": getattr(m, k).detach().cpu().contiguous()
             for n, m in model.named_modules() if isinstance(m, LoRALinear) for k in ("A", "B")}

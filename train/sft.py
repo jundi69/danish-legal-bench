@@ -20,6 +20,10 @@ gradient is then scaled by rows / (2 * rows with the same answer), so the Ja row
 together pull equally and the average weight stays 1. Every row is still trained on; the alternative used for the
 first training file was to drop Ja rows until the counts matched. The weight covers the whole target, reasoning
 included, not only the answer line. The logged losses stay unweighted, so runs with and without it compare.
+--answer-only trains on the answer line alone. It is the control for the reasoning: two studies found a model
+trained on labels only level with, or ahead of, one trained to write the reasoning first (arXiv 2510.16686 at 7B,
+2605.29076 at 4B), so the reasoning has to earn its place against this arm.
+
 The weights act before the gradient is clipped to norm 1: in a step whose gradient is clipped, the rows of that
 step keep their relative weights, but the step as a whole counts no more than any other clipped step.
 
@@ -43,12 +47,16 @@ from common import git_commit, load, prompt_ids, read_jsonl, sha256  # noqa: E40
 from lora import TARGETS, add_lora, save_lora  # noqa: E402
 
 
-def encode(tok, row, max_tokens):
-    """(token ids, number of prompt tokens) for one chat row, or None when it is longer than max_tokens."""
+def encode(tok, row, max_tokens, answer_only=False):
+    """(token ids, number of prompt tokens) for one chat row, or None when it is longer than max_tokens.
+
+    With answer_only the target is the answer line alone ("Svar: Ja" or "Svar: Nej"), without the reasoning.
+    """
     system, user, target = row["messages"]
     assert (system["role"], user["role"], target["role"]) == ("system", "user", "assistant"), row["id"]
     prompt = prompt_ids(tok, system["content"], user["content"])
-    answer = tok(target["content"], add_special_tokens=False).input_ids + [tok.eos_token_id]
+    text = f"Svar: {answer_of(row)}" if answer_only else target["content"]
+    answer = tok(text, add_special_tokens=False).input_ids + [tok.eos_token_id]
     if len(prompt) + len(answer) > max_tokens:
         return None
     return torch.tensor(prompt + answer), len(prompt)
@@ -110,6 +118,8 @@ def main(argv=None):
     ap.add_argument("--max-tokens", type=int, default=20480)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--weight-answers", action="store_true", help="weight rows so Ja and Nej pull equally; see the top of this file")
+    ap.add_argument("--answer-only", action="store_true", help="train on the answer line alone, without the reasoning; see the top of this file")
+    ap.add_argument("--revision", help="commit of --model on the Hub; the commit that was loaded is recorded either way")
     ap.add_argument("--no-grad-checkpoint", action="store_true", help="faster, needs far more memory on long rows")
     ap.add_argument("--allow-slow", action="store_true", help="run on a GPU without the fast linear-attention kernels")
     ap.add_argument("--dry", action="store_true")
@@ -139,13 +149,12 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stopped node raises here, so run.json records it
     try:
         torch.manual_seed(a.seed)
-        tok, model, device = load(a.model, a.allow_slow)
-        record.update(device=torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
-                      model_revision=getattr(model.config, "_commit_hash", None))
+        tok, model, device = load(a.model, a.allow_slow, a.revision)
+        record.update(device=torch.cuda.get_device_name(0) if device == "cuda" else "cpu", model_revision=model.base_revision)
         sets = {}
         for name, path in (("train", a.train), ("val", a.val)):
             rows = read_jsonl(path)
-            enc = [encode(tok, r, a.max_tokens) for r in rows]
+            enc = [encode(tok, r, a.max_tokens, a.answer_only) for r in rows]
             sets[name] = [e for e in enc if e]
             if name == "train":
                 answers = [answer_of(r) for r, e in zip(rows, enc) if e]

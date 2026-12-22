@@ -45,17 +45,35 @@ def refuse_slow_kernels():
     logging.getLogger("transformers.integrations.hub_kernels").addHandler(_SlowKernel())
 
 
-def load(model_name, allow_slow=False):
-    """Tokenizer and model. bfloat16 on a GPU, float32 on CPU (CPU is for the tests only)."""
+def snapshot(model_name, revision=None):
+    """(folder, commit) of a Hub model. `revision` pins the commit; without it the newest one is fetched.
+
+    The commit is read from the folder the files were loaded from, so a results file records what really ran and
+    not what was asked for. A local folder is returned as it is, with commit None.
+    """
+    if Path(model_name).is_dir():
+        return str(model_name), None
+    from huggingface_hub import snapshot_download
+    path = snapshot_download(model_name, revision=revision)
+    return path, Path(path).name
+
+
+def load(model_name, allow_slow=False, revision=None):
+    """Tokenizer and model. bfloat16 on a GPU, float32 on CPU (CPU is for the tests only).
+
+    The commit that was loaded is kept as model.base_revision (None for a local folder).
+    """
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda" and not allow_slow:
         refuse_slow_kernels()
+    model_name, commit = snapshot(model_name, revision)
     tok = AutoTokenizer.from_pretrained(model_name)
     cfg = AutoConfig.from_pretrained(model_name)
     # Qwen3.5 checkpoints are vision-language models; load them as what they are and feed text only.
     vl = (cfg.architectures or [""])[0].endswith("ForConditionalGeneration")
     cls = AutoModelForImageTextToText if vl else AutoModelForCausalLM
     model = cls.from_pretrained(model_name, dtype=torch.bfloat16 if device == "cuda" else torch.float32).to(device)
+    model.base_revision = commit
     return tok, model, device
 
 

@@ -33,6 +33,18 @@ model; its earlier tokens are read again as part of the prompt instead of being 
 The tokens of answers still under way are kept in <results file>.partial.jsonl, and a re-run continues them. Without
 that, a re-run after an interruption would draw the long answers again and keep the short ones, which favours short
 answers.
+
+With --endpoint the answers come from a serving engine (vLLM) that has the model loaded, and none of the batching
+above applies: the engine batches by itself and takes a new request the moment another finishes.
+
+    vllm serve <model folder> --served-model-name model --host 127.0.0.1 --port 8000 --language-model-only --max-model-len 20000
+    python train/generate.py --endpoint http://127.0.0.1:8000/v1 --model <the same folder> --name ... --prompts ... --run ... \
+        --temperature 0.7 --top-p 0.8 --top-k 20 --seed 1 --max-new-tokens 4000 --batch 128
+
+The prompt is sent as the token ids of common.prompt_ids, not as chat messages, so the engine sees the prompt the
+model was trained on, and the row is refused if the engine counts another number of prompt tokens. --batch is the
+number of requests in flight. Every request carries the run's seed. A tuned model is served from a folder written
+by merge.py; its merged.json says which base model and adapter the folder holds, and the rows repeat that.
 """
 import argparse
 import json
@@ -41,10 +53,13 @@ import sys
 import time
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.request import Request, urlopen
+
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import git_commit, load, prompt_ids, read_jsonl, sha256  # noqa: E402
+from common import git_commit, load, prompt_ids, read_jsonl, sha256, snapshot  # noqa: E402
 from lora import load_lora  # noqa: E402
 
 
@@ -74,9 +89,14 @@ def main(argv=None):
     ap.add_argument("--batch-tokens", type=int, default=0, help="most tokens in one batch, padding and the round's new tokens included; 0 = no limit")
     ap.add_argument("--round-tokens", type=int, default=0, help="new tokens per round before unfinished answers are regrouped; 0 = one round")
     ap.add_argument("--allow-slow", action="store_true", help="run on a GPU without the fast linear-attention kernels")
+    ap.add_argument("--revision", help="commit of --model on the Hub; the commit that was loaded is recorded either way")
+    ap.add_argument("--endpoint", help="base URL of a vLLM server that serves --model, such as http://127.0.0.1:8000/v1")
+    ap.add_argument("--served-name", default="model", help="the name the server gives the model")
     a = ap.parse_args(argv)
     if a.batch < 1:
         ap.error("--batch must be at least 1")
+    if a.endpoint and (a.adapter or a.batch_tokens or a.round_tokens):
+        ap.error("--endpoint takes no --adapter (serve a folder from merge.py), --batch-tokens or --round-tokens")
 
     out = Path(a.results_dir) / a.run / (a.name.replace("/", "__") + ".jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -85,15 +105,26 @@ def main(argv=None):
     todo = [p for p in read_jsonl(a.prompts) if p["id"] not in done]
 
     torch.manual_seed(a.seed)
-    tok, model, device = load(a.model, a.allow_slow)
-    lora = load_lora(model, a.adapter) if a.adapter else None
-    model.eval()
-    fixed = {"model": a.name, "run": a.run, "commit": git_commit(), "api": "local-transformers", "cost": None,
-             "base_model": a.model, "base_revision": getattr(model.config, "_commit_hash", None),
-             "adapter": a.adapter, "adapter_sha256": sha256(a.adapter) if a.adapter else None, "lora": lora,
-             "sampling": {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k, "seed": a.seed,
-                          "max_new_tokens": a.max_new_tokens, "batch": a.batch, "batch_tokens": a.batch_tokens,
-                          "round_tokens": a.round_tokens, "thinking": False}}
+    sampling = {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k, "seed": a.seed,
+                "max_new_tokens": a.max_new_tokens, "batch": a.batch, "batch_tokens": a.batch_tokens,
+                "round_tokens": a.round_tokens, "thinking": False}
+    if a.endpoint:
+        from transformers import AutoTokenizer
+        folder, commit = snapshot(a.model, a.revision)
+        tok = AutoTokenizer.from_pretrained(folder)
+        merged = Path(folder) / "merged.json"
+        origin = json.loads(merged.read_text(encoding="utf-8")) if merged.exists() else {
+            "base_model": a.model, "base_revision": commit, "adapter": None, "adapter_sha256": None, "lora": None}
+        api = "vllm " + json.load(urlopen(a.endpoint.rsplit("/v1", 1)[0] + "/version", timeout=60))["version"]
+        sampling["presence_penalty"] = 0.0
+    else:
+        tok, model, device = load(a.model, a.allow_slow, a.revision)
+        lora = load_lora(model, a.adapter) if a.adapter else None
+        model.eval()
+        origin = {"base_model": a.model, "base_revision": model.base_revision, "adapter": a.adapter,
+                  "adapter_sha256": sha256(a.adapter) if a.adapter else None, "lora": lora}
+        api = "local-transformers"
+    fixed = {"model": a.name, "run": a.run, "commit": git_commit(), "api": api, "cost": None, **origin, "sampling": sampling}
     # A results file holds one setup: resuming with another adapter or other sampling settings would mix two models.
     # Files written before --batch-tokens and --round-tokens existed were made with neither.
     setup = [fixed["adapter_sha256"], fixed["sampling"]]
@@ -122,6 +153,33 @@ def main(argv=None):
         right += bool(row["correct"])
         failed += "error" in row
         print(f"  {row['id']:<28} {row.get('error', '')[:60] or (row['answer'] or 'unparsed')} (key {row['key']}) {row['seconds']}s", flush=True)
+
+    def ask(w):
+        """One prompt through the server: (result fields, seconds the request took, waiting in the server's queue included)."""
+        t0 = time.time()
+        body = {"model": a.served_name, "prompt": w["ids"], "max_tokens": a.max_new_tokens, "temperature": a.temperature,
+                "top_p": a.top_p, "seed": a.seed, "presence_penalty": 0.0, "stop_token_ids": stops}
+        if a.top_k:
+            body["top_k"] = a.top_k
+        try:
+            req = Request(a.endpoint + "/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+            r = json.load(urlopen(req, timeout=4 * 3600))
+            c, u = r["choices"][0], r["usage"]
+            if u["prompt_tokens"] != len(w["ids"]):
+                raise ValueError(f"the server counted {u['prompt_tokens']} prompt tokens, the prompt has {len(w['ids'])}")
+            result = {"text": c["text"], "answer": parse(c["text"]), "finish": "length" if c["finish_reason"] == "length" else "stop",
+                      "usage": {"prompt_tokens": u["prompt_tokens"], "completion_tokens": u["completion_tokens"]}}
+        except Exception as e:
+            result = {"error": repr(e)[:500]}
+        return result, time.time() - t0
+
+    if a.endpoint:
+        with ThreadPoolExecutor(a.batch) as pool:
+            asked = {pool.submit(ask, w): w for w in work}
+            for f in as_completed(asked):  # rows are written here, one at a time, in the order the answers arrive
+                result, asked[f]["seconds"] = f.result()
+                write(asked[f], **result)
+        work = []
 
     while work:
         # No answer may pass the cap. Within one run every unfinished answer has the same number of new tokens; after a

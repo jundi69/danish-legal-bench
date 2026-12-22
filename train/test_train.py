@@ -17,9 +17,10 @@ from transformers import AutoConfig, AutoModelForImageTextToText, AutoTokenizer
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate  # noqa: E402
 from transformers import GenerationMixin  # noqa: E402
+import merge  # noqa: E402
 import sft  # noqa: E402
-from common import load, prompt_ids, read_jsonl  # noqa: E402
-from lora import TARGETS, LoRALinear, add_lora, load_lora  # noqa: E402
+from common import load, prompt_ids, read_jsonl, sha256  # noqa: E402
+from lora import TARGETS, LoRALinear, add_lora, load_lora, save_lora  # noqa: E402
 
 REAL = "Qwen/Qwen3.5-9B"
 SYSTEM = "Du er en erfaren dansk jurist."
@@ -274,3 +275,81 @@ def test_train_save_reload_and_score(tiny, tok, tmp_path, monkeypatch):
                    "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "8", "--temperature", "0.7", "--top-k", "20"])
     base = read_jsonl(tmp_path / "results" / "base" / "tiny__base.jsonl")
     assert len(base) == 2 and all("error" not in r and r["adapter"] is None and r["finish"] in ("stop", "length") for r in base)
+
+
+def test_answer_only_target_is_the_answer_line(tok):
+    ids, n = sft.encode(tok, ROWS[1], 10 ** 9, answer_only=True)
+    assert tok.decode(ids[n:]) == "Svar: Nej<|im_end|>"
+    assert ids[:n].tolist() == prompt_ids(tok, SYSTEM, ROWS[1]["messages"][1]["content"])
+
+
+def test_merged_adapter_scores_like_the_wrapped_one(tiny, tok, tmp_path):
+    _, model, _ = load(tiny)
+    model.requires_grad_(False)
+    names = add_lora(model, rank=4, alpha=8)
+    torch.manual_seed(2)
+    for m in model.modules():
+        if isinstance(m, LoRALinear):
+            torch.nn.init.normal_(m.B, std=0.05)  # a fresh adapter has zeros in B and would change nothing
+    adapter = tmp_path / "a.safetensors"
+    save_lora(model, adapter, 4, 8)
+    ids, _ = sft.encode(tok, ROWS[0], 10 ** 9)
+    with torch.no_grad():
+        wrapped = model(input_ids=ids[None]).logits
+        base = load(tiny)[1](input_ids=ids[None]).logits
+        merge.main(["--model", tiny, "--adapter", str(adapter), "--out", str(tmp_path / "merged")])
+        _, again, _ = load(str(tmp_path / "merged"))  # a plain checkpoint: loaded with no adapter code
+        merged = again(input_ids=ids[None]).logits
+    assert not any(isinstance(m, LoRALinear) for m in again.modules())
+    assert (wrapped - base).abs().max() > 1000 * (merged - wrapped).abs().max()
+    record = json.loads((tmp_path / "merged" / "merged.json").read_text())
+    assert record["adapter_sha256"] == sha256(adapter) and record["merged_layers"] == len(names) and record["lora"]["rank"] == 4
+
+
+def test_endpoint_mode_sends_the_training_prompt_as_tokens(tiny, tok, tmp_path):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    want = {r["id"]: prompt_ids(tok, SYSTEM, r["messages"][1]["content"]) for r in ROWS}
+    seen = []
+
+    class Fake(BaseHTTPRequestHandler):  # stands in for the serving engine
+        def log_message(self, *a):
+            pass
+
+        def reply(self, obj):
+            data = json.dumps(obj).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            self.reply({"version": "0.0-test"})
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append(body)
+            miscount = body["prompt"] == want["b"]  # the server claims another prompt length for row b
+            self.reply({"choices": [{"text": "Udgiften er afholdt.\nSvar: Ja", "finish_reason": "stop"}],
+                        "usage": {"prompt_tokens": len(body["prompt"]) + miscount, "completion_tokens": 9}})
+
+    server = HTTPServer(("127.0.0.1", 0), Fake)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    prompts = tmp_path / "prompts.jsonl"
+    prompts.write_text("\n".join(json.dumps({"id": r["id"], "key": "Ja", "prompt": "p2", "system": SYSTEM, "user": r["messages"][1]["content"]},
+                                            ensure_ascii=False) for r in ROWS) + "\n", encoding="utf-8")
+    try:
+        generate.main(["--endpoint", f"http://127.0.0.1:{server.server_address[1]}/v1", "--model", tiny, "--name", "tiny/served",
+                       "--prompts", str(prompts), "--run", "served", "--results-dir", str(tmp_path / "results"), "--max-new-tokens", "50",
+                       "--temperature", "0.7", "--top-p", "0.8", "--top-k", "20", "--seed", "1", "--batch", "2"])
+    finally:
+        server.shutdown()
+    rows = {r["id"]: r for r in read_jsonl(tmp_path / "results" / "served" / "tiny__served.jsonl")}
+    assert sorted(b["prompt"] for b in seen) == sorted(want.values())
+    assert all((b["max_tokens"], b["temperature"], b["top_p"], b["top_k"], b["seed"], b["presence_penalty"]) == (50, 0.7, 0.8, 20, 1, 0.0)
+               and tok.eos_token_id in b["stop_token_ids"] for b in seen)
+    a, b = rows["a"], rows["b"]
+    assert a["answer"] == "Ja" and a["correct"] is True and a["api"] == "vllm 0.0-test" and a["usage"]["prompt_tokens"] == len(want["a"])
+    assert a["adapter"] is None and a["sampling"]["presence_penalty"] == 0.0 and a["base_revision"] is None
+    assert "prompt tokens" in b["error"] and b["correct"] is None
