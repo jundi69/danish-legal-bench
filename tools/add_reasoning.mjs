@@ -43,14 +43,14 @@ function covers(heading) {
   const m = heading.match(/^Spørgsmål\s+(.+)$/i);
   if (!m) return [];
   const nums = new Set();
-  for (const part of m[1].split(/,|\bog\b/)) {
+  for (const part of m[1].replace(/spørgsmål/gi, ' ').split(/,|\bog\b|\bsamt\b|\+|&/)) {
     const r = part.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/);
     if (r) for (let k = +r[1]; k <= +r[2]; k++) nums.add(k);
     else { const n = part.trim().match(/^(\d+)/); if (n) nums.add(+n[1]); }
   }
   return [...nums];
 }
-const HEAD = /^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:[-–,]|og)\s*\d+[a-z]?)*\s*:?))$/gm;
+const HEAD = /^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:,\s*og|[-–,+&]|og|samt)\s*(?:[Ss]pørgsmål\s+)?\d+[a-z]?)*\s*[.:]?))$/gm;
 
 function reasoningFor(text, q) {
   const start = text.search(/^(## )?(Skattestyrelsens|SKATs|SKATS|SKAT's|Skatteministeriets) indstilling og begrundelse/m);
@@ -58,9 +58,14 @@ function reasoningFor(text, q) {
   const endAll = text.slice(start).search(/^(## )?(Lovgrundlag, forarbejder og praksis|Skatterådets afgørelse)/m);
   const part = text.slice(start, endAll < 0 ? undefined : start + endAll);
   const blocks = [...part.matchAll(HEAD)];
-  for (let b = 0; b < blocks.length; b++) {
-    if (!covers((blocks[b][1] || blocks[b][2]).replace(/:$/, '')).includes(q)) continue;
-    const body = part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
+  // A decision with a single question often has no question heading here: the section is then that question's block,
+  // provided it holds exactly one "Begrundelse" and one "Indstilling" line and recommends one answer (so a section
+  // that reasons about several questions without headings is never taken for one question's reasoning).
+  const whole = q === 1 && !blocks.length && (part.match(/^(## )?Begrundelse\s*$/gm) || []).length === 1 && (part.match(/^(## )?Indstilling\s*$/gm) || []).length === 1
+    && (part.slice(part.search(/^(## )?Indstilling\s*$/m)).match(/besvares med/gi) || []).length === 1;
+  for (let b = 0; b < (whole ? 1 : blocks.length); b++) {
+    if (!whole && !covers((blocks[b][1] || blocks[b][2]).replace(/[.:]$/, '')).includes(q)) continue;
+    const body = whole ? part : part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
     const bg = body.search(/^(## )?Begrundelse\s*$/m);
     const ind = body.search(/^(## )?Indstilling\s*$/m);
     if (bg < 0 || ind < bg) return null;
@@ -97,7 +102,9 @@ function councilOwnReasoning(text) {
   return !ADOPTS.test(body) || OWN.test(body.slice(0, 400));
 }
 const out = [];
-const targets = new Set();
+const targets = new Map(); // decision -> the 5-word runs of each target kept from it
+const runs5 = (t) => { const w = t.toLowerCase().match(/\p{L}+|\d+/gu) || [], r = new Set(); for (let i = 0; i + 5 <= w.length; i++) r.add(w.slice(i, i + 5).join(' ')); return r; };
+const share = (a, b) => { if (!a.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / a.size; };
 for (const it of read(IN)) {
   stats.items++;
   const w = words(it.question);
@@ -148,8 +155,11 @@ for (const it of read(IN)) {
   // and in some targets removed the conclusion.)
   if (reasoning.length > MAX || given.length + it.question.length + reasoning.length > MAX_ROW) { stats.tooLong++; continue; }
   // One reasoning block shared by several questions of a decision ("Spørgsmål 1 og 2") gives one row, the first.
-  if (targets.has(it.source_eli + '\n' + reasoning)) { stats.sharedTarget = (stats.sharedTarget || 0) + 1; continue; }
-  targets.add(it.source_eli + '\n' + reasoning);
+  // The same holds for a target that is almost the first one again (90% of either one's 5-word runs are in the
+  // other): a question answered by pointing to an earlier question, or a block repeated with a few words changed.
+  const mine = runs5(reasoning), seen = targets.get(it.source_eli) || [];
+  if (seen.some((r) => share(mine, r) >= 0.9 || share(r, mine) >= 0.9)) { stats.sharedTarget = (stats.sharedTarget || 0) + 1; continue; }
+  targets.set(it.source_eli, [...seen, mine]);
   out.push({ ...it, reasoning });
   stats.kept++;
 }

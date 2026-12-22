@@ -8,19 +8,30 @@
 //   3. Items decided on or after the earliest test decision are dropped, so training always ends before the test
 //      period starts. Of the rest, decisions made on or after --val-from become the validation set.
 //   4. Within each decision year, Ja items are sampled down to the number of Nej items (seeded), because the source
-//      is two-thirds Ja and the base model already says Ja too often.
+//      is two-thirds Ja and the base model already says Ja too often. With --keep-all-train the training file keeps
+//      every Ja item instead (for a run that corrects the skew another way, e.g. train/sft.py --weight-answers);
+//      the validation file is the same either way.
+//
+// --keep-first a.jsonl,b.jsonl extends an earlier split after the pool has grown. The rows of those files are taken
+// as they are in those files (not from the pool) and come first in step 2 (a series keeps its first item) and in the
+// cap of 3 per decision, so every one of them stays and new items are added only where they do not repeat one. The
+// run stops with an error if any of them would be dropped. It needs --keep-all-train, since balancing would drop
+// earlier Ja rows. Use the earlier training and validation files; the validation file such a run writes is not the
+// earlier one and is not used.
 //
 //   node tools/make_sft_split.mjs items/auto_skat_v4_train_sft.jsonl --test items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl \
-//        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v4_sft]
+//        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v4_sft] [--keep-all-train] [--keep-first items/a.jsonl,items/b.jsonl]
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const VALUED = new Set(['--test', '--val-from', '--seed', '--out-prefix']);
+const VALUED = new Set(['--test', '--val-from', '--seed', '--out-prefix', '--keep-first']);
 const IN = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 const TEST = opt('--test', 'items/auto_skat_v1_test.jsonl');
 const VAL_FROM = opt('--val-from', '2024-07-01');
 const PREFIX = opt('--out-prefix', 'items/auto_skat_v4_sft');
+const KEEP_ALL = args.includes('--keep-all-train');
+const KEEP_FIRST = opt('--keep-first', '');
 let seed = Number(opt('--seed', 20261220));
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -34,7 +45,11 @@ const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; ret
 const key = (it) => it.options[it.answer];
 
 const stats = {};
-let items = read(IN).map((it) => ({ ...it, _r: runs5(it.context), _w: words(it.question) }));
+const firstItems = KEEP_FIRST ? KEEP_FIRST.split(',').flatMap(read) : [];
+if (firstItems.length && !KEEP_ALL) { console.error('--keep-first needs --keep-all-train: balancing would drop earlier rows'); process.exit(1); }
+const first = new Set(firstItems.map((it) => it.id));
+const isFirst = (it) => first.has(it.id);
+let items = [...firstItems, ...read(IN).filter((it) => !isFirst(it))].map((it) => ({ ...it, _r: runs5(it.context), _w: words(it.question) }));
 stats.in = items.length;
 
 const testItems = TEST.split(',').flatMap(read); // --test takes a comma-separated list
@@ -53,8 +68,11 @@ items = items.filter((it) => {
 stats.afterSeries = items.length;
 
 const perDoc = {};
-items = shuffle(items).filter((it) => (perDoc[it.source_eli] = (perDoc[it.source_eli] || 0) + 1) <= 3);
+items = [...items.filter(isFirst), ...shuffle(items.filter((it) => !isFirst(it)))].filter((it) => (perDoc[it.source_eli] = (perDoc[it.source_eli] || 0) + 1) <= 3);
 stats.afterPerDecisionCap = items.length;
+const lost = firstItems.filter((it) => !items.some((x) => x.id === it.id)).map((it) => it.id);
+if (lost.length) { console.error(`--keep-first: ${lost.length} earlier rows would be dropped: ${lost.slice(0, 10).join(' ')}`); process.exit(1); }
+stats.keptFirst = firstItems.length;
 
 function balance(list) {
   const out = [];
@@ -68,7 +86,9 @@ function balance(list) {
 }
 const strip = ({ _r, _w, ...it }) => it;
 const isVal = (it) => it.case_decided >= VAL_FROM;
-const train = balance(items.filter((it) => !isVal(it))).map(strip);
+const pool = items.filter((it) => !isVal(it));
+const balanced = balance(pool); // always run: it draws from the seeded generator, so the validation file below does not depend on --keep-all-train
+const train = (KEEP_ALL ? [...pool].sort((a, b) => a.id.localeCompare(b.id)) : balanced).map(strip);
 const val = balance(items.filter(isVal)).map(strip);
 for (const [name, list] of [['train', train], ['val', val]]) {
   fs.writeFileSync(`${PREFIX}_${name}.jsonl`, list.map((it) => JSON.stringify(it)).join('\n') + '\n');

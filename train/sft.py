@@ -15,11 +15,20 @@ rank 32, alpha 32, learning rate 1e-4 with 20 warm-up steps (about 10 times a fu
 
 A row longer than --max-tokens is left out and counted, never cut: a cut row would lose its answer line.
 
+--weight-answers is for a training file with more Ja rows than Nej rows (the source is two-thirds Ja). Each row's
+gradient is then scaled by rows / (2 * rows with the same answer), so the Ja rows together and the Nej rows
+together pull equally and the average weight stays 1. Every row is still trained on; the alternative used for the
+first training file was to drop Ja rows until the counts matched. The weight covers the whole target, reasoning
+included, not only the answer line. The logged losses stay unweighted, so runs with and without it compare.
+The weights act before the gradient is clipped to norm 1: in a step whose gradient is clipped, the rows of that
+step keep their relative weights, but the step as a whole counts no more than any other clipped step.
+
 Every run writes run.json (settings, seed, commit, data hashes, losses per pass, an error if it failed) and
 log.jsonl (one line per step) next to the adapters.
 """
 import argparse
 import json
+import re
 import signal
 import statistics
 import sys
@@ -68,6 +77,24 @@ def target_loss(model, ids, n_prompt, backward_scale=None, chunk=2048):
     return total
 
 
+def answer_of(row):
+    """'Ja' or 'Nej': the last answer line of the row's target, read as the scoring script reads a model's answer."""
+    found = re.findall(r"svar\**\s*:\s*\**\s*(ja|nej)\b", row["messages"][2]["content"], flags=re.I)
+    assert found, row["id"]
+    return found[-1].capitalize()
+
+
+def answer_weights(answers):
+    """Weight per answer: the rows of each answer get the same total weight, and the mean weight over rows is 1."""
+    counts = {a: answers.count(a) for a in sorted(set(answers))}
+    return {a: len(answers) / (len(counts) * n) for a, n in counts.items()}
+
+
+def batch_step(model, batch, device):
+    """Mean loss of the rows in `batch`, each (token ids, prompt length, weight); adds the gradient of the weighted mean."""
+    return sum(target_loss(model, ids.to(device), n, backward_scale=w / len(batch)) for ids, n, w in batch) / len(batch)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -82,6 +109,7 @@ def main(argv=None):
     ap.add_argument("--alpha", type=float, default=32.0)
     ap.add_argument("--max-tokens", type=int, default=20480)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--weight-answers", action="store_true", help="weight rows so Ja and Nej pull equally; see the top of this file")
     ap.add_argument("--no-grad-checkpoint", action="store_true", help="faster, needs far more memory on long rows")
     ap.add_argument("--allow-slow", action="store_true", help="run on a GPU without the fast linear-attention kernels")
     ap.add_argument("--dry", action="store_true")
@@ -119,9 +147,16 @@ def main(argv=None):
             rows = read_jsonl(path)
             enc = [encode(tok, r, a.max_tokens) for r in rows]
             sets[name] = [e for e in enc if e]
+            if name == "train":
+                answers = [answer_of(r) for r, e in zip(rows, enc) if e]
             record[f"{name}_rows"] = len(sets[name])
             record[f"{name}_left_out"] = [r["id"] for r, e in zip(rows, enc) if not e]
             print(f"{name}: {len(sets[name])} rows, {len(rows) - len(sets[name])} left out as longer than {a.max_tokens} tokens")
+
+        weight = answer_weights(answers) if a.weight_answers else dict.fromkeys(answers, 1.0)
+        record.update(answer_rows={k: answers.count(k) for k in sorted(set(answers))}, answer_weights=weight)
+        sets["train"] = [(ids, n, weight[k]) for (ids, n), k in zip(sets["train"], answers)]
+        print(f"rows per answer {record['answer_rows']}, weights {weight}")
 
         model.requires_grad_(False)
         adapted = add_lora(model, a.rank, a.alpha)
@@ -147,13 +182,13 @@ def main(argv=None):
                     step += 1
                     for g in opt.param_groups:
                         g["lr"] = a.lr * min(1.0, step / max(1, a.warmup))
-                    loss = sum(target_loss(model, ids.to(device), n, backward_scale=1 / len(batch)) for ids, n in batch) / len(batch)
+                    loss = batch_step(model, batch, device)
                     norm = torch.nn.utils.clip_grad_norm_(params, 1.0).item()
                     opt.step()
                     opt.zero_grad(set_to_none=True)
                     losses.append(loss)
                     log.write(json.dumps({"step": step, "pass": p, "loss": round(loss, 5), "grad_norm": round(norm, 4),
-                                          "lr": opt.param_groups[0]["lr"], "tokens": sum(len(ids) for ids, _ in batch),
+                                          "lr": opt.param_groups[0]["lr"], "tokens": sum(len(ids) for ids, _, _ in batch),
                                           "seconds": round(time.time() - t0, 1)}) + "\n")
                     log.flush()
                     if step % 10 == 0:

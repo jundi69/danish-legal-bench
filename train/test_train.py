@@ -123,6 +123,51 @@ def test_chunked_loss_and_its_gradient_match_the_plain_computation(tiny, tok):
         assert torch.allclose(m.A.grad, a, atol=1e-6) and torch.allclose(m.B.grad, b, atol=1e-6)
 
 
+def test_answer_weights_make_ja_and_nej_pull_equally(tiny, tok):
+    assert [sft.answer_of(r) for r in ROWS] == ["Ja", "Nej"]
+    quoted = {"id": "c", "messages": [{}, {}, {"content": "Spørger mener: Svar: Ja. Det er ikke rigtigt.\n**Svar:** nej"}]}
+    assert sft.answer_of(quoted) == "Nej"  # the last answer line counts, as in scoring
+    w = sft.answer_weights(["Ja"] * 943 + ["Nej"] * 433)
+    assert w["Ja"] * 943 == pytest.approx(w["Nej"] * 433) and w["Ja"] * 943 + w["Nej"] * 433 == pytest.approx(1376)
+    assert sft.answer_weights(["Ja", "Nej"]) == {"Ja": 1.0, "Nej": 1.0}
+
+    # One optimizer step with weights adds the gradient of the weighted mean loss, and reports the plain mean loss.
+    _, model, device = load(tiny)
+    model.requires_grad_(False)
+    add_lora(model, rank=4, alpha=4)
+    lora = [m for m in model.modules() if isinstance(m, LoRALinear)]
+    torch.manual_seed(2)
+    for m in lora:
+        torch.nn.init.normal_(m.B, std=0.05)
+    rows = [sft.encode(tok, r, 10 ** 9) for r in ROWS]
+    weights = [0.75, 1.5]
+    losses = [F.cross_entropy(model(input_ids=i[None]).logits[0, k - 1:-1], i[k:]) for i, k in rows]
+    (sum(w * x for w, x in zip(weights, losses)) / 2).backward()
+    want = [(m.A.grad.clone(), m.B.grad.clone()) for m in lora]
+    model.zero_grad()
+    model.activation_checkpointing_enable()
+    model.train()
+    got = sft.batch_step(model, [(i, k, w) for (i, k), w in zip(rows, weights)], device)
+    assert got == pytest.approx(sum(x.item() for x in losses) / 2, rel=1e-5)
+    for m, (a, b) in zip(lora, want):
+        assert torch.allclose(m.A.grad, a, atol=1e-6) and torch.allclose(m.B.grad, b, atol=1e-6)
+    unweighted = [m.B.grad.clone() for m in lora]
+    model.zero_grad()
+    sft.batch_step(model, [(i, k, 1.0) for i, k in rows], device)
+    assert any(not torch.allclose(m.B.grad, u, atol=1e-6) for m, u in zip(lora, unweighted))
+
+
+def test_a_weighted_run_records_its_weights(tiny, tmp_path):
+    third = {"id": "c", "messages": ROWS[0]["messages"][:2] + [{"role": "assistant", "content": "Udgiften er en driftsomkostning.\nSvar: Ja"}]}
+    data = tmp_path / "rows.jsonl"
+    data.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ROWS + [third]) + "\n", encoding="utf-8")
+    sft.main(["--model", tiny, "--train", str(data), "--val", str(data), "--out", str(tmp_path / "run"), "--passes", "1",
+              "--batch", "3", "--rank", "4", "--alpha", "4", "--weight-answers"])
+    record = json.loads((tmp_path / "run" / "run.json").read_text())
+    assert "error" not in record and record["args"]["weight_answers"] is True
+    assert record["answer_rows"] == {"Ja": 2, "Nej": 1} and record["answer_weights"] == {"Ja": 0.75, "Nej": 1.5}
+
+
 def test_left_padding_does_not_change_what_the_model_sees(tiny, tok):
     # 24 of the 32 layers carry a running state, so padding in front of a short prompt must be masked out.
     _, model, _ = load(tiny)
@@ -148,6 +193,7 @@ def test_train_save_reload_and_score(tiny, tok, tmp_path):
     last = record["passes"][-1]
     assert "error" not in record and record["finished"] and len(record["passes"]) == 60
     assert record["train_rows"] == 2 and record["train_left_out"] == [] and record["activation_checkpointing"] is True
+    assert record["answer_rows"] == {"Ja": 1, "Nej": 1} and record["answer_weights"] == {"Ja": 1.0, "Nej": 1.0}
     assert last["val_loss"] < 0.05 < record["passes"][0]["val_loss"]
     assert len(read_jsonl(out / "log.jsonl")) == 60
 
