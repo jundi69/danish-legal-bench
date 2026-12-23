@@ -38,7 +38,119 @@
    "errors": 0,
    "unparsed": 1,
    "cost": 0
+  },
+  {
+   "model": "qwen3.5-9b-sft-d",
+   "right": 32,
+   "n": 58,
+   "acc": 0.5517241379310345,
+   "ci95": [
+    0.4245185822161052,
+    0.6725034870705885
+   ],
+   "balanced": 0.5517241379310345,
+   "balancedCi95": [
+    0.426747311827957,
+    0.6672727272727272
+   ],
+   "rightOnJa": 22,
+   "rightOnNej": 10,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 32,
+     "n": 58
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 41,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0
+  },
+  {
+   "model": "qwen3.5-9b-sft-c",
+   "right": 21,
+   "n": 58,
+   "acc": 0.3620689655172414,
+   "ci95": [
+    0.25054734348500335,
+    0.49072713841714655
+   ],
+   "balanced": 0.3620689655172414,
+   "balancedCi95": [
+    0.24494949494949497,
+    0.49122807017543857
+   ],
+   "rightOnJa": 12,
+   "rightOnNej": 9,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 21,
+     "n": 58
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 19,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 22,
+   "cost": 0
   }
  ],
- "pairs": []
+ "pairs": [
+  {
+   "a": "qwen3.5-9b-untuned",
+   "b": "qwen3.5-9b-sft-d",
+   "onlyA": 13,
+   "onlyB": 12,
+   "p": 1,
+   "balancedDiff": 0.017241379310344862,
+   "balancedDiffCi95": [
+    -0.14915966386554613,
+    0.20306513409961685
+   ],
+   "pHolm": 1
+  },
+  {
+   "a": "qwen3.5-9b-untuned",
+   "b": "qwen3.5-9b-sft-c",
+   "onlyA": 22,
+   "onlyB": 10,
+   "p": 0.05010245973244315,
+   "balancedDiff": 0.20689655172413796,
+   "balancedDiffCi95": [
+    0.0402097902097901,
+    0.37130541871921185
+   ],
+   "pHolm": 0.15030737919732945
+  },
+  {
+   "a": "qwen3.5-9b-sft-d",
+   "b": "qwen3.5-9b-sft-c",
+   "onlyA": 19,
+   "onlyB": 8,
+   "p": 0.05223898589611052,
+   "balancedDiff": 0.1896551724137931,
+   "balancedDiffCi95": [
+    0.016726403823178027,
+    0.3454545454545455
+   ],
+   "pHolm": 0.15030737919732945
+  }
+ ]
 }

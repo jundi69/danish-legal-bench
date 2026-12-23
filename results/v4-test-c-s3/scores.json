@@ -1,0 +1,156 @@
+{
+ "run": "v4-test-c-s3",
+ "items": 278,
+ "after": null,
+ "models": [
+  {
+   "model": "qwen3.5-9b-sft-d",
+   "right": 181,
+   "n": 278,
+   "acc": 0.6510791366906474,
+   "ci95": [
+    0.5933357938975214,
+    0.7047039560897053
+   ],
+   "balanced": 0.5578207493162013,
+   "balancedCi95": [
+    0.49696773433820063,
+    0.6212722965440356
+   ],
+   "rightOnJa": 154,
+   "rightOnNej": 27,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 181,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 206,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0
+  },
+  {
+   "model": "qwen3.5-9b-untuned",
+   "right": 144,
+   "n": 278,
+   "acc": 0.5179856115107914,
+   "ci95": [
+    0.4594031770857781,
+    0.5760777455317488
+   ],
+   "balanced": 0.5297372940652629,
+   "balancedCi95": [
+    0.46319621405169276,
+    0.5993665383182214
+   ],
+   "rightOnJa": 100,
+   "rightOnNej": 44,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 144,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 135,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0
+  },
+  {
+   "model": "qwen3.5-9b-sft-c",
+   "right": 108,
+   "n": 278,
+   "acc": 0.38848920863309355,
+   "ci95": [
+    0.3330845471124004,
+    0.4469337326589322
+   ],
+   "balanced": 0.39730297054894725,
+   "balancedCi95": [
+    0.3319768687085029,
+    0.46694481988599634
+   ],
+   "rightOnJa": 75,
+   "rightOnNej": 33,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 108,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 87,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 114,
+   "cost": 0
+  }
+ ],
+ "pairs": [
+  {
+   "a": "qwen3.5-9b-sft-d",
+   "b": "qwen3.5-9b-untuned",
+   "onlyA": 74,
+   "onlyB": 37,
+   "p": 0.0005701181048309249,
+   "balancedDiff": 0.02808345525093836,
+   "balancedDiffCi95": [
+    -0.04848695921368318,
+    0.10669536721711759
+   ],
+   "pHolm": 0.0011402362096618497
+  },
+  {
+   "a": "qwen3.5-9b-sft-d",
+   "b": "qwen3.5-9b-sft-c",
+   "onlyA": 110,
+   "onlyB": 37,
+   "p": 1.3175456323036625e-9,
+   "balancedDiff": 0.16051777876725404,
+   "balancedDiffCi95": [
+    0.07648911046969298,
+    0.24173685328048694
+   ],
+   "pHolm": 3.9526368969109874e-9
+  },
+  {
+   "a": "qwen3.5-9b-untuned",
+   "b": "qwen3.5-9b-sft-c",
+   "onlyA": 88,
+   "onlyB": 52,
+   "p": 0.0029587002331942346,
+   "balancedDiff": 0.13243432351631568,
+   "balancedDiffCi95": [
+    0.04295918367346946,
+    0.21839774557165853
+   ],
+   "pHolm": 0.0029587002331942346
+  }
+ ]
+}
