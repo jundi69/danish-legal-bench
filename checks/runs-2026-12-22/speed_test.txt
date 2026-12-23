@@ -1,0 +1,15 @@
+download done: /root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a | at 81 s
+reference scores from transformers | at 165 s
+vllm 0.35.0 | torch 2.14.0+cu132 | cuda 13.2
+vllm install finished | at 168 s
+vllm serving | at 330 s
+PARITY first token equal on 58 of 58 prompts; gap in the log-probability of the transformers top token: median 0.0320, max 0.2479; top token missing from vLLM's top 5 on 0
+v4-val-c-s1: 41 s for 58 rows | at 380 s
+v4-val-c-s1-repeat: 15 s for 58 rows | at 395 s
+canary: 58 of 58 rows, 0 failed, 1 without an answer, 1 hit the cap; answer tokens min 147 median 357 max 4000; right 33; said Ja 25
+same seed twice: identical text on 23 of 58, same Ja/Nej on 55; answer tokens median 357, longest 4000, total 27262
+transformers path at settings B starts | at 415 s
+val s1 rows=58 of 58 at 476 s
+canary: 58 of 58 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 130 median 366 max 1904; right 31; said Ja 26
+peak GPU memory used (MiB): 78639
+transformers path at settings B ended | at 891 s

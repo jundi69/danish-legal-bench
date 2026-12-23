@@ -1,0 +1,15 @@
+download done: /root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a | at 82 s
+vllm 0.35.0
+serving untuned | at 382 s
+v4-val-c-s2 qwen3.5-9b-untuned: 25 s, canary: 58 of 58 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 121 median 367 max 1372; right 29; said Ja 24 | at 407 s
+v4-val-c-s3 qwen3.5-9b-untuned: 21 s, canary: 58 of 58 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 163 median 363 max 2177; right 29; said Ja 34 | at 428 s
+v4-val-c-pp15-s1 qwen3.5-9b-untuned: 23 s, canary: 58 of 58 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 167 median 383 max 2524; right 36; said Ja 23 | at 451 s
+v4-test-c-s1 qwen3.5-9b-untuned: 69 s, canary: 278 of 278 rows, 0 failed, 0 without an answer, 1 hit the cap; answer tokens min 98 median 377 max 4000; right 144; said Ja 133 | at 520 s
+v4-test-c-s2 qwen3.5-9b-untuned: 62 s, canary: 278 of 278 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 103 median 391 max 2854; right 156; said Ja 139 | at 582 s
+v4-test-c-s3 qwen3.5-9b-untuned: 56 s, canary: 278 of 278 rows, 0 failed, 0 without an answer, 0 hit the cap; answer tokens min 128 median 390 max 2424; right 144; said Ja 135 | at 638 s
+canary trained | at 918 s
+canary merged | at 1052 s
+serving canary | at 1102 s
+adapter effect (base vs wrapped): PARITY first token equal on 10 of 58 prompts; gap in the log-probability of the transformers top token: median 0.5535, max 1.7185; top token missing from vLLM's top 5 on 45
+merge check (wrapped vs merged in vLLM): PARITY first token equal on 52 of 58 prompts; gap in the log-probability of the transformers top token: median 0.0780, max 0.2678; top token missing from vLLM's top 5 on 0
+canary-void canary-void: 42 s, canary: 58 of 58 rows, 0 failed, 18 without an answer, 18 hit the cap; answer tokens min 37 median 464 max 4000; right 20; said Ja 21 | at 1153 s

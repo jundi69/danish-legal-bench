@@ -1,0 +1,7 @@
+download done | at 84 s
+ "adapter_sha256": "de2d15d4e51678e866ee3ce1ccbc76090dac862ca1eab8a3ba9c4f90cdc036c7",
+serving c | at 298 s
+diag-c-greedy qwen3.5-9b-sft-c: 54 s, canary: 58 of 58 rows, 0 failed, 43 without an answer, 43 hit the cap; answer tokens min 121 median 4000 max 4000; right 8; said Ja 8 | at 353 s
+diag-c-pp15 qwen3.5-9b-sft-c: 44 s, canary: 58 of 58 rows, 0 failed, 5 without an answer, 5 hit the cap; answer tokens min 114 median 763 max 4000; right 22; said Ja 25 | at 397 s
+diag-c-greedy-pp15 qwen3.5-9b-sft-c: 40 s, canary: 58 of 58 rows, 0 failed, 10 without an answer, 10 hit the cap; answer tokens min 193 median 629 max 4000; right 30; said Ja 27 | at 437 s
+diag-c-pp15-s2 qwen3.5-9b-sft-c: 37 s, canary: 58 of 58 rows, 0 failed, 4 without an answer, 4 hit the cap; answer tokens min 82 median 637 max 4000; right 32; said Ja 26 | at 474 s

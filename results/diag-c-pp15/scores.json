@@ -1,0 +1,44 @@
+{
+ "run": "diag-c-pp15",
+ "items": 58,
+ "after": null,
+ "models": [
+  {
+   "model": "qwen3.5-9b-sft-c",
+   "right": 22,
+   "n": 58,
+   "acc": 0.3793103448275862,
+   "ci95": [
+    0.26564088902603683,
+    0.5079742826383443
+   ],
+   "balanced": 0.3793103448275862,
+   "balancedCi95": [
+    0.2592838196286472,
+    0.5097926267281105
+   ],
+   "rightOnJa": 10,
+   "rightOnNej": 12,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 22,
+     "n": 58
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 25,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 5,
+   "cost": 0
+  }
+ ],
+ "pairs": []
+}

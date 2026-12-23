@@ -1,0 +1,12 @@
+download done: /root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a | at 82 s
+trained | at 3537 s
+merged | at 3638 s
+serving c | at 3800 s
+adapter effect (base vs wrapped): PARITY first token equal on 6 of 58 prompts; gap in the log-probability of the transformers top token: median 0.4682, max 1.9006; top token missing from vLLM's top 5 on 48
+merge check (wrapped vs merged in vLLM): PARITY first token equal on 55 of 58 prompts; gap in the log-probability of the transformers top token: median 0.0086, max 0.0880; top token missing from vLLM's top 5 on 0
+v4-val-c-s1 qwen3.5-9b-sft-c: 47 s, canary: 58 of 58 rows, 0 failed, 22 without an answer, 22 hit the cap; answer tokens min 103 median 1310 max 4000; right 21; said Ja 19 | at 3856 s
+v4-val-c-s2 qwen3.5-9b-sft-c: 48 s, canary: 58 of 58 rows, 0 failed, 25 without an answer, 25 hit the cap; answer tokens min 108 median 1113 max 4000; right 20; said Ja 16 | at 3904 s
+v4-val-c-s3 qwen3.5-9b-sft-c: 45 s, canary: 58 of 58 rows, 0 failed, 25 without an answer, 25 hit the cap; answer tokens min 185 median 931 max 4000; right 18; said Ja 16 | at 3949 s
+v4-test-c-s1 qwen3.5-9b-sft-c: 134 s, canary: 278 of 278 rows, 0 failed, 109 without an answer, 109 hit the cap; answer tokens min 80 median 1031 max 4000; right 108; said Ja 95 | at 4083 s
+v4-test-c-s2 qwen3.5-9b-sft-c: 126 s, canary: 278 of 278 rows, 0 failed, 98 without an answer, 98 hit the cap; answer tokens min 99 median 942 max 4000; right 114; said Ja 109 | at 4209 s
+v4-test-c-s3 qwen3.5-9b-sft-c: 136 s, canary: 278 of 278 rows, 0 failed, 114 without an answer, 114 hit the cap; answer tokens min 58 median 1282 max 4000; right 108; said Ja 87 | at 4345 s
