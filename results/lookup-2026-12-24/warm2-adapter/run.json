@@ -1,0 +1,89 @@
+{
+ "args": {
+  "model": "Qwen/Qwen3.5-9B",
+  "train": "/workspace/out/ex_train.jsonl",
+  "val": "/workspace/out/ex_val.jsonl",
+  "out": "/workspace/out/runs/qwen3.5-9b-warm",
+  "passes": 3,
+  "batch": 4,
+  "lr": 0.0001,
+  "warmup": 20,
+  "rank": 32,
+  "alpha": 32.0,
+  "max_tokens": 20480,
+  "seed": 0,
+  "weight_answers": true,
+  "answer_only": false,
+  "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "no_grad_checkpoint": false,
+  "allow_slow": false,
+  "dry": false
+ },
+ "commit": "f5b64ff+dirty",
+ "started": "2026-12-24T13:56:55Z",
+ "torch": "2.15.0+cu132",
+ "data": {
+  "train": "4520006b6a7adb632d9eb76aea78bb7ebf548d030d7481ca2f291bb6b5bc1b6e",
+  "val": "7552ee96ff67f4875ed76a92707beeff7cb6a13a0aed27d6792733623510becb"
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "steps": 48,
+   "train_loss": 0.1480183540105726,
+   "val_loss": 0.1267084981350658,
+   "seconds": 388.2,
+   "adapter": "adapter-pass1.safetensors",
+   "adapter_sha256": "430dc584ac91c1fadac6d1ee1b6148b500856efd03d5d29986d547f307a4d1b2"
+  },
+  {
+   "pass": 2,
+   "steps": 96,
+   "train_loss": 0.1088760190994233,
+   "val_loss": 0.1386281896669131,
+   "seconds": 575.8,
+   "adapter": "adapter-pass2.safetensors",
+   "adapter_sha256": "f49b226cc9ee810703a019a2e26945237a2d6f6d784e90befcb79089b17b65fc"
+  },
+  {
+   "pass": 3,
+   "steps": 144,
+   "train_loss": 0.07291071859228598,
+   "val_loss": 0.158872603582075,
+   "seconds": 763.7,
+   "adapter": "adapter-pass3.safetensors",
+   "adapter_sha256": "217da2510ac36b42c5509121d9d577371e28c8ff3ab72d0b9deb3bd0e3173d42"
+  }
+ ],
+ "device": "NVIDIA H100 80GB HBM3",
+ "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "train_rows": 191,
+ "train_left_out": [],
+ "val_rows": 13,
+ "val_left_out": [],
+ "answer_rows": {
+  "Ja": 155,
+  "Nej": 36
+ },
+ "answer_weights": {
+  "Ja": 0.6161290322580645,
+  "Nej": 2.6527777777777777
+ },
+ "adapted_layers": 200,
+ "trainable_params": 80216064,
+ "adapted_kinds": [
+  "down_proj",
+  "gate_proj",
+  "in_proj_qkv",
+  "in_proj_z",
+  "k_proj",
+  "o_proj",
+  "out_proj",
+  "q_proj",
+  "up_proj",
+  "v_proj"
+ ],
+ "activation_checkpointing": true,
+ "peak_mem_gib": 28.08,
+ "finished": "2026-12-24T14:10:18Z"
+}

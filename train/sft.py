@@ -47,11 +47,51 @@ from common import git_commit, load, prompt_ids, read_jsonl, sha256  # noqa: E40
 from lora import TARGETS, add_lora, save_lora  # noqa: E402
 
 
+def encode_exchange(tok, row, max_tokens):
+    """(token ids, mask of the tokens the model wrote) for a whole tool exchange, or None when longer than max_tokens.
+
+    The row holds the chat messages of one look-up attempt and the tool descriptions (danish_tax_rulings/exchanges.py).
+    The text is written by the model's own chat template, so it is what the model saw and wrote when the attempt ran.
+    Only the model's turns are marked: its text, its tool calls and the end-of-turn token. The system and user
+    messages and every tool result are context the model reads and is not trained to produce.
+
+    For each turn the function also checks that the tokens before it are exactly the prompt the server would send
+    for that turn; a row where that does not hold is refused.
+    """
+    msgs = row["messages"]
+
+    def text(m, start):
+        return tok.apply_chat_template(m, tools=row["tools"], add_generation_prompt=start, enable_thinking=False, tokenize=False)
+
+    full = text(msgs, False).removesuffix("\n")
+    enc = tok(full, add_special_tokens=False, return_offsets_mapping=True)
+    ids = enc.input_ids
+    if len(ids) > max_tokens:
+        return None
+    mask = torch.zeros(len(ids), dtype=torch.bool)
+    for k, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        before = text(msgs[:k], True)  # what the model has in front of it when it starts this turn
+        end = len(text(msgs[:k + 1], False).removesuffix("\n"))
+        prompt = tok(before, add_special_tokens=False).input_ids
+        assert full.startswith(before) and ids[:len(prompt)] == prompt, f"{row['id']}: turn {k} does not continue its own prompt"
+        for i in range(len(prompt), len(ids)):
+            if enc.offset_mapping[i][1] > end:
+                break
+            mask[i] = True
+    return torch.tensor(ids), mask
+
+
 def encode(tok, row, max_tokens, answer_only=False):
     """(token ids, number of prompt tokens) for one chat row, or None when it is longer than max_tokens.
 
     With answer_only the target is the answer line alone ("Svar: Ja" or "Svar: Nej"), without the reasoning.
+    A row with tool descriptions is a whole tool exchange and goes through encode_exchange.
     """
+    if "tools" in row:
+        assert not answer_only, f"{row['id']}: --answer-only is not built for tool exchanges"
+        return encode_exchange(tok, row, max_tokens)
     system, user, target = row["messages"]
     assert (system["role"], user["role"], target["role"]) == ("system", "user", "assistant"), row["id"]
     prompt = prompt_ids(tok, system["content"], user["content"])
@@ -62,16 +102,30 @@ def encode(tok, row, max_tokens, answer_only=False):
     return torch.tensor(prompt + answer), len(prompt)
 
 
+def trained(ids, n_prompt):
+    """Positions of the tokens that are trained on: all after the prompt, or the marked ones of a tool exchange."""
+    if isinstance(n_prompt, int):
+        return torch.arange(n_prompt, len(ids), device=ids.device)
+    return n_prompt.to(ids.device).nonzero()[:, 0]
+
+
 def target_loss(model, ids, n_prompt, backward_scale=None, chunk=2048):
-    """Mean cross-entropy on the tokens after the prompt. With backward_scale set, also adds scale * gradient.
+    """Mean cross-entropy on the trained tokens. With backward_scale set, also adds scale * gradient.
+
+    `n_prompt` is the number of prompt tokens (everything after it is trained on), or for a tool exchange the mask
+    of the tokens the model wrote.
 
     The vocabulary has about 248,000 entries, so the logits of a long target do not fit in memory at once. The
     output layer therefore runs on `chunk` positions at a time: each chunk's gradient is collected on the hidden
     states, and one backward pass then carries it through the rest of the model.
     """
     with torch.set_grad_enabled(backward_scale is not None):
-        hidden = model.model(input_ids=ids[None]).last_hidden_state[0, n_prompt - 1:-1]
-    targets = ids[n_prompt:]
+        states = model.model(input_ids=ids[None]).last_hidden_state[0]
+        if isinstance(n_prompt, int):  # the plain row keeps the slice it always had, so its numbers do not move
+            hidden, targets = states[n_prompt - 1:-1], ids[n_prompt:]
+        else:
+            at = trained(ids, n_prompt)
+            hidden, targets = states[at - 1], ids[at]
     h = hidden.detach().requires_grad_(backward_scale is not None)
     total = 0.0
     for i in range(0, len(targets), chunk):
@@ -87,7 +141,7 @@ def target_loss(model, ids, n_prompt, backward_scale=None, chunk=2048):
 
 def answer_of(row):
     """'Ja' or 'Nej': the last answer line of the row's target, read as the scoring script reads a model's answer."""
-    found = re.findall(r"svar\**\s*:\s*\**\s*(ja|nej)\b", row["messages"][2]["content"], flags=re.I)
+    found = re.findall(r"svar\**\s*:\s*\**\s*(ja|nej)\b", row["messages"][-1]["content"], flags=re.I)
     assert found, row["id"]
     return found[-1].capitalize()
 
@@ -132,7 +186,7 @@ def main(argv=None):
             rows = read_jsonl(path)
             enc = [encode(tok, r, 10 ** 9) for r in rows]
             total = sorted(len(ids) for ids, _ in enc)
-            target = sorted(len(ids) - n for ids, n in enc)
+            target = sorted(len(trained(ids, n)) for ids, n in enc)
             over = sum(t > a.max_tokens for t in total)
             print(f"{name}: {len(rows)} rows, {sum(total)} tokens; row median {total[len(total) // 2]}, longest {total[-1]}; "
                   f"target median {target[len(target) // 2]}, longest {target[-1]}; {over} rows over {a.max_tokens}")

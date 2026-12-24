@@ -1,0 +1,54 @@
+# Tool track on validation: warm-started (A) against untuned (B)
+A = warm2-val-lookup_must-warm: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm1-val-lookup_must: 58 questions, 174 attempts
+answered         A  96.0%  B  87.9%  A minus B  +8.0 points [+2.9, +13.5]  (58 questions, 48 decisions)
+own stop         A  56.9%  B  21.8%  A minus B +35.1 points [+24.4, +46.0]  (58 questions, 48 decisions)
+opened           A  70.2%  B  68.5%  A minus B  +1.8 points [-5.4, +9.0]  (56 questions, 46 decisions)
+cited recall     A  56.4%  B  55.1%  A minus B  +1.3 points [-2.0, +4.9]  (56 questions, 46 decisions)
+cited precision  A  42.9%  B  44.6%  A minus B  -1.7 points [-6.6, +3.5]  (56 questions, 46 decisions)
+right            A  45.4%  B  43.7%  A minus B  +1.7 points [-6.9, +10.7]  (58 questions, 48 decisions)
+said Ja          A  59.2%  B  55.2%  A minus B  +4.0 points [-5.5, +13.9]  (58 questions, 48 decisions)
+
+# No tools on validation: warm-started (A) against untuned (B, samples from the first look-up session)
+A = warm2-val-closed-warm: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = lookup-val-closed: 58 questions, 174 attempts
+answered         A  97.7%  B 100.0%  A minus B  -2.3 points [-4.6, -0.5]  (58 questions, 48 decisions)
+own stop         A  97.7%  B 100.0%  A minus B  -2.3 points [-4.6, -0.5]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+cited recall     A  24.1%  B  20.8%  A minus B  +3.3 points [-1.1, +8.3]  (56 questions, 46 decisions)
+cited precision  A  39.0%  B  36.0%  A minus B  +3.0 points [-1.7, +7.9]  (56 questions, 46 decisions)
+right            A  51.7%  B  61.5%  A minus B  -9.8 points [-19.0, -0.6]  (58 questions, 48 decisions)
+said Ja          A  54.0%  B  54.0%  A minus B  +0.0 points [-8.8, +9.4]  (58 questions, 48 decisions)
+
+# Untuned, validation: tool track (A) against no tools (B)
+A = warm1-val-lookup_must: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = lookup-val-closed: 58 questions, 174 attempts
+answered         A  87.9%  B 100.0%  A minus B -12.1 points [-17.5, -7.0]  (58 questions, 48 decisions)
+own stop         A  21.8%  B 100.0%  A minus B -78.2 points [-85.1, -70.8]  (58 questions, 48 decisions)
+opened           A  68.5%  B   0.0%  A minus B +68.5 points [+56.3, +80.5]  (56 questions, 46 decisions)
+cited recall     A  55.1%  B  20.8%  A minus B +34.3 points [+25.4, +43.6]  (56 questions, 46 decisions)
+cited precision  A  44.6%  B  36.0%  A minus B  +8.6 points [-2.3, +19.0]  (56 questions, 46 decisions)
+right            A  43.7%  B  61.5%  A minus B -17.8 points [-28.8, -6.4]  (58 questions, 48 decisions)
+said Ja          A  55.2%  B  54.0%  A minus B  +1.1 points [-13.5, +15.4]  (58 questions, 48 decisions)
+
+# Warm-started, validation: tool track (A) against no tools (B)
+A = warm2-val-lookup_must-warm: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm2-val-closed-warm: 58 questions, 174 attempts
+answered         A  96.0%  B  97.7%  A minus B  -1.7 points [-5.5, +1.8]  (58 questions, 48 decisions)
+own stop         A  56.9%  B  97.7%  A minus B -40.8 points [-51.3, -30.2]  (58 questions, 48 decisions)
+opened           A  70.2%  B   0.0%  A minus B +70.2 points [+56.1, +83.9]  (56 questions, 46 decisions)
+cited recall     A  56.4%  B  24.1%  A minus B +32.3 points [+24.7, +40.6]  (56 questions, 46 decisions)
+cited precision  A  42.9%  B  39.0%  A minus B  +4.0 points [-5.5, +13.5]  (56 questions, 46 decisions)
+right            A  45.4%  B  51.7%  A minus B  -6.3 points [-19.4, +7.7]  (58 questions, 48 decisions)
+said Ja          A  59.2%  B  54.0%  A minus B  +5.2 points [-8.6, +19.1]  (58 questions, 48 decisions)
+
+# Untuned, validation: rules handed over (A) against no law (B)
+A = lookup-val-rules: 58 questions, 174 attempts, loop version [1], why replies ended not recorded (a cut-off reply counts as an own stop here)
+B = lookup-val-closed: 58 questions, 174 attempts
+answered         A 100.0%  B 100.0%  A minus B  +0.0 points [+0.0, +0.0]  (58 questions, 48 decisions)
+own stop         A 100.0%  B 100.0%  A minus B  +0.0 points [+0.0, +0.0]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+cited recall     A  51.3%  B  20.8%  A minus B +30.5 points [+20.5, +40.8]  (56 questions, 46 decisions)
+cited precision  A  74.8%  B  36.0%  A minus B +38.8 points [+27.0, +49.6]  (56 questions, 46 decisions)
+right            A  52.9%  B  61.5%  A minus B  -8.6 points [-21.2, +3.0]  (58 questions, 48 decisions)
+said Ja          A  47.7%  B  54.0%  A minus B  -6.3 points [-17.8, +5.6]  (58 questions, 48 decisions)

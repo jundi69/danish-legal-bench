@@ -1,0 +1,181 @@
+{
+ "laws": 160,
+ "distinct_section_texts": 10190,
+ "files": [
+  {
+   "file": "auto_skat_v6_sft_train.jsonl",
+   "questions": 1376,
+   "with_a_list": 1285,
+   "with_a_held_provision": 1283,
+   "listed_provisions": 3323,
+   "held_by_collection": 3185,
+   "laws_outside_most_listed": [
+    [
+     "selskabsloven",
+     33
+    ],
+    [
+     "planloven",
+     10
+    ],
+    [
+     "konkursloven",
+     8
+    ],
+    [
+     "investeringsforeningsloven",
+     7
+    ],
+    [
+     "serviceloven",
+     7
+    ],
+    [
+     "forsikringsaftaleloven",
+     6
+    ],
+    [
+     "varmeforsyningsloven",
+     5
+    ],
+    [
+     "ansættelsesklausulloven",
+     5
+    ]
+   ],
+   "quoted_openings": 732,
+   "matching_picked_version": 641,
+   "matching_any_version": 650,
+   "held_named_in_question": 821,
+   "questions_naming_a_held_provision": 677,
+   "keyword_search_recall_of_unnamed": {
+    "top5": 0.14,
+    "top40": 0.36
+   },
+   "keyword_search_recall": {
+    "top5": 0.23,
+    "top20": 0.376,
+    "top40": 0.46,
+    "top50": 0.481
+   },
+   "keyword_search_any_hit": {
+    "top5": 0.486,
+    "top20": 0.681,
+    "top40": 0.757,
+    "top50": 0.776
+   },
+   "wording_probes": 8091,
+   "wording_also_in_a_law": 7
+  },
+  {
+   "file": "auto_skat_v4_sft_val.jsonl",
+   "questions": 58,
+   "with_a_list": 56,
+   "with_a_held_provision": 56,
+   "listed_provisions": 147,
+   "held_by_collection": 140,
+   "laws_outside_most_listed": [
+    [
+     "jernbaneloven",
+     4
+    ],
+    [
+     "bygningsfredningsloven",
+     2
+    ],
+    [
+     "erhvervsvirksomhedsloven",
+     1
+    ]
+   ],
+   "quoted_openings": 25,
+   "matching_picked_version": 23,
+   "matching_any_version": 24,
+   "held_named_in_question": 34,
+   "questions_naming_a_held_provision": 28,
+   "keyword_search_recall_of_unnamed": {
+    "top5": 0.245,
+    "top40": 0.443
+   },
+   "keyword_search_recall": {
+    "top5": 0.279,
+    "top20": 0.386,
+    "top40": 0.486,
+    "top50": 0.521
+   },
+   "keyword_search_any_hit": {
+    "top5": 0.589,
+    "top20": 0.696,
+    "top40": 0.786,
+    "top50": 0.857
+   },
+   "wording_probes": 342,
+   "wording_also_in_a_law": 0
+  },
+  {
+   "file": "auto_skat_v4_test_law.jsonl",
+   "questions": 278,
+   "with_a_list": 253,
+   "with_a_held_provision": 252,
+   "listed_provisions": 714,
+   "held_by_collection": 688,
+   "laws_outside_most_listed": [
+    [
+     "selskabsloven",
+     4
+    ],
+    [
+     "årsregnskabsloven",
+     4
+    ],
+    [
+     "rejsegarantifondsloven",
+     4
+    ],
+    [
+     "fusionskatteloven",
+     2
+    ],
+    [
+     "erstatningsansvarsloven",
+     2
+    ],
+    [
+     "designloven",
+     2
+    ],
+    [
+     "retsplejeloven",
+     1
+    ],
+    [
+     "fondsloven",
+     1
+    ]
+   ],
+   "quoted_openings": 128,
+   "matching_picked_version": 110,
+   "matching_any_version": 117,
+   "held_named_in_question": 196,
+   "questions_naming_a_held_provision": 161,
+   "keyword_search_recall_of_unnamed": {
+    "top5": 0.112,
+    "top40": 0.337
+   },
+   "keyword_search_recall": {
+    "top5": 0.211,
+    "top20": 0.366,
+    "top40": 0.451,
+    "top50": 0.469
+   },
+   "keyword_search_any_hit": {
+    "top5": 0.48,
+    "top20": 0.694,
+    "top40": 0.774,
+    "top50": 0.79
+   },
+   "wording_probes": 1668,
+   "wording_also_in_a_law": 2
+  }
+ ]
+}

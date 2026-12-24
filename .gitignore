@@ -2,6 +2,8 @@
 data/raw/
 data/text/
 data/*.log
+# Statutes for the look-up track, rebuilt by tools/fetch_acts.mjs and danish_tax_rulings/build_corpus.py (~270 MB)
+data/acts/
 .pod/
 # Training pool, rebuilt by tools/build_auto_items.mjs --from 2015-01-01 --to 2025-02-03, add_law_text.mjs and add_reasoning.mjs
 items/*_train_*.jsonl
@@ -16,3 +18,5 @@ data/dynaword_skat/
 # Questions built from Dynaword decisions: kept out of git until publishing them is decided
 items/*_dyn_*
 data/index_dynaword.jsonl
+# Console logs of result runs: they hold local paths
+results/**/log__*.txt

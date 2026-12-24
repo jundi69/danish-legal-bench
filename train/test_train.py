@@ -108,7 +108,7 @@ def test_chunked_loss_and_its_gradient_match_the_plain_computation(tiny, tok):
     got = sft.target_loss(model, ids, n, backward_scale=1.0, chunk=3)
     assert got == pytest.approx(plain.item(), rel=1e-5)
     for m, (a, b) in zip(lora, want):
-        assert torch.allclose(m.A.grad, a, atol=1e-6) and torch.allclose(m.B.grad, b, atol=1e-6)
+        assert torch.allclose(m.A.grad, a, atol=1e-5) and torch.allclose(m.B.grad, b, atol=1e-5)  # 1e-6 failed on CPU float32 (differences in the sixth digit), also before the exchange change
     model.eval()
     assert sft.target_loss(model, ids, n) == pytest.approx(plain.item(), rel=1e-5)
 
@@ -360,3 +360,37 @@ def test_endpoint_mode_sends_the_training_prompt_as_tokens(tiny, tok, tmp_path):
     assert a["answer"] == "Ja" and a["correct"] is True and a["api"] == "vllm 0.0-test" and a["usage"]["prompt_tokens"] == len(want["a"])
     assert a["adapter"] is None and a["sampling"]["presence_penalty"] == 0.0 and a["base_revision"] is None
     assert "prompt tokens" in b["error"] and b["correct"] is None
+
+
+EXCHANGE = {"id": "x-1", "key": "ja", "tools": [{"type": "function", "function": {"name": "law_search", "description": "Søg i loven.",
+            "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}}],
+            "messages": [{"role": "system", "content": "Du er jurist."}, {"role": "user", "content": "Er udlejningen momsfri?"},
+                         {"role": "assistant", "content": "Jeg søger først.", "tool_calls": [{"id": "a", "type": "function", "function": {"name": "law_search", "arguments": {"query": "udlejning fast ejendom"}}}]},
+                         {"role": "tool", "tool_call_id": "a", "content": "momsloven § 13: Følgende varer og ydelser er fritaget for afgift"},
+                         {"role": "assistant", "content": "Efter momslovens § 13 er udlejning fritaget.\nSvar: Ja"}]}
+
+
+def test_a_tool_exchange_trains_on_the_models_turns_only(tok):
+    ids, mask = sft.encode(tok, EXCHANGE, 4096)
+    spans, start = [], None
+    for i, on in enumerate(mask.tolist() + [False]):
+        if on and start is None:
+            start = i
+        if not on and start is not None:
+            spans.append(tok.decode(ids[start:i]))
+            start = None
+    assert spans == ["Jeg søger først.\n\n<tool_call>\n<function=law_search>\n<parameter=query>\nudlejning fast ejendom\n</parameter>\n</function>\n</tool_call><|im_end|>",
+                     "Efter momslovens § 13 er udlejning fritaget.\nSvar: Ja<|im_end|>"]
+    untrained = tok.decode(ids[~mask])
+    assert "Følgende varer og ydelser" in untrained and "Er udlejningen momsfri?" in untrained and "Søg i loven." in untrained
+    assert sft.encode(tok, EXCHANGE, 50) is None and sft.answer_of(EXCHANGE) == "Ja"
+
+
+def test_an_exchange_without_tools_is_the_plain_row(tiny, tok):
+    """The same three messages, once as a plain row and once as an exchange: same tokens, same trained positions, same loss."""
+    plain = {"id": "p", "messages": [EXCHANGE["messages"][0], EXCHANGE["messages"][1], {"role": "assistant", "content": "Kort begrundelse.\nSvar: Nej"}]}
+    ids, n = sft.encode(tok, plain, 4096)
+    ids2, mask = sft.encode(tok, {**plain, "tools": None}, 4096)
+    assert ids.tolist() == ids2.tolist() and sft.trained(ids, n).tolist() == sft.trained(ids2, mask).tolist()
+    _, model, _ = load(tiny)
+    assert sft.target_loss(model, ids, n) == pytest.approx(sft.target_loss(model, ids2, mask), rel=1e-6)
