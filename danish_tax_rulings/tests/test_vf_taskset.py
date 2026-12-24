@@ -30,7 +30,8 @@ def test_toolset_is_offered_in_the_lookup_track_only():
     assert RulingsTaskset.toolsets(RulingsConfig(track='rules')) == []
 
 
-def test_reward_and_metrics_match_the_plain_scoring():
+def test_reward_and_metrics_match_the_plain_scoring(col, monkeypatch):
+    monkeypatch.setattr('danish_tax_rulings.vf_taskset._collection', lambda: col)  # the test collection, so no statutes need fetching
     trace = SimpleNamespace(last_reply='Efter momslovens § 13 er svaret klart.\nSvar: Ja',
                             state=LookupState(date='2021-06-01', shown=[['momsloven', '13']], read=[['momsloven', '13']], calls=3, failed=1))
     t = task()
