@@ -99,3 +99,16 @@ def test_the_cap_per_question_and_the_guard_against_validation_questions(col, tm
     monkeypatch.setattr(sys, 'argv', ['exchanges', paths[0], paths[1], str(tmp_path / 'old.jsonl')])
     with pytest.raises(SystemExit, match='prompt version 1'):
         exchanges.main()
+
+
+def test_a_right_answer_without_tools_becomes_a_plain_row(col):
+    server, seen = serve([YES, {'role': 'assistant', 'content': 'Svar: Nej'}])
+    try:
+        url = f'http://127.0.0.1:{server.server_port}/v1'
+        right, wrong = (attempt(ITEM, 'closed', col, url, 'scripted', settings()) for _ in range(2))
+    finally:
+        server.shutdown()
+    assert why_not(right) is None and why_not(wrong) == 'wrong or no answer' and why_not({**right, 'finish': 'length'}) == 'did not stop by itself'
+    ex = example(right, ITEM)
+    assert 'tools' not in ex and [m['role'] for m in ex['messages']] == ['system', 'user', 'assistant']
+    assert ex['messages'][:2] == messages(ITEM, 'closed') == seen[0]['messages'] and ex['messages'][2]['content'] == right['reply']

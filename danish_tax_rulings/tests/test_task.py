@@ -230,6 +230,12 @@ def test_a_hosted_server_out_of_order_is_not_a_wrong_answer(col, monkeypatch):
         assert 'HTTP 402' in attempt(ITEM, 'closed', col, url, 'ours', settings())['error']  # our own server: a counted error, as before
     finally:
         server.shutdown()
+    import socket
+    with socket.socket() as free:  # a port nothing listens on: a lost line ends a hosted run the same way
+        free.bind(('127.0.0.1', 0))
+        gone = f'http://127.0.0.1:{free.getsockname()[1]}/v1'
+    with pytest.raises(Unavailable, match='no connection'):
+        attempt(ITEM, 'closed', col, gone, 'teacher', settings(hosted=True), key='k', tries=2)
 
 
 def test_an_unknown_track_is_refused():

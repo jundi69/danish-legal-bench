@@ -9,6 +9,10 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 
 - **First model scores** (2026-12-17, one run each, 17 models; paired statistics from Multi-Legal-Bench: McNemar's exact test with Holm correction). Results and caveats in the README, raw answers in `results/v0-2026-12-17/`.
 
+- **A test set built by rule, and first trained models** (2026-12-20 to 12-23). 278 yes/no questions from 205 Skatterådet rulings, built with no model involved; own LoRA training code; an untuned, an answer-only and a reasoning-first Qwen3.5 9B scored in three samples. Results in the README.
+
+- **Look-up track** (2026-12-24; tools after the multi-turn legal search work in arXiv 2510.24126, warm start after Legal-R1, arXiv 2610.18611). The model searches and reads the statutes itself. A first supervised warm start on the model's own filtered attempts taught it to finish, not to find. Results in the README, records in `results/lookup-2026-12-24/`.
+
 ## Next
 
 1. **Repeat runs and DFM's larger Mimir models.** One run per model so far; repeat runs measure run-to-run variation. Mimir v1.5, v1.8, v1.8-Mini and the original Mimir are HrmTextForCausalLM checkpoints that need HRM-Text's runtime or DFM's patched llama.cpp.
@@ -17,12 +21,12 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 
 ## When the set grows
 
-4. **Which rule applies** (adapted from LegalScope, Wang et al. 2026, arXiv 2611.35671, which found models cite sources less well than they argue). Every decision cites the provisions it applied, so a second task, "name the decisive provision", gets its labels from the source. The provision must then be removed from what the model is shown.
-5. **With and without the law** (KBL, Korea, which tests models with and without legal documents; GPBam, Germany, built around retrieval). Score each model with the quoted rules, without them, and with the full statute from Retsinformation, to separate knowing Danish law from applying what is handed over.
+4. **Which rule applies** (adapted from LegalScope, Wang et al. 2026, arXiv 2611.35671, which found models cite sources less well than they argue). Every decision cites the provisions it applied, so a second task, "name the decisive provision", gets its labels from the source. The provision must then be removed from what the model is shown. *First step done:* the look-up track withholds the provisions and logs which ones the model opens and cites; they are measured, not yet scored as a task.
+5. **With and without the law** (KBL, Korea, which tests models with and without legal documents; GPBam, Germany, built around retrieval). Score each model with the quoted rules, without them, and with the full statute from Retsinformation, to separate knowing Danish law from applying what is handed over. *First runs done:* four larger models on 91 test questions, and the 9B model on 300 training questions; see the README.
 6. **Reasoning types** (LegalBench's six types of legal reasoning; LawBench's memorise, understand, apply). Tag each item by what decides it, for example the facts, the reading of a rule, or procedure, so results show where models fail.
 7. **Topic balance** (*ours*, from the leak test above). Balance Ja and Nej within each authority and each topic, and add a topic field to the item format.
 8. **Hidden test split.** Keep part of each new version unpublished, so scores stay meaningful after the public items reach training data.
-9. **Monthly growth** (*ours*). Re-run `tools/harvest.mjs`, which skips documents it already has, and draft items from the new decisions. About 1,400 decisions published since 2025-07-01 are already harvested and 46 are used.
+9. **Monthly growth** (*ours*). Re-run `tools/harvest.mjs`, which skips documents it already has, and draft items from the new decisions. About 1,400 decisions published since 2025-07-01 are already harvested; the pilot uses 46 of them.
 
 ## Later
 

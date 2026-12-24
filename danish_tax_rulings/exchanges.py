@@ -11,6 +11,10 @@ copying, all of it checkable without a judge:
 The last rule is what ties the example to looking up: a right answer after opening nothing relevant is a guess and
 teaches guessing. It is our addition; the first three follow published recipes that train on filtered rollouts.
 
+Attempts from a track without tools (for example "closed") can be given too. They are kept when the answer is the
+agency's and the model stopped by itself, and become plain question-and-answer rows. Mixed into the training file they
+rehearse answering without tools: a model trained on tool exchanges alone lost about 10 points of it (2026-12-24).
+
 An example is the whole exchange in the chat format the model's own template reads: system, user, then the model's
 turns (text and tool calls) and the tool results in order. train/sft.py trains on the model's turns only.
 
@@ -31,7 +35,7 @@ import argparse
 import json
 from collections import Counter
 
-from danish_tax_rulings.task import LOOKUP_VERSION, TOOLS, messages
+from danish_tax_rulings.task import LOOKUP_TRACKS, LOOKUP_VERSION, TOOLS, messages
 
 
 def why_not(row):
@@ -44,6 +48,8 @@ def why_not(row):
         return 'did not stop by itself'
     if row['markup']:
         return 'call text left in the answer'
+    if row['track'] not in LOOKUP_TRACKS:
+        return None  # a plain row: nothing to look up, so the rules about calls do not apply
     if not row['calls']:
         return 'no tool call'
     if any(c['failed'] for c in row['calls']):
@@ -56,14 +62,16 @@ def why_not(row):
 
 
 def example(row, item):
-    """The exchange as chat messages. Call arguments become JSON objects: the template cannot read them as text."""
+    """The exchange as chat messages. Call arguments become JSON objects: the template cannot read them as text.
+    A row from a track without tools holds no tool descriptions, which is how train/sft.py tells the two kinds apart."""
     out = messages(item, row['track'])
-    for m in row['transcript']:
+    for m in row.get('transcript') or [{'role': 'assistant', 'content': row['reply']}]:  # rows from before 2026-12-24 hold the reply only
         if m.get('tool_calls'):
             m = {**m, 'tool_calls': [{**c, 'function': {'name': c['function']['name'], 'arguments': json.loads(c['function']['arguments'] or '{}')}}
                                      for c in m['tool_calls']]}
         out.append(m)
-    return {'id': row['id'], 'key': row['key'], 'seed': row.get('seed'), 'tools': TOOLS, 'messages': out}
+    tools = {'tools': TOOLS} if row['track'] in LOOKUP_TRACKS else {}
+    return {'id': row['id'], 'key': row['key'], 'seed': row.get('seed'), **tools, 'messages': out}
 
 
 def main():
@@ -82,7 +90,7 @@ def main():
         for row in map(json.loads, open(path, encoding='utf-8')):
             if row['id'] in banned or row['id'] not in items:
                 raise SystemExit(f"{row['id']} in {path} is not an allowed question: nothing was written")
-            if row.get('lookup_version', 1) != LOOKUP_VERSION:
+            if row['track'] in LOOKUP_TRACKS and row.get('lookup_version', 1) != LOOKUP_VERSION:
                 raise SystemExit(f"{row['id']} in {path} was asked with look-up prompt version {row.get('lookup_version', 1)}, not {LOOKUP_VERSION}: nothing was written")
     reasons, kept, written, per_question = Counter(), [], 0, Counter()
     with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
@@ -103,6 +111,9 @@ def main():
         return
     # What the kept examples would teach: the answer split, and whether a provision was found that the question did not name.
     unnamed = sum(any(p in r['opened'] and p not in r['named_in_question'] for p in r['listed']) for r in kept)
+    plain = sum(r['track'] not in LOOKUP_TRACKS for r in kept)
+    if plain:
+        print(f"of the kept, {plain} are plain rows without tools (Ja {sum(r['key'] == 'ja' for r in kept if r['track'] not in LOOKUP_TRACKS)})")
     print(f"{len(kept)} examples kept of {sum(reasons.values())} attempts, from {len({r['id'] for r in kept})} questions: Ja {sum(r['key'] == 'ja' for r in kept)}, Nej {sum(r['key'] == 'nej' for r in kept)}; "
           f"opened a listed provision the question does not name: {unnamed}; reasons {dict(reasons.most_common())}")
 

@@ -46,3 +46,16 @@ def test_gold_check_and_date_setup():
     assert asyncio.run(t.validate(None)) is True
     asyncio.run(t.setup(trace))
     assert trace.state.date == '2021-06-01'
+
+
+def test_the_model_reads_the_same_tool_descriptions_as_under_run_py():
+    from mcp.server.mcpserver import MCPServer
+
+    from danish_tax_rulings.task import TOOLS
+    mcp = MCPServer('test')
+    RulingsTaskset.toolsets(RulingsConfig(track='lookup'))[0].register(mcp)
+    sent = {f'law_{t.name}': t for t in asyncio.run(mcp.list_tools())}
+    for tool in (t['function'] for t in TOOLS):
+        ours, theirs = tool['parameters'], sent[tool['name']].input_schema
+        assert sent[tool['name']].description == tool['description'] and theirs['required'] == ours['required']
+        assert {k: (v['type'], v['description']) for k, v in theirs['properties'].items()} == {k: (v['type'], v['description']) for k, v in ours['properties'].items()}

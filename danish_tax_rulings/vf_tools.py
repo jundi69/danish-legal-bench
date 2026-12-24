@@ -4,9 +4,19 @@ The collection and its search index are built once in `setup`. What differs betw
 state: the decision date (set by the task before the model starts) and the record of what the tools showed.
 Laid out after the library's own wiki_search environment (three read-only tools: search, list, read).
 """
-import verifiers.v1 as vf
+from typing import Annotated
 
-from danish_tax_rulings.task import call_tool, is_failure
+import verifiers.v1 as vf
+from pydantic import Field
+
+from danish_tax_rulings.task import TOOLS, call_tool, is_failure
+
+# The model must read the same tool descriptions here as under danish_tax_rulings/run.py, so both come from TOOLS.
+_SPEC = {t['function']['name']: t['function'] for t in TOOLS}
+
+
+def _arg(tool, name):
+    return Field(description=_SPEC[tool]['parameters']['properties'][name]['description'])
 
 
 class LookupState(vf.State):
@@ -33,21 +43,21 @@ class LawToolset(vf.Toolset[vf.SharedToolsetConfig, LookupState]):
         return text
 
     @vf.tool
-    def search(self, query: str) -> str:
-        """Søg med ord i skattelovgivningen, som den gjaldt på afgørelsesdatoen. Giver de 5 bedste paragraffer med
-        lov, paragrafnummer og begyndelsen af teksten."""
+    def search(self, query: Annotated[str, _arg('law_search', 'query')]) -> str:
         return self._call('law_search', {'query': query})
 
     @vf.tool
-    def list_sections(self, law: str) -> str:
-        """Vis en lovs paragraffer med de første ord af hver. `law` er lovens navn, fx "ligningsloven"."""
+    def list_sections(self, law: Annotated[str, _arg('law_list_sections', 'law')]) -> str:
         return self._call('law_list_sections', {'law': law})
 
     @vf.tool
-    def read_section(self, law: str, section: str, part: int = 1) -> str:
-        """Læs en paragrafs fulde tekst, fx law="ligningsloven", section="16 A". Lange paragraffer kommer i dele;
-        bed om næste del med `part`."""
+    def read_section(self, law: Annotated[str, _arg('law_read_section', 'law')], section: Annotated[str, _arg('law_read_section', 'section')],
+                     part: Annotated[int, _arg('law_read_section', 'part')] = 1) -> str:
         return self._call('law_read_section', {'law': law, 'section': section, 'part': part})
+
+
+for _method in (LawToolset.search, LawToolset.list_sections, LawToolset.read_section):  # the library sends a tool's docstring as its description
+    _method.__doc__ = _SPEC[f'{LawToolset.TOOL_PREFIX}_{_method.__name__}']['description']
 
 
 if __name__ == '__main__':

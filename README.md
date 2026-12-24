@@ -152,15 +152,23 @@ Validation, 58 questions, three samples per model (the "opened" and "cited" rows
 - **With tools, both versions are below a coin flip.** The untuned model does worse with the tools than with nothing (43.7% against 61.5% right: −17.8 points, range −28.8 to −6.4). An attempt that ends without an answer counts as wrong, but that is only 12% of the untuned attempts and does not explain the whole gap.
 - **The examples had a built-in limit.** Only 40 of the 204 opened a listed provision that the question did not already name. The model's own attempts mostly show opening what it was told about, not finding what it was not.
 
-**A first look at the next step: examples written by a stronger model.** The limit above suggests taking the examples from a model that already finds provisions. As a pilot, two larger models were given the same prompt, tools and limit on 40 training questions (20 Ja, 20 Nej), one attempt each, and their attempts went through the same filter:
+**A first look at the next step: examples written by a stronger model.** The limit above suggests taking the examples from a model that already finds provisions. As a pilot, six larger models were given the same prompt, tools and limit on 40 training questions (20 Ja, 20 Nej), one attempt each, and their attempts went through the same filter:
 
 | On the same 40 training questions | Right | Stopped by itself | Kept by the filter | Kept, and opened a listed provision the question does not name |
 |---|---|---|---|---|
 | Qwen3.5 9B, untuned (its attempts from the run above) | 19 | 10 | 4 | 0 |
-| Qwen4 35B-A3B (open weights) | 21 | 33 | 12 | 7 |
-| GPT-6.1 Sol | 30 | 40 | 28 | 21 |
+| GPT-6.1 Sol (closed) | 30 | 40 | 28 | 21 |
+| Muse Glimmer 1.5 30B | 23 | 16 | 6 | 4 |
+| Qwen4 35B-A3B | 21 | 33 | 12 | 7 |
+| Gemma 4 31B | 20 | 40 | 11 | 5 |
+| gpt-oss-120b | 18 | 11 | 4 | 0 |
+| Qwen3.8 27B | 9 | 11 | 6 | 3 |
 
-Forty questions show gross behaviour and cost, not rates: a share on 40 carries about ±15 points. The open-weights model is right on 21 of a half-Ja, half-Nej draw, which a coin would also give, so its kept examples have the right answer partly by luck, and 4 of its 12 contain stray characters from another script. Nothing has been trained on these exchanges, so whether they teach finding is not known. Records: `results/teacher-lookup-pilot-2026-12-24/`.
+- **Only the closed model is right clearly more often than a coin.** On a half-Ja, half-Nej draw a coin gets 20, and reaches 26 or more about 4 times in 100. The five open-weights models score 9 to 23.
+- **Some open models still show the missing behaviour.** Qwen4 and Gemma stop by themselves and open provisions the question does not name, so their kept attempts could teach finding. Their answers are right about as often as chance, so those examples cannot teach deciding.
+- **What this does not show.** Forty questions and one attempt show gross behaviour and cost, not rates: a share on 40 carries about ±15 points. No model's settings were tuned; Qwen3.8 27B ran out of room in 26 of 40 attempts because it thinks at length by default, so its row says the set-up did not suit it. Nothing has been trained on these exchanges.
+
+Records: `results/teacher-lookup-pilot-2026-12-24/`.
 
 The measures and the reading rule were written down before the run. Two comparisons were added after it: warm-started against untuned with no tools, and untuned with tools against untuned with nothing. Attempt records and a summary: `results/lookup-2026-12-24/`.
 
@@ -376,7 +384,7 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Next steps
 
 1. Review of the pilot questions by a Danish lawyer.
-2. Look-up track: the pilot above points to examples from a stronger model, which show finding a provision the question does not name. That is a candidate, not yet trained on or decided. Any next training set should also hold plain questions, so that answering without tools is kept. Reinforcement learning comes after.
+2. Look-up track: the pilot above points to examples from a stronger model, which show finding a provision the question does not name. That is a candidate, not yet trained on or decided; the one model that also decides well is closed. Any next training set should also hold plain questions, so that answering without tools is kept. Reinforcement learning comes after.
 3. Repeat the no-tools comparison with both models in the same session.
 4. More questions from new decisions each month, and a hidden test split.
 

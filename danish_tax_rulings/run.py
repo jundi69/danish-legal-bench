@@ -94,6 +94,10 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
             # the server answered and refused: a conversation over its limit (400), or on our own server a tool call it could not parse (500)
             error, reply = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}", ''
             break
+        except (OSError, http.client.HTTPException) as e:  # no connection left after every try
+            if tries > 1:
+                raise Unavailable(f'no connection: {e!r}'[:300]) from e
+            raise  # our own server gone: the run stops
         usage = out.get('usage') or {}
         tokens['prompt'] += usage.get('prompt_tokens', 0)
         tokens['completion'] += usage.get('completion_tokens', 0)
