@@ -141,8 +141,9 @@ const dir = path.join(RESULTS, RUN);
 fs.mkdirSync(dir, { recursive: true });
 for (const model of MODELS) {
   const file = path.join(dir, `${model.replaceAll('/', '__')}.jsonl`);
-  const done = new Set(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean)
-    .map((l) => JSON.parse(l)).filter((r) => !r.error).map((r) => r.id) : []);
+  const earlier = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  const done = new Set(earlier.filter((r) => !r.error).map((r) => r.id));
+  spent += earlier.reduce((t, r) => t + (r.cost || 0), 0);  // the spend cap counts what this file already cost, so a resumed run cannot pass it
   const todo = items.filter((it) => !done.has(it.id));
   console.log(`${model}: ${todo.length} to ask (${done.size} already answered)`);
   let next = 0, right = 0, n = 0;

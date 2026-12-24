@@ -1,0 +1,1062 @@
+{
+ "file": "items/auto_skat_v4_test_law.jsonl",
+ "items": 278,
+ "ja": 199,
+ "perms": 1000,
+ "views": {
+  "context": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_10000-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9995-5",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9255-1",
+     "answer": "Ja",
+     "words": [
+      "nej"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-1",
+     "answer": "Nej",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-2",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-1",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-2",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9766-1",
+     "answer": "Nej",
+     "words": [
+      "indstilling",
+      "indstiller"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-1",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-2",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9824-1",
+     "answer": "Ja",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9937-1",
+     "answer": "Ja",
+     "words": [
+      "indstille",
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 196,
+      "n": 278,
+      "acc": 0.7050359712230215,
+      "p": 0.6223776223776224,
+      "words": [
+       "tilgodehavendet 269/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 196,
+      "n": 278,
+      "acc": 0.7050359712230215,
+      "p": 0.6253746253746254,
+      "words": [
+       "tilgodehavendet 269/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 200,
+      "n": 278,
+      "acc": 0.7194244604316546,
+      "p": 0.14085914085914086,
+      "words": [
+       "tilgodehavendet 276/278",
+       "hvorfor der 273/278",
+       "passivpost 272/278",
+       "indfries 272/278",
+       "reglerne aktieavancebeskatningslovens 268/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 200,
+      "n": 278,
+      "acc": 0.7194244604316546,
+      "p": 0.13486513486513488,
+      "words": [
+       "tilgodehavendet 276/278",
+       "hvorfor der 273/278",
+       "passivpost 272/278",
+       "indfries 272/278",
+       "reglerne aktieavancebeskatningslovens 268/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 196,
+      "n": 278,
+      "acc": 0.7050359712230215,
+      "p": 0.04995004995004995,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "passivpost 278/278",
+       "indfries 278/278",
+       "reglerne aktieavancebeskatningslovens 277/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 196,
+      "n": 278,
+      "acc": 0.7050359712230215,
+      "p": 0.03896103896103896,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "passivpost 278/278",
+       "indfries 278/278",
+       "reglerne aktieavancebeskatningslovens 277/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "aktiver og (+2.20)",
+     "ved et (+2.09)",
+     "øverste (+2.00)",
+     "er etableret (+2.00)",
+     "uafhængige (+1.90)",
+     "vil således (+1.90)",
+     "indkomståret (+1.85)",
+     "mio (+1.85)"
+    ],
+    "nej": [
+     "af parterne (-3.04)",
+     "reglerne aktieavancebeskatningslovens (-3.04)",
+     "indfries (-3.04)",
+     "passivpost (-3.04)",
+     "hvorfor der (-3.04)",
+     "tilgodehavendet (-3.04)",
+     "omkostningerne ved (-2.88)",
+     "helst tidspunkt (-2.88)"
+    ]
+   }
+  },
+  "context+rules": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2025_9991-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9433-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9697-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_10000-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_10289-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9985-2",
+     "answer": "Ja",
+     "words": [
+      "besvares med"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9995-5",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9255-1",
+     "answer": "Ja",
+     "words": [
+      "nej"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9259-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9321-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9321-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9423-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9697-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9705-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9712-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9713-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9759-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-1",
+     "answer": "Nej",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-2",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-1",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-2",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9748-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9766-1",
+     "answer": "Nej",
+     "words": [
+      "indstilling",
+      "indstiller"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-1",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-2",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9824-1",
+     "answer": "Ja",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9834-4",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9934-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9937-1",
+     "answer": "Ja",
+     "words": [
+      "indstille",
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 192,
+      "n": 278,
+      "acc": 0.6906474820143885,
+      "p": 0.8441558441558441,
+      "words": [
+       "tilgodehavendet 265/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 192,
+      "n": 278,
+      "acc": 0.6906474820143885,
+      "p": 0.8721278721278721,
+      "words": [
+       "tilgodehavendet 265/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 193,
+      "n": 278,
+      "acc": 0.6942446043165468,
+      "p": 0.43156843156843155,
+      "words": [
+       "tilgodehavendet 276/278",
+       "hvorfor der 272/278",
+       "registrere 272/278",
+       "reglerne aktieavancebeskatningslovens 272/278",
+       "en passivpost 262/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 193,
+      "n": 278,
+      "acc": 0.6942446043165468,
+      "p": 0.4325674325674326,
+      "words": [
+       "tilgodehavendet 276/278",
+       "hvorfor der 272/278",
+       "registrere 272/278",
+       "reglerne aktieavancebeskatningslovens 272/278",
+       "en passivpost 262/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 191,
+      "n": 278,
+      "acc": 0.6870503597122302,
+      "p": 0.15584415584415584,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "registrere 278/278",
+       "reglerne aktieavancebeskatningslovens 277/278",
+       "en passivpost 276/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 191,
+      "n": 278,
+      "acc": 0.6870503597122302,
+      "p": 0.16383616383616384,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "registrere 278/278",
+       "reglerne aktieavancebeskatningslovens 277/278",
+       "en passivpost 276/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "under hensyntagen (+2.47)",
+     "øverste (+2.37)",
+     "under hensyn (+2.26)",
+     "hovedformål (+2.18)",
+     "omfatte (+2.18)",
+     "udelukket (+2.14)",
+     "der afspejler (+2.14)",
+     "afbrudt (+2.10)"
+    ],
+    "nej": [
+     "kan på (-2.94)",
+     "en passivpost (-2.94)",
+     "reglerne aktieavancebeskatningslovens (-2.94)",
+     "registrere (-2.94)",
+     "hvorfor der (-2.94)",
+     "tilgodehavendet (-2.94)",
+     "udgifter forbundet (-2.79)",
+     "omkostningerne ved (-2.79)"
+    ]
+   }
+  },
+  "context+rules+question": {
+   "labelWords": [
+    {
+     "id": "auto_retsinfo_2025_9991-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9433-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9697-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9720-1",
+     "answer": "Nej",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_10000-1",
+     "answer": "Ja",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_10289-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9985-2",
+     "answer": "Ja",
+     "words": [
+      "besvares med"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9995-5",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_10290-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9255-1",
+     "answer": "Ja",
+     "words": [
+      "nej"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9259-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9321-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9321-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9423-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9697-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9705-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9712-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9713-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9759-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-1",
+     "answer": "Nej",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2026_9969-2",
+     "answer": "Ja",
+     "words": [
+      "nej",
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-1",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9679-2",
+     "answer": "Nej",
+     "words": [
+      "indstillet"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9748-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-1",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9752-2",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9766-1",
+     "answer": "Nej",
+     "words": [
+      "indstilling",
+      "indstiller"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-1",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9773-2",
+     "answer": "Ja",
+     "words": [
+      "ja"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9824-1",
+     "answer": "Ja",
+     "words": [
+      "indstillinger"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9834-4",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9934-3",
+     "answer": "Ja",
+     "words": [
+      "indstilling"
+     ]
+    },
+    {
+     "id": "auto_retsinfo_2025_9937-1",
+     "answer": "Ja",
+     "words": [
+      "indstille",
+      "indstilling"
+     ]
+    }
+   ],
+   "keywords": {
+    "top1": {
+     "all": {
+      "right": 192,
+      "n": 278,
+      "acc": 0.6906474820143885,
+      "p": 0.8511488511488512,
+      "words": [
+       "tilgodehavendet 265/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 192,
+      "n": 278,
+      "acc": 0.6906474820143885,
+      "p": 0.8401598401598401,
+      "words": [
+       "tilgodehavendet 265/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top5": {
+     "all": {
+      "right": 197,
+      "n": 278,
+      "acc": 0.7086330935251799,
+      "p": 0.25874125874125875,
+      "words": [
+       "tilgodehavendet 277/278",
+       "hvorfor der 275/278",
+       "en passivpost 272/278",
+       "kan på 271/278",
+       "lokalplan 262/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 197,
+      "n": 278,
+      "acc": 0.7086330935251799,
+      "p": 0.24575424575424576,
+      "words": [
+       "tilgodehavendet 277/278",
+       "hvorfor der 275/278",
+       "en passivpost 272/278",
+       "kan på 271/278",
+       "lokalplan 262/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    },
+    "top20": {
+     "all": {
+      "right": 183,
+      "n": 278,
+      "acc": 0.658273381294964,
+      "p": 0.3866133866133866,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "en passivpost 276/278",
+       "kan på 276/278",
+       "transport fra 273/278"
+      ]
+     },
+     "Skatterådet": {
+      "right": 183,
+      "n": 278,
+      "acc": 0.658273381294964,
+      "p": 0.4205794205794206,
+      "words": [
+       "tilgodehavendet 278/278",
+       "hvorfor der 278/278",
+       "en passivpost 276/278",
+       "kan på 276/278",
+       "transport fra 273/278"
+      ]
+     },
+     "Appeal boards": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     },
+     "Ombudsmand": {
+      "right": null,
+      "n": 0,
+      "acc": null,
+      "p": 0.000999000999000999,
+      "words": []
+     }
+    }
+   },
+   "topCues": {
+    "ja": [
+     "under hensyntagen (+2.47)",
+     "øverste (+2.37)",
+     "under hensyn (+2.27)",
+     "hovedformål (+2.19)",
+     "omfatte (+2.19)",
+     "udelukket (+2.14)",
+     "der afspejler (+2.14)",
+     "afbrudt (+2.10)"
+    ],
+    "nej": [
+     "kan på (-2.94)",
+     "en passivpost (-2.94)",
+     "hvorfor der (-2.94)",
+     "tilgodehavendet (-2.94)",
+     "udgifter forbundet (-2.78)",
+     "omkostningerne ved (-2.78)",
+     "helst tidspunkt (-2.78)",
+     "at korrigere (-2.78)"
+    ]
+   }
+  }
+ },
+ "authorityOnly": {
+  "right": 199,
+  "n": 278,
+  "acc": 0.7158273381294964,
+  "p": 1,
+  "words": [
+   "authority:Skatterådet 278/278"
+  ]
+ }
+}

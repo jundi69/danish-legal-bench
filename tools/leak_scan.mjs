@@ -30,8 +30,10 @@ const VIEWS = {
 };
 
 // A seeded generator, so the permutation p-values are the same on every run.
+// mulberry32, in 32-bit integer arithmetic. The earlier generator multiplied past 2^53 in floating point and
+// repeated after 10,466 draws, so its shuffles were not independent (found 2026-12-23).
 let seed = 20261217;
-const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 // ---- 1. label words ---------------------------------------------------------------------------------------

@@ -1,0 +1,164 @@
+{
+ "run": "teacher-pilot-2026-12-23",
+ "made": "2026-12-23T15:55:49.095Z",
+ "note": "Questions a blind teacher did not get right at its first try, with every try on record. status \"wrong on all N tries\" with N = 4 is a hard case in the sense of eXTC sec. 3.3; \"missed at first try\" has had one try only.",
+ "teachers": {
+  "openai/gpt-6.1-sol": [
+   {
+    "id": "auto_retsinfo_2015_10285-1",
+    "key": "Nej",
+    "tries": [
+     {
+      "at": "2026-12-23T11:22:11.726Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:53:52.098Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:48.487Z",
+      "answer": "Nej",
+      "state": "right"
+     }
+    ],
+    "status": "right at try 3"
+   },
+   {
+    "id": "auto_retsinfo_2017_10256-1",
+    "key": "Nej",
+    "tries": [
+     {
+      "at": "2026-12-23T11:22:41.183Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:53:57.291Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:53.671Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:25.761Z",
+      "answer": "Ja",
+      "state": "wrong"
+     }
+    ],
+    "status": "wrong on all 4 tries"
+   },
+   {
+    "id": "auto_retsinfo_2018_9864-2",
+    "key": "Ja",
+    "tries": [
+     {
+      "at": "2026-12-23T11:22:53.078Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:02.133Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:57.658Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:29.759Z",
+      "answer": "Nej",
+      "state": "wrong"
+     }
+    ],
+    "status": "wrong on all 4 tries"
+   },
+   {
+    "id": "auto_retsinfo_2020_9459-2",
+    "key": "Nej",
+    "tries": [
+     {
+      "at": "2026-12-23T11:23:53.515Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:16.687Z",
+      "answer": "Nej",
+      "state": "right"
+     }
+    ],
+    "status": "right at try 2"
+   },
+   {
+    "id": "auto_retsinfo_2021_10038-1",
+    "key": "Nej",
+    "tries": [
+     {
+      "at": "2026-12-23T11:24:00.806Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:28.015Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:08.897Z",
+      "answer": "Ja",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:47.402Z",
+      "answer": "Nej",
+      "state": "right"
+     }
+    ],
+    "status": "right at try 4"
+   },
+   {
+    "id": "auto_retsinfo_2021_9939-3",
+    "key": "Ja",
+    "tries": [
+     {
+      "at": "2026-12-23T11:24:15.759Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:54:33.375Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:14.482Z",
+      "answer": "Nej",
+      "state": "wrong"
+     },
+     {
+      "at": "2026-12-23T11:55:52.103Z",
+      "answer": "Nej",
+      "state": "wrong"
+     }
+    ],
+    "status": "wrong on all 4 tries"
+   }
+  ]
+ },
+ "missed_by_every_teacher_at_first_try": [
+  "auto_retsinfo_2015_10285-1",
+  "auto_retsinfo_2017_10256-1",
+  "auto_retsinfo_2018_9864-2",
+  "auto_retsinfo_2020_9459-2",
+  "auto_retsinfo_2021_10038-1",
+  "auto_retsinfo_2021_9939-3"
+ ]
+}
