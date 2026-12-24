@@ -1,181 +1,345 @@
 # Danish Legal Bench
 
-Can a language model reach the same result as a Danish authority, given the facts of a real case and the rules it applied?
+Can a language model reach the same answer as a Danish authority, given the facts of a real case? This repository turns published Danish decisions, mostly binding tax rulings, into yes/no questions and scores models on them. It also holds the training code and the results of trying to make a small open model, Qwen3.5 9B, better at the task.
 
-Danish Legal Bench tests this on recent Danish tax and administrative-law decisions: binding answers from Skatterådet, rulings from appeal boards such as Ankestyrelsen, and statements from Folketingets Ombudsmand. Every case is taken from Retsinformation's open data and was decided on or after 2025-07-01, after the cut-off of the largest open Danish training corpus.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/test_tuned_dark.svg">
+  <img src="results/figures/test_tuned_light.svg" alt="Balanced accuracy on 278 test questions, three samples per model. Untuned 53.4, 57.5 and 53.0 percent. Fine-tuned on the answer only 56.3, 55.9 and 55.8. Fine-tuned on reasoning first 39.0, 39.7 and 39.7. Always giving the same answer scores 50, a word-count classifier 59.8.">
+</picture>
 
-**Status: pilot v0, an automatic set, and a first training attempt that did not work.** The pilot is 50 yes/no items, drafted and checked by language models, not yet reviewed by a lawyer; a first scoring run of 17 models is [below](#first-results). The [automatic set](#the-automatic-set) is 278 Skatterådet questions built with no model involved, with first runs on 91 of them. A small open model was then trained for it in two ways, and [neither version beat the untuned model](#first-tuned-models). Treat all of it as a method demonstration, not a leaderboard.
+**Status:** a method demonstration, not a leaderboard. No lawyer has reviewed the questions, and each training result comes from one training run.
 
-## Why
+**On this page:** [What was found](#what-was-found) · [The task](#the-task-in-one-example) · [Fair scoring](#why-a-yesno-question-is-hard-to-score-fairly) · [Fine-tuning](#teaching-a-small-model-the-task) · [Looking up the law](#letting-the-model-look-up-the-law) · [Larger models](#how-larger-models-do) · [Reproduce it](#reproduce-it) · [Limits](#limits)
 
-Danish language models are evaluated on general Danish ability. EuroEval, the main Danish benchmark suite, lists 35 Danish datasets and none of them is legal. The closest are the Danish citizenship tests, which ask about civic facts, not legal reasoning. Benchmarks of national law exist for the US (LegalBench), China (LawBench), South Korea (KBL), Switzerland (LEXam) and Germany (BenGER, GPBam). As far as we found, Danish law has none.
+## What was found
 
-Danish decisions are a good source for one: Retsinformation publishes them as structured open data, the licence allows any reuse, and new decisions appear every week, so the benchmark can keep adding cases that no model has seen.
+1. **Fine-tuning has not beaten the untuned model by more than noise.** On the 278 test questions the best tuned version scores 56% in each of three samples, the untuned model 53% to 58%. A classifier that only looks at which words appear scores 60%.
+2. **Training on the agency's own long reasoning made the model worse.** It scored 39% to 40%, mostly because it repeated itself until it ran out of room and never answered.
+3. **Handing the model the law did not measurably help it.** On 300 training questions, one sample each, the untuned model got 184 right with the law and 172 without: +4.0 points, with a 95% range from −2.6 to +10.4.
+4. **Teaching the model to look up the law taught it the procedure, not the law.** On 58 validation questions, three samples each, it stopped by itself and gave an answer far more often. It did not measurably find or decide better, and with no tools it answered about 10 points worse than before.
 
-## Design
+Negative results are the main content here. The rest of the page explains how each was measured, and why a simpler reading would have looked better than it was.
 
-- **Open-book.** Each item gives the facts and, where the decision quotes them, the rules. It never gives the result or the reasoning that leads to it. The test is applying law to facts, not recalling it.
-- **Unseen cases.** The tested decision is published on Retsinformation on or after 2025-07-01. Danish Dynaword's Retsinformation subset was added on 2025-06-26, so Dynaword-trained models have not seen these cases there. The pilot items were also decided after that date; 80 items of the automatic set were decided earlier in 2025 and published later (see [Limits](#limits)). Every item stores its publication date, so a model with a later training cutoff is scored only on items published after it.
-- **Yes/no questions with fixed wording.** Appeal items ask whether the earlier decision was changed, set aside or sent back; Ombudsman items ask whether the Ombudsman criticised the authority or asked it to reopen the case. A fixed template means the question cannot hint at the answer.
-- **Evidence.** Each item quotes the sentence of the decision that settles the answer, verbatim, and the validator checks the quote against the source.
-- **Exclusions.** Documents that restate older material, and cases whose outcome cannot be stated without guessing, are left out. So are documents that mention dental care.
+## The task in one example
 
-Full drafting rules: [ITEM_RULES.md](ITEM_RULES.md).
+In Denmark anyone can ask the tax authorities for a *bindende svar*, a binding ruling: "if I do this, will it be taxed?" The principled cases are decided by Skatterådet, the national tax council, and the rulings are published. Each question becomes one item.
 
-## The pilot
+This pair comes from the validation set. A small waterworks asked two questions in the same case. In short, it wants to plant forest to protect its groundwater, with a public grant, and to put up solar panels that in some months will make more power than it uses.
 
-| Items | Source |
-|---|---|
-| 20 | Skatterådet binding answers (bindende svar) |
-| 18 | Appeal boards: Ankestyrelsen 12, Udlændingenævnet 4, Arbejdsmiljøklagenævnet 2 |
-| 12 | Folketingets Ombudsmand statements |
+| Question to Skatterådet | In English | Answer |
+|---|---|---|
+| Kan Skatterådet bekræfte, at der ikke opstår skattepligt i forbindelse med modtagelse af tilskud fra Landbrugsstyrelsen i forbindelse med skovrejsning? | Is the forest grant free of tax? | **Ja** (yes) |
+| Kan Skatterådet bekræfte, at der ikke opstår skattepligt ved, at der er overskudsproduktion af el ved etablering af solcelleanlæg? | Is the surplus solar power free of tax? | **Nej** (no) |
 
-50 items from 46 decisions; 25 answers are Ja and 25 Nej. Items are in `items/pilot_v0.jsonl`, in Danish.
+The facts are the same, and so is the law: *selskabsskatteloven* (the corporation tax act) § 3 exempts waterworks like this one. The answers differ because one sentence in that provision takes income from producing electricity out of the exemption. Finding that sentence and applying it is the skill being tested.
 
-## Checks, and what they changed
+A model gets the facts and the question, usually also the statute text the authority applied, and must end with the line `Svar: Ja` or `Svar: Nej`. It is never shown the result, the tax agency's reasoning or the applicant's arguments. (Items `auto_retsinfo_2024_9333-1` and `-2` in [`items/auto_skat_v4_sft_val.jsonl`](items/auto_skat_v4_sft_val.jsonl).)
 
-Every figure below is one run, by Claude Opus 5.5 subagents, on these 50 items.
-
-**Validator** (`tools/validate.mjs`): schema, dates against Retsinformation's metadata, evidence quotes found verbatim in the source, words that give the answer away, at most two items per decision. All 50 pass.
-
-**Key check.** Fresh models read only the source decision and answer each item. They agreed with the key on 49 of 50. The disagreement, `fob_2025_9-1`, showed the Ombudsman template did not fit a case where the Ombudsman found an unlawful decision without using the word criticism. That item was reworded and its key checked by hand against the source; the reworded item has not been through either check again.
-
-**No-context check.** Fresh models answer from the question and options alone, without the facts. A good item should leave them at chance.
-- The first version used four answer options, and it failed: models got all 12 Ombudsman items and 13 of 18 appeal items right without the case, because the correct option tended to be the most specific one. So every item was converted to yes/no ([tools/to_yesno.mjs](tools/to_yesno.mjs)).
-- The final yes/no version scored 28 of 50, against 25 expected by chance: Skatterådet 12 of 20, appeals 7 of 18, Ombudsman 9 of 12. The Ombudsman group was above chance in both yes/no runs; with 12 items that is not conclusive, and it is the first thing to recheck as the set grows.
-
-**Keyword leak test** (`tools/leak_scan.mjs`, adapted from Multi-Legal-Bench, which found registry-built legal benchmarks where a keyword scan alone reached 96%). With no model at all, it looks for answer words in what a model is shown, then trains a keyword classifier on all items but one and tests it on the one left out, judged by a permutation test. A planted leak (one sentence giving the answer away in 40 of the 50 items) was caught at 46/50, p = 0.005. On the pilot, none of the 36 scans was significant once the number of scans is allowed for (1,000 permutations each). The one pattern worth fixing: 5 of the 12 Ombudsman items are access-to-documents (meroffentlighed) cases, all answered Nej, a topic imbalance that a knowledgeable model could exploit.
-
-Outputs of every check: `checks/`. Score a check with `node tools/score_checks.mjs <key outputs...> --blind <no-context output>`.
-
-## First results
-
-![Share of the 50 pilot items each model answered as the authority decided, with 95% intervals](results/v0-2026-12-17/scores.svg)
-
-One run per model on 17 December 2026, all with the same Danish prompt (`prompts/prompts_p1.jsonl`). Sixteen models ran through Prime Intellect's inference API with their default sampling settings and up to 16,000 output tokens. DFM-Mimir-v1.5-Micro ran on one A100 GPU with DFM's own Transformers runtime and greedy decoding. Every raw answer is in `results/v0-2026-12-17/`.
-
-What this pilot run shows, and what it does not:
-
-- **The task is not solved.** The best scores are 45 of 50 (Claude Fable 5.2, GPT-6 Astra, GPT-6.1 Sol); the other API models scored 32 to 42. GPT-6 Astra and GPT-6.1 Sol gave the same Ja or Nej on all 50 items, so treat them as one data point, not two.
-- **It does not rank the models.** With 50 items a 95% interval spans about ±11 points. Of the 136 model pairs, only three differences survive a paired test with correction for multiple comparisons (McNemar's exact test, Holm): each of the three top models against Mimir Micro.
-- **Several models lean towards Ja.** Counting only items a model answered, the 16 API models were right on 87% of the items where the authority's answer was Ja and 72% where it was Nej. The lean comes from some models: Claude Haiku 4.5 (25 of 25 Ja items, 7 of 25 Nej items), Gemma 4 31B, DeepSeek V4.1 Flash and GLM 5.4 show the largest gaps, the strongest models are close to balanced, and Kimi K3.1 Pro leans the other way. By the question templates, Ja is also the outcome the applicant or complainant asked for, so this run cannot tell a lean towards Ja from a lean towards the applicant. Of the seven items that at least 10 of the 16 models got wrong, six are Nej cases; all seven keys were reread in the decisions and hold.
-- **Some models ran out of room before answering.** Seven models reached the 16,000-token limit without a final answer on 2 to 11 items, which counts as wrong. Gemini 4 Hydrogen, for example, scored 36 of 50 but got 36 of the 39 items it answered.
-- **DFM's smallest Mimir model scored at chance here.** Mimir v1.5 Micro (311M parameters) answered Nej to 41 of 50 items and scored 27. This used one prompt format, not tuned for Mimir and not checked against DFM's published scores, so it says little about the model family. DFM's larger Mimir models use a different runtime and are not scored yet.
-
-Specific to this run: Claude models drafted and checked the items, so Claude scores may be flattered. GPT-6.2 Sol and GPT-6.3 Astra were listed by the provider but not served on the day, so GPT-6.1 Sol and GPT-6 Astra stand in; the failed attempts are kept in `results/v0-2026-12-17/failed/`. Claude Haiku 5.5 was not available, so Haiku 4.5 stands in. Some models' training cutoffs may fall inside the period the items cover, so they may have seen some of the decisions; scores are not adjusted for that.
-
-## The automatic set
-
-A second set is built from Skatterådet's binding answers with no model involved ([tools/build_auto_items.mjs](tools/build_auto_items.mjs)). Each item is one yes/no question an applicant put to the council, with the facts section of the decision as context and the council's own answer line as the key. The summary, the applicant's view and the tax agency's recommendation and reasoning are left out. Answers other than a plain Ja or Nej, questions that depend on another question, and documents that mention dental care are skipped. A second tool adds the statute text the decision cites for that question ([tools/add_law_text.mjs](tools/add_law_text.mjs)).
-
-| File | Items | Decided | State |
+| Set | Questions | Decided | Used for |
 |---|---|---|---|
-| `items/auto_skat_v1_test.jsonl` | 110 (55 Ja, 55 Nej) | after 2025-07-01 | scored, facts only |
-| `items/auto_skat_v1_test_law.jsonl` | 91 (46 Ja, 45 Nej) | after 2025-07-01 | frozen; scored with and without law text |
-| `items/auto_skat_v4_test_law.jsonl` | 278 (199 Ja, 79 Nej) from 205 decisions | 2025-02-04 to 2026-10-27 | the 91 above plus 187 more; scored for one small model, untuned and tuned ([below](#first-tuned-models)) |
+| Test | 278 (199 Ja, 79 Nej) | February 2025 to October 2026 | final scores only |
+| Validation | 58 (29 Ja, 29 Nej) | 2024 | comparing versions, reading errors |
+| Training | 1,376 (943 Ja, 433 Nej) | 2015 to 2023 | training |
 
-The 278-item file keeps the source's share of Ja answers, about seven in ten, so it is scored by balanced accuracy: the mean of the share right on Ja items and on Nej items, which is 50% for a model that always gives the same answer. `tools/score_models.mjs` reports it with an interval that resamples whole decisions, because 73 of the 205 decisions contribute two questions that share their facts. Where several decisions answer the same matter for different applicants, one is kept.
+Test and validation figures are never mixed in one table or chart on this page.
 
-The file was built in two steps. The first 198 items (142 Ja, 56 Nej) come from decisions made after 1 July 2025. With 56 Nej items the set could not separate models a few points apart, so 80 more (57 Ja, 23 Nej) were added from decisions made between 4 February and 24 June 2025, all published on Retsinformation on or after 16 July 2025. Training data for the next stage therefore stops before 4 February 2025.
+## Why a yes/no question is hard to score fairly
 
-Two independent reviews before any scoring, each by a fresh model session that had not seen how the items were built, found four defects in the law text, all fixed by rule in the tool, not by hand: a cap of 8,000 characters cut off the section the question names in 6 items (the cap is now 24,000, and 7 long texts are still cut), a reference to another question's law was not followed in 4 items, law from a second block covering the same question was missed in one item, and headings or markers from outside the statute text were left in 3 items. `checks/test_notes_auto_skat_v4.json` lists what the second review read and left in place: 8 items whose facts hint at the answer, 8 whose law text includes a circular or commentary, one question that refers to another, and 6 decisions whose meeting date differs from the recorded date. Each note says whether it was checked a second time. `checks/test_tags_auto_skat_v4.json` tags each item (two per decision, decided before July 2025, cut law text, redacted facts, and how much of a training target's wording the agency reused when it decided the test case), so scores can be reported by tag.
+A coin gets half of all yes/no questions right, so small mistakes in scoring look like skill. These are the guards used here.
 
-### First runs
+**Class balance.** In the test set 199 of 278 answers are Ja. A model that always says Ja gets 72% right and knows nothing. *Balanced accuracy* is the average of the share right on Ja questions and the share right on Nej questions, so always giving the same answer scores 50%.
 
-One sample per model and setting on 20 December 2026, through Prime Intellect's inference API with default sampling. An answer without a final Ja or Nej counts as wrong. Raw answers and paired tests: `results/auto-v1-*`.
+**Parse rule.** The last `Svar: Ja` or `Svar: Nej` line counts. No such line counts as wrong, so a model cannot gain by failing to answer. The cost is that a wrong decision and a missing answer look alike in the score, which is why missing answers are always reported beside it.
 
-Right answers on the 91 items that have law text:
+**Shortcut baseline.** Some words go with Ja and some with Nej. A plain logistic regression on which words appear ([`tools/shortcut_baseline.mjs`](tools/shortcut_baseline.mjs)) reaches 59.8% balanced accuracy on the 278 test questions without any legal reasoning. That is the bar a trained model has to pass, not 50%.
 
-| Model | Facts only | Facts and law text | Second sample, facts and law text |
+**Leak scan.** A question can give away its own answer, for example when the facts quote the outcome. [`tools/leak_scan.mjs`](tools/leak_scan.mjs) looks for answer words and tests whether a few keywords predict the key better than shuffled keys do. On the 278 test questions it found no leak: the smallest of nine p-values is 0.050 before any correction for running nine tests ([`checks/leak_scan_auto_skat_v4_rng2.json`](checks/leak_scan_auto_skat_v4_rng2.json); an earlier run with a faulty random-number generator gave 0.049).
+
+**Paired, with a range.** Two models are compared question by question on the same questions. The range shows how far the difference moves when the set of decisions is redrawn at random 2,000 times. Whole decisions are redrawn, not single questions, because two questions from one case share their facts, as in the example above. If the 95% range includes zero, the result is a tie, and this page calls it one.
+
+**Several samples.** The same model answers differently each time it is asked. The untuned model's three test samples run from 53.0% to 57.5%. A single sample could have shown a gain or a loss that is not there.
+
+<details>
+<summary>How small a difference can 278 questions show?</summary>
+
+Only 79 of the test questions are Nej, so one sample of one model carries a range of about ±6 points in balanced accuracy. In simulations with three samples per model, an 8-point gain was detected in 97 of 100 comparisons in the best case, where the trained model keeps everything its untrained version got right, and about half the time if the two models' errors are unrelated. For a 4-point gain the figures are about two in three and one in six.
+
+The best case does not hold here. By majority of three samples, the answer-only model kept 116 of the 149 test questions the untuned model had right, and gained 69 others.
+
+</details>
+
+## Teaching a small model the task
+
+**What an adapter is.** Fine-tuning normally changes all the weights of a model. LoRA leaves them frozen and trains a small extra matrix pair beside each large layer: here 80 million weights on a 9-billion-weight model. The trained part is a separate file, the *adapter*, that can be switched off or folded into the model. [`train/lora.py`](train/lora.py) writes it out from scratch.
+
+Two versions were trained on the same 1,376 questions, with the same settings and one run each. Only the text to imitate differs:
+
+- **Answer only:** the line `Svar: Ja` or `Svar: Nej`.
+- **Reasoning first:** the tax agency's published reasoning, then the answer line.
+
+Test set, 278 questions, three samples per model, statute text included in the prompt:
+
+| Model | Balanced accuracy | Said Ja | No answer line |
 |---|---|---|---|
-| GPT-6.1 Sol | 68 | 75 | |
-| Qwen4 35B-A3B | 48 (11 without an answer) | 63 | 55 |
-| Gemma 4 31B | 49 | 59 | 57 |
-| Claude Sonnet 5.5 | 48 | 57 | |
-| DeepSeek V4 Pro (79 items completed in both) | 46 | 46 | |
+| Untuned | 53.4%, 57.5%, 53.0% | 133 to 139 | 0 |
+| Answer only | 56.3%, 55.9%, 55.8% | 206 to 210 | 0 |
+| Reasoning first | 39.0%, 39.7%, 39.7% | 87 to 109 | 98 to 114 |
+| *Word-count classifier* | *59.8%* | *155* | |
 
-- **Most models are near chance on facts alone.** On all 110 items, eleven models were run with the pilot's prompt: GPT-6.1 Sol scored 83 and the other ten scored 53 to 67, where 55 is chance. The runs in the table use a revised system message that names only what the model is given; the revision made no significant difference for any of the five models run both ways.
-- **The cited law text may help, but one sample cannot size it.** Four of five models gained 7 to 15 items. After correction for the five comparisons, only one gain holds (Qwen4, McNemar's exact test, Holm, p = 0.03), part of it comes from fewer answers cut off at the token limit, and that model's second sample was 8 items lower. Run-to-run variation is as large as the effect.
-- **The question alone carries some signal.** Shown the question without the facts, the strongest model scored 69 of 110 and the others 53 to 62.
-- **A word-count classifier sets the floor, and it is level with several of the models above.** A logistic regression on which words appear ([tools/shortcut_baseline.mjs](tools/shortcut_baseline.mjs), after the shortcut-learning check in a 2026 study of UK Employment Tribunal prediction) is trained on the 860 training and validation questions described below and never sees a test answer. Given the question, facts and law text, which is what a model sees, it gets 168 of the 278 (balanced accuracy 60%) and 58 of the 91 items in the table; given only the question, 165 of 278 (55%) and 56 of 91. On the 91 that is level with Gemma 4 31B (59 and 57 in two samples) and Claude Sonnet 5.5 (57 in one). A trained model has to beat the classifier on all text, not 50%. Its penalty is chosen by cross-validation on the 860 questions; an earlier version chose it on the validation questions alone, and its score then moved between 56% and 63% as a few dozen training rows changed. Results: `checks/shortcut_baseline_auto_skat_v4.json` and `checks/shortcut_baseline_auto_skat_v4_on_91.json`.
-- **What 278 items can and cannot show.** Only 79 of them are Nej, so one model's balanced accuracy carries an interval of about ±6 points (simulation, one sample). In the best case, where a trained model keeps every question its untrained version got right, an 8-point gain is detected in 97 of 100 simulated comparisons with three samples each, and a 4-point gain about two times in three; if the two models' errors are unrelated, about half the time for 8 points and one time in six for 4. Two different models a few points apart cannot be told apart on this set. No run has yet measured how much a trained model's errors overlap with its base.
-- **The keyword leak test on the 278 items found no leak** (`checks/leak_scan_auto_skat_v4.json`, 1,000 permutations per test). The keyword classifier gets 196 to 200 of 278 from the facts alone and 183 to 197 with the law text and the question added, against 199 for always answering Ja. The smallest of the nine p-values is 0.049, uncorrected, which does not hold across nine tests. Answer-like words occur in the facts of 17 items and in the law text of 17 more; all were read, and they are ordinary uses, the applicant's correspondence with the agency, or statute wording.
+**The answer-only model learned to lean towards Ja.** In a plain count it looks much better: 181 to 183 right against 144 to 156. But always saying Ja would get 199. On the 79 Nej questions it fell from 44 to 48 right to 26 or 27. Sample by sample, its balanced accuracy differs from the untuned model's by +2.9, −1.6 and +2.8 points, and all three ranges include zero.
 
-### Training data and code
+**The reasoning model often never finishes.** Between 98 and 114 of its 278 answers hit the 4,000-token limit. On validation, where answers may be read, most of the text in such an answer (a median of 74% to 78%) is a passage it had already written. The answer line is 5 tokens out of a median of 1,170 in the training text, so nearly all of the training signal went into the wording of the reasoning. No run has isolated why it repeats itself.
 
-The post-training stage trains a small open model and compares it with the models above on the 278 items, with several samples per model. The training set is 802 questions from decisions made between 2015 and 2023, half Ja and half Nej, and 58 from 2024 as a validation set (`items/auto_skat_v4_sft_train.jsonl`, `items/auto_skat_v4_sft_val.jsonl`); nothing decided after 2024 is used, and the test period starts in February 2025. Getting there from 2,439 plain yes/no questions: 1,946 have law text, 1,489 have a usable target, 1,339 remain after removing questions close to a test question, repeats of the same matter and more than three questions from one decision, and sampling Ja down to the number of Nej within each year leaves 860. The training target is the tax agency's published reasoning for each question ([tools/add_reasoning.mjs](tools/add_reasoning.mjs)). A target is dropped when the council did more than adopt that reasoning, when it opens with or mostly consists of references to another question of the same decision, or when it would repeat the target of another question; the reply to the applicant's hearing comments, which the prompt does not contain, is cut off. Decisions before 2017 are laid out differently (the law is quoted inside the agency's section), and the tools read both layouts. The split tools keep test questions, and series of decisions on the same matter, out of training ([tools/make_sft_split.mjs](tools/make_sft_split.mjs)). An independent review of the training set, again by a fresh model session, found the layout handling sound and four kinds of defective rows, now removed by rule; what was left in is listed in `checks/train_notes_auto_skat_v4.json`. The agency reuses standard passages across cases on the same rule, so the reasoning behind 31 test questions shares a fifth or more of its wording with one training target; those questions are tagged.
+**Shorter reasoning from a stronger model was a tie.** A larger model (GPT-6.1 Sol, the *teacher*) wrote short reasoning for the training questions. Two small models, the *students*, were then trained on the 1,099 questions the teacher got right at the first try: one on the teacher's text and the answer, one on the answer alone. On a separate set of 220 older questions, half Ja and half Nej, the first scored 61.4% and the second 56.8% by majority of three samples. The difference is +4.5 points with a range from −3.7 to +12.8 (p = 0.34), which is a tie. This student always finished its answers. These 220 questions are not the test set. The teacher's texts are in `results/teacher-blind-v1/`; the students' answers on the 220 questions are not in the repository.
 
-A second, larger training file keeps every Ja question instead of sampling them down (`items/auto_skat_v6_sft_train.jsonl`): 1,376 questions, 943 Ja and 433 Nej, from 998 decisions, with the 802 above unchanged inside it and the same validation set. It also holds questions the first build missed: a decision with a single question often gives its law and its reasoning without a question heading, and the tools now read that. With it, 2,199 of the 2,439 questions have law text and 1,664 a usable target; the law text of all 278 test questions came out unchanged. A fresh model session reviewed the 160 questions recovered this way and found seven defective rows: four close to a test question (one filter had been left off that build), one with another question's law, one with an unresolved reference and one that repeated another question's reasoning. The causes are fixed in the tools and the file was rebuilt; the fixes were checked against the rows the review named, not reviewed again. The review also noted about a dozen recovered targets that lean on the answer to another question of the same decision; these are still in. Because Ja and Nej are uneven in this file, [`sft.py`](train/sft.py) can weight the rows so that the two answers pull equally (`--weight-answers`). The first runs used this file with the weights; the 802-question file and the unweighted variant have not been run.
+<details>
+<summary>More detail: settings, failure analysis and checks</summary>
 
-The training and scoring code is in [`train/`](train/), written for this project on PyTorch and Transformers: [`lora.py`](train/lora.py) is the low-rank adapter, [`sft.py`](train/sft.py) the supervised training loop, and [`generate.py`](train/generate.py) answers the test prompts with the untuned or the tuned model, in the same result format as the API runs. A training sequence is the scoring prompt, token for token, followed by the target, so the model is trained on the prompt it is later scored on. The student is Qwen3.5 9B. Three passes over the data, rank 32 and a learning rate of 1e-4 were fixed before any run; the sources for these choices are in the file headers. With Qwen3.5's tokenizer the 802 training rows are 3.34 million tokens (the 1,376: 5.92 million), the longest row is 15,781, and none is cut. The tests (`python -m pytest train/test_train.py`) take the whole path on CPU with a tiny random model of the same architecture: train, save the adapter, load it into a fresh copy, merge it, score. For scoring at speed, [`merge.py`](train/merge.py) folds an adapter into the model's weights so that a serving engine can load the tuned model as an ordinary checkpoint, and `generate.py --endpoint` sends the same prompt tokens to that engine. On one H100, a training run over the 1,376 rows (1,032 steps) took 57 minutes at a peak of 28.7 GiB (`train/runs/`).
+- **Settings, fixed before any run:** three passes over the data, rank 32, learning rate 1e-4, rows weighted so that Ja and Nej pull equally. Answers were sampled with vLLM 0.35.0 at temperature 0.7, top-p 0.8, top-k 20, thinking off, at most 4,000 new tokens. One training run over the 1,376 questions took 57 minutes on one H100 at a peak of 28.7 GiB.
+- **Validation, 58 questions, statute text included, three samples:** balanced accuracy 57%, 50%, 50% untuned; 55%, 52%, 53% answer only; 36%, 34%, 31% reasoning first.
+- **The answer-only model's loss** on validation was that of a coin flip after the first pass (0.138 per token on a five-token target; ln 2 / 5 = 0.139), then rose to 0.235 while the training loss fell to 0.039.
+- **Decoding is not the only cause of the repetition.** Always taking the most likely word makes it worse: 43 of 58 validation answers then reach the limit. With the presence penalty the model card suggests, 5 and 4 of 58 do in two samples, with 22 and 32 right, still no better than the untuned model's 33, 29 and 29 without a penalty. These are diagnostics, not scores (`results/diag-c-*`).
+- **The training texts do not loop.** 160 of the 1,376 state some 150-character passage twice; in those, the repeated part is a median of 0.7% of the text ([`checks/repeat_scan_sft_c.json`](checks/repeat_scan_sft_c.json)). But 79 of them are longer than the 4,000-token limit, so a perfect imitation would be cut off before its answer.
+- **The serving engine was checked first.** Against this repository's own Transformers path, vLLM counted the same prompt tokens and picked the same first token on 58 of 58 validation prompts. Each tuned model was checked the same way after its adapter was folded in: 58 of 58 for answer only, 55 of 58 for reasoning first.
+- **A slip.** The plan was to read the reasoning model's test totals only if validation had selected it. The session script printed them anyway. Nothing was chosen on them.
 
-### First tuned models
+Records: `results/v4-test-c-s1` to `-s3`, `results/v4-val-c-s1` to `-s3`, [`train/runs/`](train/runs/), `checks/runs-2026-12-22/`.
 
-One training run per model on 22 December 2026, each on one rented H100: Qwen3.5 9B (Hub commit `c2022362`) with a LoRA adapter of rank 32 on every large linear layer of the decoder (80 million trainable weights), three passes over the 1,376 training questions, the answers weighted. Two targets were trained and nothing else differs between them:
+</details>
 
-- **Reasoning, then answer:** the tax agency's published reasoning, followed by the answer line.
-- **Answer only:** the answer line alone. This is the control for the reasoning.
+## Letting the model look up the law
 
-All three models were scored the same way, and the settings were fixed before either tuned model existed: served by vLLM 0.35.0, thinking off, temperature 0.7, top-p 0.8, top-k 20, no repetition penalty, at most 4,000 new tokens, three samples per model. An answer without a final Ja or Nej counts as wrong.
+In real work nobody hands over the right provision. In the look-up track the model gets the facts and the question, and three tools over a collection of 160 Danish laws, each shown in the latest version signed by the decision date.
 
-| Model | Test, 278 questions: balanced accuracy in three samples | Answered Ja, of 278 | No answer, of 278 | Validation, 58 questions |
-|---|---|---|---|---|
-| Untuned | 53%, 58%, 53% | 133 to 139 | 0 | 57%, 50%, 50% |
-| Answer only | 56%, 56%, 56% | 206 to 210 | 0 | 55%, 52%, 53% |
-| Reasoning, then answer | 39%, 40%, 40% | 87 to 109 | 98 to 114 | 36%, 34%, 31% |
+**What a tool loop is.** A language model only writes text. In a tool loop, a program watches for a request in that text, such as "search for *vandforsyning*", runs it, pastes the result into the conversation and lets the model continue. The loop ends when the model writes an answer instead of a request.
 
-Always giving the same answer scores 50% and the word-count classifier 60%. One sample carries an interval of about ±6 points on the test set and ±13 on validation. Raw answers and scores: `results/v4-test-c-s1` to `-s3` and `results/v4-val-c-s1` to `-s3`; training records: `train/runs/`; logs of each session: `checks/runs-2026-12-22/`.
-
-- **Neither tuned model beats the untuned one, and none of the three is above the classifier.** Training on 1,376 questions, as done here, did not help.
-- **The answer-only model learned how often the answer is Ja, not the cases.** Sample by sample, its balanced accuracy differs from the untuned model's by +2.9, −1.6 and +2.8 points, each with an interval of about ±7. It gets more questions right in a plain count, 181 to 183 against 144 to 156, only because it answers Ja to three questions in four and 199 of the 278 keys are Ja; always answering Ja would get 199. On the 79 Nej questions it fell from 44 to 48 right to 26 or 27. Its validation loss after the first pass was 0.138 per token on a five-token target, which is the loss of a coin flip on the answer (ln 2 / 5 = 0.139), and it rose to 0.235 by the third pass while the training loss fell from 0.187 to 0.039: the model memorised the training answers. On the validation set, which is half Ja, it answered Ja 41 to 44 times of 58 although the weights were meant to make the two answers pull equally. Half of its training steps had their gradient clipped, which weakens those weights; whether that explains the lean was not tested.
-- **The reasoning model often fails to finish.** 98 to 114 of its 278 test answers, and 22 to 25 of 58 on validation, reach the 4,000-token limit without an answer line. Reading the validation answers ([tools/repeat_scan.py](tools/repeat_scan.py), `checks/repeat_scan_sft_c.json`): in an answer that reaches the limit, a median of 74% to 78% of the text is a passage it has already written, the first repeat starts a median of 1,700 to 1,800 characters in, and the repeated passage comes from the prompt in 6 of 72 cases. It is not tied to particular questions: 42 of the 58 reach the limit in at least one sample and 7 in all three. The answers that do finish are short, a median of 454 to 596 tokens, where the agency's own reasoning on these questions has a median of 1,868. The training targets do not loop: 160 of the 1,376 state some passage of 150 characters twice, and in those the repeated part is a median of 0.7% of the text and at most 16%.
-- **What that rules out, and what it leaves open.** Decoding alone is not the cause: with greedy decoding 43 of 58 validation answers reach the limit. With the repetition penalty the model card suggests (presence penalty 1.5), 5 and 4 of 58 do in two samples, with 22 and 32 right, so the reasoning model is no better than the untuned one (33, 29 and 29 right; 36 in one sample with the same penalty) even when it finishes. These four runs are diagnostics on validation, not scores (`results/diag-c-*`). No run isolated why the model repeats itself. Two weaknesses of the recipe are measured: 79 of the 1,376 training targets and 9 of the 58 validation targets are longer than the 4,000-token limit, so a perfect imitation of them would be cut before its answer line, and the answer line is 5 of a median 1,170 target tokens, so nearly all of the training signal goes to the wording of the reasoning.
-- **The scoring engine was changed before these runs, and checked first.** Against this repo's own Transformers path on the same machine, vLLM counted the same prompt tokens on all 58 validation prompts and picked the same first token on all 58 (median gap in log-probability 0.03). It produced the 58 answers in 41 seconds, against 243 seconds between the first and the last answer on the Transformers path, with the same sampling settings and limit, one run each. A merged model was compared with its unmerged adapter the same way before its scores counted: same first token on 55 of 58 prompts for the reasoning model and 58 of 58 for the answer-only model. A seed does not repeat a vLLM run: the same 58 requests sent twice with one seed gave identical text on 23 and the same Ja or Nej on 55.
-- **Limits of these runs.** One training run per model, so how much a result moves between training runs is not measured. Only the adapter after the third pass was kept. Two further training runs were planned, one on the 802-question file and one without the weights; they share the reasoning target and were not run. The plan was to read the reasoning model's test totals only if it was chosen on validation; the session script printed them anyway. Nothing was chosen on them.
-
-## Limits
-
-- The items were drafted and checked by models from one family, which may later be scored on them. That is no substitute for review by a lawyer.
-- 50 items is enough to test the method, not to rank models.
-- "Unseen" is measured against Dynaword's cut-off. Retsinformation is public, so models trained after a decision's publication may have seen it.
-- The publication date is Retsinformation's. Binding answers can appear on skat.dk before they reach Retsinformation. 80 items of the automatic set were decided between February and June 2025, and when each of them first became public was not checked. They carry a tag, so scores can be reported with and without them.
-- The items are public. Later versions will keep part of the set hidden, so scores stay meaningful once the public items reach training data.
-
-## Scoring models
-
-Models get one fixed Danish prompt (see `--dry`) and must end with "Svar: Ja" or "Svar: Nej". Every raw answer is saved, failures included. An answer without a final Ja or Nej, or an error, counts as wrong.
-
-```bash
-node tools/run_models.mjs --dry                                     # show the prompt and the token estimate
-node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.1-sol --run v0-2026-12-17
-node tools/score_models.mjs results/v0-2026-12-17                   # accuracy, 95% intervals, paired tests
-node tools/plot_scores.mjs results/v0-2026-12-17                    # the chart above
-node tools/prime_sandbox_mimir.mjs                                  # Mimir Micro on a rented GPU
+```mermaid
+flowchart TD
+    Q["Facts and question<br/>(no law given)"] --> M{"Model:<br/>look something up,<br/>or answer?"}
+    M -- "look up" --> T["law_search: find sections by keyword<br/>law_list_sections: list a law's sections<br/>law_read_section: read one section"]
+    T -- "result is added to<br/>the conversation" --> M
+    M -- "answer" --> A["Svar: Ja / Nej<br/>+ the provisions it relied on"]
+    M -- "8 rounds used" --> F["Told to answer now,<br/>tools switched off"]
+    F --> A
+    A --> S["Scored on the answer line.<br/>Provisions opened and cited<br/>are logged, not rewarded."]
 ```
 
-API models run through Prime Intellect's inference API by default, or OpenRouter with `--provider openrouter`; the key is read from `PRIME_API_KEY` / `OPENROUTER_API_KEY` or from `~/.config/danish-legal-bench/<provider>.key`. Model IDs are checked against the provider's list, and the cost is estimated, before anything is sent. `score_models.mjs --after <date>` keeps only items published after a given date, for a model's training cutoff.
+**Does the law help at all?** This was asked first, on 300 of the training questions (150 Ja, 150 Nej), with the untuned model and one sample each. With the authority's own provisions pasted in it got 184 right, with nothing 172, and with the five best hits of one keyword search 181. The differences from "nothing" are +4.0 points (range −2.6 to +10.4) and +3.0 (range −3.6 to +9.5): both ties. So on this model a look-up tool cannot be expected to raise the number of right answers much, and the question becomes whether it can learn to find and cite the right provisions.
 
-## Next steps
+**Why a warm start comes before reinforcement learning.** In reinforcement learning (RL) a model tries a task many times and is pushed towards the attempts that earn a reward. It can only learn from attempts that earn something. On validation the untuned model stopped by itself in 22% of its attempts and mostly ran into the limit of eight rounds. Under a training loop that simply cuts off at the limit, most attempts would earn nothing. A *warm start* first shows the model complete, successful exchanges, tool calls included, and trains it to write the model's side of them. No RL has been run here yet.
 
-1. Review of all 50 items by a Danish lawyer.
-2. Repeat runs to measure run-to-run variation, and score DFM's larger Mimir models.
-3. Grow the set with each month's new decisions, balance Ja and Nej within each topic, and add a hidden test split.
-4. Post-training: isolate why the reasoning model repeats itself, train again, and compare with the API models on the 278 items.
+**How the examples were made.** The untuned model attempted all 1,376 training questions once. An attempt was kept only if the answer was right, the model stopped by itself, no tool call failed or was repeated, and it had opened at least one provision the authority itself listed. That left 204 examples (163 Ja, 41 Nej). 191 were trained on for three passes and 13 held back.
 
-The full list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/warm_start_dark.svg">
+  <img src="results/figures/warm_start_light.svg" alt="Warm-started minus untuned on 58 validation questions, in percentage points with 95 percent ranges. Stopped by itself +35.1. Gave an answer line +8.0. Opened a listed provision +1.8. Cited recall +1.3. Cited precision −1.7. Right answer with tools +1.7. Right answer without tools −9.8. Only the first two and the last have ranges that leave out zero.">
+</picture>
 
-## Rebuild from source
+Validation, 58 questions, three samples per model (the "opened" and "cited" rows use the 56 questions for which the authority's list could be read):
 
-Needs Node.js 20 or later; no other dependencies.
+| Measure | Untuned | Warm-started | Difference, 95% range |
+|---|---|---|---|
+| Stopped by itself | 21.8% | 56.9% | **+35.1** (+24.4 to +46.0) |
+| Gave an answer line | 87.9% | 96.0% | **+8.0** (+2.9 to +13.5) |
+| Opened a provision the authority listed | 68.5% | 70.2% | +1.8 (−5.4 to +9.0) |
+| Cited recall: share of the listed provisions it cites | 55.1% | 56.4% | +1.3 (−2.0 to +4.9) |
+| Cited precision: share of its citations that are listed | 44.6% | 42.9% | −1.7 (−6.6 to +3.5) |
+| Right answer, with the tools | 43.7% | 45.4% | +1.7 (−6.9 to +10.7) |
+| Right answer, no tools and no law | 61.5% | 51.7% | **−9.8** (−19.0 to −0.6) |
+
+- **It learned what the filter selected for:** finish in time and give an answer. Nothing measurable changed in what it finds, cites or decides.
+- **It cost something.** With no tools at all the warm-started model is about 10 points worse than before. This comparison was read after the run, not written down in advance, and the untuned samples come from an earlier session, so it needs repeating.
+- **With tools, both versions are below a coin flip.** The untuned model does worse with the tools than with nothing (43.7% against 61.5% right: −17.8 points, range −28.8 to −6.4). An attempt that ends without an answer counts as wrong, but that is only 12% of the untuned attempts and does not explain the whole gap.
+- **The examples had a built-in limit.** Only 40 of the 204 opened a listed provision that the question did not already name. The model's own attempts mostly show opening what it was told about, not finding what it was not.
+
+**A first look at the next step: examples written by a stronger model.** The limit above suggests taking the examples from a model that already finds provisions. As a pilot, two larger models were given the same prompt, tools and limit on 40 training questions (20 Ja, 20 Nej), one attempt each, and their attempts went through the same filter:
+
+| On the same 40 training questions | Right | Stopped by itself | Kept by the filter | Kept, and opened a listed provision the question does not name |
+|---|---|---|---|---|
+| Qwen3.5 9B, untuned (its attempts from the run above) | 19 | 10 | 4 | 0 |
+| Qwen4 35B-A3B (open weights) | 21 | 33 | 12 | 7 |
+| GPT-6.1 Sol | 30 | 40 | 28 | 21 |
+
+Forty questions show gross behaviour and cost, not rates: a share on 40 carries about ±15 points. The open-weights model is right on 21 of a half-Ja, half-Nej draw, which a coin would also give, so its kept examples have the right answer partly by luck, and 4 of its 12 contain stray characters from another script. Nothing has been trained on these exchanges, so whether they teach finding is not known. Records: `results/teacher-lookup-pilot-2026-12-24/`.
+
+The measures and the reading rule were written down before the run. Two comparisons were added after it: warm-started against untuned with no tools, and untuned with tools against untuned with nothing. Attempt records and a summary: `results/lookup-2026-12-24/`.
+
+<details>
+<summary>More detail: the collection, the tools and the loop</summary>
+
+- **The collection** is built from every main act and consolidated act of the tax ministry in Retsinformation's open data that carries its text, plus the 1922 state tax act (*statsskatteloven*), whose text comes from Danish Dynaword. It has 10,190 distinct section texts and holds 140 of the 147 provisions the authority lists on the validation questions ([`checks/lookup_corpus_check.json`](checks/lookup_corpus_check.json)). It was not chosen by what the decisions cite, and it holds statutes only, so no tool can return a decision.
+- **Known gaps:** changes passed between two consolidations are not applied, the 1922 act is shown as originally passed, and laws from other ministries are not included.
+- **Search** is BM25, a standard keyword ranking, on Danish word stems, five hits at a time.
+- **The first version of the loop had a fault.** The model was not told it had only eight rounds, and most attempts ended without an answer. Now the prompt states the limit, and the model is told when it is reached. All figures above with the tools use the corrected loop, in the variant that asks the model to read at least one section (`lookup_must`).
+- **Citations are logged, not rewarded.** The authority's list is broad, and in a published experiment a reward for citing real statutes rose from 0.54 to 0.93 while the score for correct law stood still ([arXiv 2611.15346](https://arxiv.org/abs/2611.15346), table 7).
+- **For RL,** the same task is wrapped for the [verifiers](https://github.com/PrimeIntellect-ai/verifiers) library ([`vf_taskset.py`](danish_tax_rulings/vf_taskset.py)). It has only been smoke-tested, with 8 episodes on Linux. It ends an attempt at the turn limit instead of asking for a last answer, which must be made the same before results are compared.
+
+</details>
+
+## How larger models do
+
+The first set in this repository is a pilot of 50 yes/no questions from 46 decisions: 20 from Skatterådet, 18 from appeal boards and 12 from the Parliamentary Ombudsman (Folketingets Ombudsmand). 25 answers are Ja and 25 Nej. Language models drafted and checked them. Seventeen models answered each question once on 17 December 2026.
+
+![Share of the 50 pilot questions each model answered as the authority decided, with 95% intervals](results/v0-2026-12-17/scores.svg)
+
+- **The task is doable but not solved.** The best three models got 45 of 50 right. The other API models got 32 to 42.
+- **It does not rank the models.** With 50 questions, one score carries a range of about ±11 points. Of 136 model pairs, only three differences hold after correcting for the number of comparisons: each of the top three against the smallest model, DFM-Mimir-v1.5-Micro (311M parameters, 27 of 50).
+- **Several models lean towards Ja.** Counting only the questions a model answered, the 16 API models were right on 87% of the Ja questions and 72% of the Nej questions.
+- **Some ran out of room.** Seven models hit the 16,000-token limit without an answer on 2 to 11 questions.
+
+On 91 of the test questions, larger models were also run with and without the statute text on 20 December 2026. Right answers of 91, one sample each unless two are shown:
+
+| Model | Facts only | Facts and law |
+|---|---|---|
+| GPT-6.1 Sol | 68 | 75 |
+| Qwen4 35B-A3B | 48 (11 without an answer) | 63, 55 |
+| Gemma 4 31B | 49 | 59, 57 |
+| Claude Sonnet 5.5 | 48 | 57 |
+| *Word-count classifier* | | *58* |
+
+After correcting for five comparisons, only Qwen4's gain from the law holds (p = 0.03), and that model's second sample was 8 questions lower. DeepSeek V4 Pro completed 79 of the 91 in both settings and got 46 right in each.
+
+<details>
+<summary>Notes on the pilot run and its checks</summary>
+
+- Claude models drafted and checked the pilot, so Claude scores may be flattered. Some models may have seen some of the decisions in training; scores are not adjusted for that.
+- GPT-6 Astra and GPT-6.1 Sol gave the same Ja or Nej on all 50 questions, so treat them as one data point.
+- Mimir ran on one GPU with greedy decoding and a prompt not tuned for it, so its score says little about the model family.
+- **Key check:** fresh models read each source decision and answered. One item (`fob_2025_9-1`) turned out to be badly worded; it was reworded, its key corrected by hand, and it has not been checked again. On the other 49 they agreed with the key every time.
+- **No-context check:** fresh models that saw only the question got 27 of those 49, against 24.5 by chance. An earlier version with four answer options failed this check, because the correct option tended to be the most specific one, so every item was changed to yes/no.
+- **Planted leak:** a sentence giving the answer away, added to 40 of the 50 items, was caught by the leak scan at 46 of 50 (p = 0.005). None of the 36 scans of the real pilot held after correction.
+- **Weak spot:** 5 of the 12 Ombudsman items are access-to-documents cases, all answered Nej. A model that knows the topic could exploit that.
+
+Raw answers are in `results/v0-2026-12-17/` and `results/auto-v1-*`, checks in `checks/`.
+
+</details>
+
+## How the questions are built
+
+The tax questions are built by rule, with no model involved ([`tools/build_auto_items.mjs`](tools/build_auto_items.mjs)). Each one is a question an applicant put to Skatterådet, with the facts section as context and the council's own answer line as the key. A second tool adds the statute text the decision cites for that question ([`tools/add_law_text.mjs`](tools/add_law_text.mjs)). Qualified answers, and questions that depend on another question, are left out.
+
+**Unseen decisions.** Every pilot and test decision was published on Retsinformation, the state's legal database, on or after 1 July 2025. That is after Danish Dynaword, a large open Danish training corpus, added its Retsinformation part (26 June 2025). 80 of the 278 test questions were decided earlier in 2025 and published there later. Binding rulings can appear on the tax agency's own site, skat.dk, before they reach Retsinformation, and when these 80 first became public was not checked. They are tagged, so they can be left out. Models trained after a decision was published may still have seen it, so each item stores its publication date and `score_models.mjs --after <date>` can filter on it.
+
+**Test and training kept apart.** Training decisions stop at the end of 2023, validation is 2024, and the test set starts in February 2025. Questions close to a test question are removed from training.
+
+<details>
+<summary>More detail: filters, reviews and known defects</summary>
+
+- **Test set.** Built in two steps: 198 questions decided after 1 July 2025, then 80 more from February to June 2025, added because 56 Nej questions were too few. 73 of the 205 decisions give two questions each.
+- **Reviews.** Two fresh model sessions that had not seen how the test items were built found four kinds of defect in the law text. All were fixed by rule in the tool. What was left in place is listed in [`checks/test_notes_auto_skat_v4.json`](checks/test_notes_auto_skat_v4.json), for example 8 questions whose facts hint at the answer, and each question carries tags in [`checks/test_tags_auto_skat_v4.json`](checks/test_tags_auto_skat_v4.json).
+- **Training set.** From 2,439 plain yes/no questions, 2,199 have statute text and 1,664 a usable reasoning text. After removing near-copies of test questions and repeats, 1,376 remain, from 998 decisions (`items/auto_skat_v6_sft_train.jsonl`). A smaller, balanced version has 802 (`items/auto_skat_v4_sft_train.jsonl`); no model trained on it has been scored.
+- **Reused wording.** The agency repeats standard passages. The reasoning behind 31 test questions shares a fifth or more of its wording with one training text, counted against the 802-question file; those questions are tagged.
+- **Known leftovers.** About a dozen training texts lean on the answer to another question in the same decision.
+- **Exclusions.** Documents that mention dental care are left out. Drafting rules for the pilot: [ITEM_RULES.md](ITEM_RULES.md).
+
+</details>
+
+## What is borrowed and what is new here
+
+| Part | Borrowed from | This repository's own |
+|---|---|---|
+| Leak scan | Multi-Legal-Bench ([2605.29738](https://arxiv.org/abs/2605.29738)) | applying it to Danish decisions, with a planted leak to test the scan itself |
+| Shortcut baseline | the shortcut check in a UK Employment Tribunal study ([2607.04261](https://arxiv.org/abs/2607.04261)) | the classifier and its data split |
+| Paired tests on the API runs | McNemar's exact test with Holm's correction, as in Multi-Legal-Bench | the scoring script, which redraws whole decisions for its ranges (a standard bootstrap) |
+| Adapter and settings | LoRA ([2106.09685](https://arxiv.org/abs/2106.09685)); which layers and the learning rate after [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/); fixed number of passes after [2510.01624](https://arxiv.org/abs/2510.01624) | the code, written out on PyTorch |
+| Answer-only control | label-only training in [2510.16686](https://arxiv.org/abs/2510.16686) and [2605.29076](https://arxiv.org/abs/2605.29076) | running it as the control for the reasoning on this task |
+| Teacher texts | keeping only texts that reach the right answer, as in eXTC ([2605.29076](https://arxiv.org/abs/2605.29076)) | the Danish prompts |
+| Look-up tools | search and read-by-id tools for legal search ([2510.24126](https://arxiv.org/abs/2510.24126)), and the wiki search environment in verifiers | the statute collection, law shown as of the decision date, provision matching (the ranking itself is standard BM25) |
+| Warm start before RL | Legal-R1 ([2610.18611](https://arxiv.org/abs/2610.18611)) and SynPlanResearch-R1 ([2603.07853](https://arxiv.org/abs/2603.07853)); training on a model's own filtered attempts is an established recipe | the rule that a listed provision must have been opened |
+
+**Related benchmarks.** National law is covered for the US ([LegalBench](https://arxiv.org/abs/2308.11462)), China ([LawBench](https://arxiv.org/abs/2309.16289)), South Korea ([KBL](https://arxiv.org/abs/2410.08731)), Switzerland ([LEXam](https://arxiv.org/abs/2505.12864)) and Germany ([BenGER](https://arxiv.org/abs/2605.28183), [GPBam](https://arxiv.org/abs/2611.18981)), among others. We found no Danish benchmark that asks for the outcome of a case.
+
+## Reproduce it
+
+Scoring and data tools need Node.js 20 or later and nothing else. The look-up track needs Python 3.11 or later. Training and serving the 9B model needs a GPU; the runs here used one H100.
+
+**Score a model on the pilot**
+
+```bash
+node tools/run_models.mjs --dry                                  # show the prompt, send nothing
+node tools/run_models.mjs --models anthropic/claude-opus-5.5,openai/gpt-6.1-sol --run my-run
+node tools/score_models.mjs results/my-run                       # accuracy, ranges, paired tests
+node tools/plot_scores.mjs results/my-run                        # the pilot chart
+```
+
+Models run through Prime Intellect's inference API, or OpenRouter with `--provider openrouter`. The key is read from `PRIME_API_KEY` or `OPENROUTER_API_KEY`. Model IDs and cost are checked before anything is sent, and every raw answer is saved, failures included.
+
+**Rerun the free checks and the charts from the files in this repository**
+
+```bash
+node tools/score_models.mjs results/v4-test-c-s1 --items items/auto_skat_v4_test_law.jsonl
+node tools/shortcut_baseline.mjs --test items/auto_skat_v4_test_law.jsonl
+node tools/leak_scan.mjs items/auto_skat_v4_test_law.jsonl --out my_leak_scan.json
+node tools/plot_readme.mjs                                       # the two training charts on this page
+```
+
+**Train an adapter and score it** (GPU)
+
+```bash
+# the exact scoring prompts, then the training rows
+node tools/run_models.mjs --items items/auto_skat_v6_sft_train.jsonl --dump-prompts p2_train.jsonl
+node tools/run_models.mjs --items items/auto_skat_v4_sft_val.jsonl --dump-prompts p2_val.jsonl
+mkdir -p train/skat-sft-v6
+node tools/export_sft_dataset.mjs items/auto_skat_v6_sft_train.jsonl p2_train.jsonl train/skat-sft-v6/train.jsonl
+node tools/export_sft_dataset.mjs items/auto_skat_v4_sft_val.jsonl p2_val.jsonl train/skat-sft-v6/validation.jsonl
+
+pip install -r train/requirements.txt -r train/requirements-gpu.txt
+python train/sft.py --model Qwen/Qwen3.5-9B --train train/skat-sft-v6/train.jsonl \
+    --val train/skat-sft-v6/validation.jsonl --out train/runs/my-run --weight-answers --answer-only \
+    --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a
+python train/merge.py --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a \
+    --adapter train/runs/my-run/adapter-pass3.safetensors --out merged/my-run
+
+vllm serve merged/my-run --served-model-name model --host 127.0.0.1 --port 8000 --language-model-only --max-model-len 20000
+python train/generate.py --endpoint http://127.0.0.1:8000/v1 --model merged/my-run --name my-run --prompts p2_val.jsonl \
+    --run my-val-s1 --temperature 0.7 --top-p 0.8 --top-k 20 --seed 1 --max-new-tokens 4000 --batch 128
+node tools/score_models.mjs results/my-val-s1 --items items/auto_skat_v4_sft_val.jsonl
+```
+
+Leave out `--answer-only` to train on the reasoning first. A seed does not make a vLLM run repeat exactly, so expect samples to differ.
+
+**Run the look-up track** (GPU for the model, any machine for the tools)
+
+```bash
+pip install -e ".[test]"
+python -m pytest                                                 # tests, no model needed
+node tools/fetch_acts.mjs                                        # statutes, one request per second
+python -m danish_tax_rulings.build_corpus
+python -m danish_tax_rulings.check_corpus items/auto_skat_v6_sft_train.jsonl items/auto_skat_v4_sft_val.jsonl
+
+vllm serve Qwen/Qwen3.5-9B --served-model-name model --host 127.0.0.1 --port 8000 --language-model-only \
+    --max-model-len 40000 --enable-auto-tool-choice --tool-call-parser qwen3_coder
+python -m danish_tax_rulings.run --items items/auto_skat_v4_sft_val.jsonl --track lookup_must --model model \
+    --base-url http://127.0.0.1:8000/v1 --out results/my-lookup/val-s1.jsonl --seed 1
+```
+
+`--track` can also be `closed` (no law), `rules` (the authority's provisions handed over), `paste` (one keyword search pasted in) or `lookup`. To make warm-start examples, run the track on the training questions and filter the attempts:
+
+```bash
+python -m danish_tax_rulings.exchanges --cap 2 --not-in items/auto_skat_v4_sft_val.jsonl \
+    items/auto_skat_v6_sft_train.jsonl examples.jsonl results/my-lookup/train-s1.jsonl
+```
+
+Hold a few examples back as the `--val` file and train with `train/sft.py --weight-answers` as above. The paired differences and ranges in the look-up section come from the saved attempts:
+
+```bash
+R=results/lookup-2026-12-24
+python tools/lookup_compare.py $R warm2-val-lookup_must-warm $R warm1-val-lookup_must    # with the tools
+python tools/lookup_compare.py $R warm2-val-closed-warm $R lookup-val-closed             # no tools
+python tools/lookup_compare.py $R lookup-train300-rules $R lookup-train300-closed        # law handed over or not
+```
+
+<details>
+<summary>Rebuild the questions from the source decisions</summary>
 
 ```bash
 node tools/harvest.mjs                    # 2025-2026 decisions and Ombudsman statements, about 1.5 h at 1 request/s
 node tools/fetch_type.mjs AFG 2025-07-01  # Skatterådet binding answers
 node tools/extract.mjs                    # XML to text
-node tools/validate.mjs                   # check every item against its source
+node tools/validate.mjs                   # check every pilot item against its source
 ```
 
-The training set of the automatic set, after harvesting 2015 to 2024 (`node tools/harvest.mjs --years 2024,...,2015 --types AFG`, several hours at 1 request/s):
+The 802-question training set and the validation set, after harvesting 2015 to 2024 (`node tools/harvest.mjs --years 2024,...,2015 --types AFG`, several hours at 1 request/s):
 
 ```bash
 T=items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl
@@ -183,12 +347,40 @@ node tools/build_auto_items.mjs --from 2015-01-01 --to 2025-02-03 --exclude item
 node tools/add_law_text.mjs items/auto_skat_v4_train_all.jsonl --out items/auto_skat_v4_train_law.jsonl
 node tools/add_reasoning.mjs items/auto_skat_v4_train_law.jsonl --out items/auto_skat_v4_train_sft.jsonl --exclude-near $T
 node tools/make_sft_split.mjs items/auto_skat_v4_train_sft.jsonl --test $T --val-from 2024-01-01 --out-prefix items/auto_skat_v4_sft
-node tools/shortcut_baseline.mjs --out checks/shortcut_baseline_auto_skat_v4.json
 ```
 
-The validation set is all of 2024. The first split used July to December 2024 only, which left 24 validation questions; that was judged too few before any model was trained.
+The raw XML and extracted text (about 710 MB) are not committed. `data/index.jsonl` holds the metadata of the harvested documents.
 
-`data/index.jsonl` holds the metadata of every harvested document. The raw XML and extracted text (about 710 MB with 2015 to 2026 harvested) are not committed; the commands above rebuild them.
+</details>
+
+### Where things are
+
+| Folder | Contents |
+|---|---|
+| [`items/`](items/) | the questions, in Danish |
+| [`results/`](results/) | raw answers and scores of the runs, and the charts |
+| [`checks/`](checks/) | leak scans, shortcut baselines, reviews, session logs |
+| [`tools/`](tools/) | building, validating, asking and scoring (Node.js) |
+| [`train/`](train/) | adapter, training loop, generation (PyTorch), and training records |
+| [`danish_tax_rulings/`](danish_tax_rulings/) | the look-up track: statute collection, tools, loop, scoring, example filter |
+
+## Limits
+
+- No Danish lawyer has reviewed the questions, the keys or the provision matching.
+- One training run per model, so how much a result moves between training runs is not measured.
+- 58 validation questions can show large changes in behaviour, not small changes in right answers.
+- The key is what the authority decided. That is not always the only defensible answer.
+- The look-up results are for one 9B model with three read-only search tools. They say little about tool use in general.
+- The questions are public, so future models may be trained on them.
+
+## Next steps
+
+1. Review of the pilot questions by a Danish lawyer.
+2. Look-up track: the pilot above points to examples from a stronger model, which show finding a provision the question does not name. That is a candidate, not yet trained on or decided. Any next training set should also hold plain questions, so that answering without tools is kept. Reinforcement learning comes after.
+3. Repeat the no-tools comparison with both models in the same session.
+4. More questions from new decisions each month, and a hidden test split.
+
+The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 
