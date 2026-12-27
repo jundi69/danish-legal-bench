@@ -61,3 +61,25 @@ w = {r['id']: sum(math.log((cnt['ja'][x] + 1) / (n['ja'] + 2)) - math.log((cnt['
 acc = lambda sub: 100 * statistics.fmean((w[i] > statistics.median(w[j] for j in sub)) == (key[i] == 'ja') for i in sub)  # noqa: E731
 print('%-40s %6s | %8.1f%% | %8.1f%% | %8s | %7s | %11.3f | %11.3f   (fitted on %d training questions; the upper half is called Ja)' % (
     'word counting, no model', '-', acc(ids), acc(clean), '-', '-', auc(w, ids), auc(w, clean), len(train)))
+
+# Paired with the untuned model in the same setting (statute tools): right answers of each tuned model minus the
+# untuned model's, per question over the passes, with a 95% range from 2,000 redraws of the questions (seed 0).
+import random
+random.seed(0)
+def per_question(res, tail, run):
+    ps = [{r['id']: r for r in L(f)} for s in (1, 2, 3) for f in glob.glob(R % (res, tail, run, s))]
+    ps = [p for p in ps if len(p) == 358 and set(p) == sid]
+    return {i: statistics.fmean(p[i]['reward'] == 1 for p in ps) for i in ids}
+base = per_question('rulings2', '', 'rerun-lookup_must-untuned')
+print('\nright answers minus the untuned model with the same statute tools (48.1%), on the 358 | on the 249')
+for name, res, tail, run in ARMS[3:]:
+    q = per_question(res, tail, run)
+    out = []
+    for sub in (ids, clean):
+        d = sorted(100 * statistics.fmean(q[i] - base[i] for i in [random.choice(sub) for _ in sub]) for _ in range(2000))
+        out += [100 * statistics.fmean(q[i] - base[i] for i in sub), d[50], d[1949]]
+    print('%-40s %+5.1f [%+5.1f, %+5.1f] | %+5.1f [%+5.1f, %+5.1f]' % (name, *out))
+start, after = per_question('rlfull', '_out_from10', 'rlfull-lookup_must-start'), per_question('rlfull', '_out_from10', 'rlfull-lookup_must-u12')
+for nm, sub in (('358', ids), ('249', clean)):
+    d = sorted(100 * statistics.fmean(after[i] - start[i] for i in [random.choice(sub) for _ in sub]) for _ in range(2000))
+    print('after RL minus its start adapter, on the %s: %+.1f [%+.1f, %+.1f]' % (nm, 100 * statistics.fmean(after[i] - start[i] for i in sub), d[50], d[1949]))

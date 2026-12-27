@@ -16,3 +16,20 @@ tuned, 744 examples, training 3               3 |     58.6% |     54.8% |    96.
 before RL (start adapter)                     3 |     60.1% |     56.9% |   100.0% |   52.9% |       0.643 |       0.600
 after RL, 12 updates                          3 |     53.1% |     53.4% |    93.8% |   39.0% |       0.604 |       0.591
 word counting, no model                       - |     58.1% |     53.8% |        - |       - |       0.612 |       0.565   (fitted on 1411 training questions; the upper half is called Ja)
+
+right answers minus the untuned model with the same statute tools (48.1%), on the 358 | on the 249
+tuned, 96 examples                        +8.8 [ +4.7, +12.8] |  +9.0 [ +3.6, +14.2]
+tuned, 190 examples, training 1          +11.9 [ +7.7, +16.4] | +13.0 [ +7.5, +18.5]
+tuned, 190 examples, training 2           +8.8 [ +4.3, +13.5] |  +9.6 [ +4.0, +15.1]
+tuned, 190 examples, training 3           +8.5 [ +3.6, +13.3] | +10.4 [ +4.7, +16.3]
+tuned, 292 examples                      +10.5 [ +5.6, +15.4] | +11.5 [ +5.8, +17.4]
+tuned, 343 examples                      +11.2 [ +7.2, +15.5] | +11.2 [ +5.9, +16.5]
+tuned, 420 examples, two teachers         +7.7 [ +3.4, +12.2] |  +8.8 [ +3.2, +14.2]
+tuned, 402 examples, at most 6 rounds     +9.6 [ +5.0, +14.0] | +10.6 [ +5.1, +15.9]
+tuned, 744 examples, training 1           +8.0 [ +3.5, +12.5] |  +8.6 [ +3.1, +14.1]
+tuned, 744 examples, training 2           +8.0 [ +3.4, +12.2] | +10.3 [ +5.4, +15.4]
+tuned, 744 examples, training 3          +10.4 [ +5.8, +15.0] | +10.8 [ +5.8, +16.1]
+before RL (start adapter)                +11.9 [ +7.5, +16.3] | +13.0 [ +7.4, +18.3]
+after RL, 12 updates                      +4.9 [ -0.2, +10.0] |  +9.5 [ +3.7, +15.5]
+after RL minus its start adapter, on the 358: -7.0 [-11.5, -2.6]
+after RL minus its start adapter, on the 249: -3.5 [-9.2, +1.9]
