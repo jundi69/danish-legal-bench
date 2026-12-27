@@ -159,7 +159,7 @@ def test_exchange_ends_at_the_turn_limit_with_tools_switched_off(col):
         server.shutdown()
     assert [r['tool_choice'] for r in seen] == ['auto', 'auto', 'none']
     assert seen[-1]['messages'][-1] == {'role': 'user', 'content': LAST_CALL} and all(m['content'] != LAST_CALL for m in seen[1]['messages'])
-    assert 'højst 8 runder' in seen[0]['messages'][1]['content'] and 'højst fem bestemmelser' in seen[0]['messages'][1]['content']
+    assert 'højst 10 runder' in seen[0]['messages'][1]['content'] and 'højst fem bestemmelser' in seen[0]['messages'][1]['content']
     assert row['turns'] == 3 and row['reward'] == 0.0 and row['answered'] == 1.0 and len(row['calls']) == 2
     assert row['forced'] and [c['repeat'] for c in row['calls']] == [False, True]
 
@@ -241,3 +241,34 @@ def test_a_hosted_server_out_of_order_is_not_a_wrong_answer(col, monkeypatch):
 def test_an_unknown_track_is_refused():
     with pytest.raises(ValueError, match='unknown track'):
         messages(ITEM, 'lookup_new')
+
+
+def test_several_attempts_per_question_share_the_id_and_are_drawn_without_a_seed(col, monkeypatch, tmp_path):
+    from danish_tax_rulings import run
+    items, out = tmp_path / 'items.jsonl', tmp_path / 'out.jsonl'
+    items.write_text(''.join(json.dumps({**ITEM, 'id': i}, ensure_ascii=False) + '\n' for i in ('a', 'b')), encoding='utf-8')
+    monkeypatch.setattr('danish_tax_rulings.collection.Collection', lambda: col)
+
+    def ask(*more):
+        server, seen = serve([{'role': 'assistant', 'content': 'Svar: Ja'}] * 6)
+        monkeypatch.setattr('sys.argv', ['run', '--items', str(items), '--track', 'lookup_must', '--model', 'scripted', '--out', str(out),
+                                         '--base-url', f'http://127.0.0.1:{server.server_port}/v1', *more])
+        try:
+            run.main()
+        finally:
+            server.shutdown()
+        return seen, [json.loads(l) for l in open(out, encoding='utf-8')]
+
+    wide = ['--attempts', '3', '--temperature', '1', '--top-p', '1', '--top-k', '-1']
+    seen, rows = ask(*wide)
+    assert [(r['id'], r['attempt']) for r in rows] == [(i, n) for i in 'ab' for n in (1, 2, 3)]
+    assert len(seen) == 6 and all((r['temperature'], r['top_p'], r['top_k'], r['max_tokens']) == (1.0, 1.0, -1, 4000) and 'seed' not in r for r in seen)
+    assert all(r['seed'] is None and r['sampling']['top_k'] == -1 for r in rows)
+    out.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows if (r['id'], r['attempt']) != ('a', 2)), encoding='utf-8')
+    seen, rows = ask(*wide)  # a run that is started again asks only what is missing
+    assert len(seen) == 1 and sorted((r['id'], r['attempt']) for r in rows) == [(i, n) for i in 'ab' for n in (1, 2, 3)]
+
+    out.unlink()
+    seen, rows = ask('--seed', '5')  # without --attempts: one row per question, as before
+    assert [r['id'] for r in rows] == ['a', 'b'] and all(r['seed'] == 5 and 'attempt' not in r and 'sampling' not in r for r in rows)
+    assert all((r['seed'], r['top_k']) == (5, 20) for r in seen) and len(ask('--seed', '5')[0]) == 0

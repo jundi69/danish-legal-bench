@@ -1,4 +1,4 @@
-"""One benchmark question as a task, in five tracks, and how an attempt is scored.
+"""One benchmark question as a task, in six tracks, and how an attempt is scored.
 
 The tracks differ only in what law the model is given:
 
@@ -11,6 +11,8 @@ The tracks differ only in what law the model is given:
 - "lookup_must": the same with one more sentence in the prompt, which demands at least one section read before the
   answer. In the first trial the untuned model answered three of four questions without touching a tool; this track
   shows how much of that is wording.
+- "lookup_rulings": lookup_must plus two tools over earlier rulings (danish_tax_rulings/rulings.py), because the
+  council decides by its earlier practice and not by the statute alone. Only rulings older than the question are shown.
 
 These are the rows published tool-use work reports beside a trained agent: no tools, single-shot retrieval, the gold
 documents, and the untrained model with the same tools (for example arXiv 2510.24126, table 1).
@@ -32,19 +34,29 @@ import re
 
 from danish_tax_rulings.provisions import cited, listed_in_rules
 
-TRACKS = ('rules', 'closed', 'paste', 'lookup', 'lookup_must')
-LOOKUP_TRACKS = ('lookup', 'lookup_must')  # the tracks in which the model gets the tools
-MAX_TURNS = 8  # model calls that may ask for tools; the multi-turn legal search paper found 2 too few to learn from
+TRACKS = ('rules', 'closed', 'paste', 'lookup', 'lookup_must', 'lookup_rulings', 'lookup_rulings_top')
+RULING_TRACKS = ('lookup_rulings', 'lookup_rulings_top')  # the look-up tracks with the ruling tools on top
+# An upper bound, not a score: every ruling_search first shows the rulings the council's own reasoning cites, which is
+# the answer key's side of the question. It says what a perfect search could give at most. Its attempts are never
+# training rows: the converter and the reward step refuse them.
+UPPER_BOUND_TRACKS = ('lookup_rulings_top',)
+LOOKUP_TRACKS = ('lookup', 'lookup_must') + RULING_TRACKS  # the tracks in which the model gets the tools
+MAX_TURNS = 10  # model calls that may ask for tools; the multi-turn legal search paper found 2 too few to learn from
+RULING_HITS = 10  # rulings a ruling_search shows; on unused training questions the cited ruling is in the first 5 for 32% and in the first 10 for 44%
 # Version of the look-up prompt and loop, written into every result row.
 # 1 (first run, 2026-12-24): the model was not told its limit, and at the limit it was only barred from calling. It
 #   was then usually in the middle of starting another search, the server removed that text, and no answer was left
 #   (20 of 21 forced answers in the first sample). The "Bestemmelser:" line had no cap and sometimes ran on as an
 #   endless list of section numbers.
 # 2: the prompt states the limit, the model is told when it is reached, and the list is capped at five.
-LOOKUP_VERSION = 2
+# 3 (2026-12-25): 10 rounds, not 8, on every look-up track, and ruling_search shows 10 rulings, not 5. With the ruling
+#   tools on top of the statute tools, 90% of the untuned model's attempts and 30% of the tuned model's ran out at 8.
+LOOKUP_VERSION = 3
 LAST_CALL = ('Du har brugt alle dine opslag. Svar nu uden flere opslag: begrund kort, skriv linjen "Bestemmelser:", og '
              'afslut med en linje, der kun består af "Svar: Ja" eller "Svar: Nej".')
 ANSWER = re.compile(r'svar\**\s*:\s*\**\s*(ja|nej)\b', re.I)
+RULINGS_ASK = ('Skatterådet følger sin tidligere praksis. Tidligere afgørelser kan du søge i med ruling_search og læse med ruling_read; '
+               'kun afgørelser fra før afgørelsesdatoen vises. Henvis til dem med SKM-nummer i begrundelsen. ')
 CLOSING = 'afslut med en linje, der kun består af "Svar: Ja" eller "Svar: Nej".'
 TOOLS = [
     {'type': 'function', 'function': {
@@ -63,6 +75,23 @@ TOOLS = [
             'section': {'type': 'string', 'description': 'Paragrafnummer, fx "16" eller "16 A"'},
             'part': {'type': 'integer', 'description': 'Hvilken del af en lang paragraf (1 er den første)'}}, 'required': ['law', 'section']}}},
 ]
+RULING_TOOLS = [
+    {'type': 'function', 'function': {
+        'name': 'ruling_search',
+        'description': 'Søg med ord i tidligere afgørelser fra Skatterådet, Landsskatteretten, domstolene m.fl. fra før afgørelsesdatoen. Giver de 5 bedste med SKM-nummer, dato eller år, myndighed, titel og begyndelsen af resuméet.',
+        'parameters': {'type': 'object', 'properties': {'query': {'type': 'string', 'description': 'Søgeord, fx "fradrag renteudgifter koncernforbundne selskaber"'}}, 'required': ['query']}}},
+    {'type': 'function', 'function': {
+        'name': 'ruling_read',
+        'description': 'Læs en tidligere afgørelse. Teksten kommer i dele; bed om en anden del med part.',
+        'parameters': {'type': 'object', 'properties': {
+            'skm': {'type': 'string', 'description': 'Afgørelsens SKM-nummer, som ruling_search viser det'},
+            'part': {'type': 'integer', 'description': 'Hvilken del af afgørelsen (1 er den første)'}}, 'required': ['skm']}}},
+]
+
+
+def tools_for(track):
+    """The tool descriptions sent to the model in a look-up track."""
+    return TOOLS + RULING_TOOLS if track in RULING_TRACKS else TOOLS
 
 
 def pasted(item, collection, k=5):
@@ -96,7 +125,7 @@ def messages(item, track, collection=None):
             '', 'Slå de relevante bestemmelser op med værktøjerne, før du svarer: law_search søger med ord, '
             'law_list_sections viser en lovs paragraffer, og law_read_section læser en paragraf. Lovene vises, '
             f'som de gjaldt på afgørelsesdatoen. Du har højst {MAX_TURNS} runder med opslag; stop, når du har det, du skal bruge. ' + ('Du skal læse mindst én bestemmelse med law_read_section, før du svarer; '
-            'svar ikke ud fra hukommelsen alene. ' if track == 'lookup_must' else '') + 'Begrund kort. Skriv derefter en linje "Bestemmelser:" med højst fem bestemmelser, '
+            'svar ikke ud fra hukommelsen alene. ' if track != 'lookup' else '') + (RULINGS_ASK if track in RULING_TRACKS else '') + 'Begrund kort. Skriv derefter en linje "Bestemmelser:" med højst fem bestemmelser, '
             'du bygger på, som lov og paragraf adskilt af semikolon (fx "Bestemmelser: ligningsloven § 16; momsloven § 13"), og '
             + CLOSING])
     else:
@@ -140,6 +169,29 @@ def call_tool(collection, date, name, args, shown, read):
     except (KeyError, TypeError, ValueError) as e:
         return f'Fejl i kaldet til {name}: {type(e).__name__}: {e}. Tjek argumenterne.'
     return f'Ukendt værktøj: {name}. Brug law_search, law_list_sections eller law_read_section.'
+
+
+def call_ruling_tool(rulings, item, name, args, shown, opened, first=()):
+    """The same for the ruling tools. The time rule and the ban on the question's own ruling sit in `rulings`, which gets
+    the decision date and the question's own document with every call. `shown` and `opened` collect SKM numbers.
+    `first` (upper-bound track only): SKM numbers a search shows before its own hits."""
+    date, own = item['case_decided'], item['source_eli']
+    try:
+        if name == 'ruling_search':
+            hits = rulings.search(str(args['query']), date, own, RULING_HITS)
+            if first:
+                hits = ([(r, 0.0) for r in rulings.rows if r['skm'] in first] + [h for h in hits if h[0]['skm'] not in first])[:RULING_HITS]
+            shown.extend(r['skm'] for r, _ in hits)
+            return rulings.hits_text(hits)
+        if name == 'ruling_read':
+            row, text = rulings.read(str(args['skm']), date, own, args.get('part', 1))
+            if row:
+                shown.append(row['skm'])
+                opened.append(row['skm'])
+            return text
+    except (KeyError, TypeError, ValueError) as e:
+        return f'Fejl i kaldet til {name}: {type(e).__name__}: {e}. Tjek argumenterne.'
+    return f'Ukendt værktøj: {name}. Brug {", ".join(t["function"]["name"] for t in TOOLS + RULING_TOOLS)}.'
 
 
 def is_failure(result):

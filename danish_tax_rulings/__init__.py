@@ -4,11 +4,11 @@ The verifiers taskset is imported on first use, because verifiers itself only ru
 of this package runs anywhere.
 """
 
-__all__ = ['RulingsTaskset']
+__all__ = ['RulingsTaskset', 'LastCallHarness']
 
 
 def __getattr__(name):
-    if name == 'RulingsTaskset':
-        from danish_tax_rulings.vf_taskset import RulingsTaskset
-        return RulingsTaskset
+    if name in __all__:  # LastCallHarness is exported so the library finds it as harness id "danish-tax-rulings"
+        from danish_tax_rulings import vf_taskset
+        return getattr(vf_taskset, name)
     raise AttributeError(name)

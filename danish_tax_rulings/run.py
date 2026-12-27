@@ -15,9 +15,19 @@ call with tools off), `markup` (tool-call text left in the reply), `error` (the 
 example a conversation longer than its limit; a server that cannot be reached stops the run instead), and per call
 `failed` and `repeat`.
 
+Track "lookup_rulings" adds five fields: `r_listed` (the rulings the council's reasoning cites that the collection
+holds and the time rule lets through), `r_shown` and `r_opened` (what the tools showed and what the model read, as SKM
+numbers), `r_listed_opened` (whether one of the listed was read; null when none is listed), and `rulings_version`
+(which ruling search was used; rows without it are from version 1).
+
 A model behind a paid API (the teacher) is asked the same way with `--hosted <key file>`: the key is sent, sampling is
 left to the provider, a busy or failing server is asked again, each row records what the provider charged, and
 `--max-usd` stops new questions once the output file has cost that much.
+
+For reinforcement learning (train/rl.py) `--attempts 8` asks every question eight times in one run, with sampling left
+wide open: `--temperature 1 --top-p 1 --top-k -1`. The rows of a question share its `id` and carry their number in
+`attempt` and what was sent in `sampling`. No seed is sent: with one, the attempts at a question would be copies of each
+other, and every turn of an attempt would draw from the same row of random numbers.
 """
 import argparse
 import http.client
@@ -29,7 +39,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from danish_tax_rulings.provisions import cited
-from danish_tax_rulings.task import LAST_CALL, LOOKUP_TRACKS, LOOKUP_VERSION, MAX_TURNS, TOOLS, TRACKS, call_tool, is_failure, listed, messages, pasted, score
+from danish_tax_rulings.task import LAST_CALL, LOOKUP_TRACKS, LOOKUP_VERSION, MAX_TURNS, RULING_TRACKS, TRACKS, UPPER_BOUND_TRACKS, call_ruling_tool, call_tool, is_failure, listed, messages, pasted, score, tools_for
 
 RETRY_WAIT = 10  # seconds before a busy hosted server is asked again, times the number of tries so far
 REFUSED = (400, 413, 422)  # the server read the request and will not answer this conversation, for example because it is too long
@@ -68,7 +78,7 @@ def chat(base_url, payload, timeout=1800, key='none', tries=1):
         time.sleep(RETRY_WAIT * (i + 1))
 
 
-def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TURNS, key='none', tries=1):
+def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TURNS, key='none', tries=1, rulings=None):
     """One attempt at one question. Returns the row that is written to the results file."""
     msgs = messages(item, track, collection)
     shown, read, calls, tokens, cost = [], [], [], {'prompt': 0, 'completion': 0, 'first_prompt': 0, 'by_turn': []}, None
@@ -78,10 +88,12 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
         read = list(shown)
     reply, error, forced, asked, finish = '', None, False, set(), None
     looks_up = track in LOOKUP_TRACKS
+    with_rulings, r_shown, r_opened = track in RULING_TRACKS, [], []
+    first = set(rulings.listed(item)) if track in UPPER_BOUND_TRACKS else ()
     for turn in range(max_turns + 1):
         payload = {'model': model, 'messages': msgs, **sampling}
         if looks_up:
-            payload['tools'] = TOOLS
+            payload['tools'] = tools_for(track)
             forced = turn == max_turns
             if forced:  # say so in words: barring calls alone leaves a model that is mid-search with nothing to say
                 msgs.append({'role': 'user', 'content': LAST_CALL})
@@ -118,7 +130,12 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
             name, raw = call['function']['name'], call['function']['arguments'] or '{}'
             try:
                 args = json.loads(raw)
-                result = call_tool(collection, item['case_decided'], name, args, shown, read) if isinstance(args, dict) else 'Fejl: argumenterne skal være et JSON-objekt.'
+                if not isinstance(args, dict):
+                    result = 'Fejl: argumenterne skal være et JSON-objekt.'
+                elif with_rulings and not name.startswith('law_'):
+                    result = call_ruling_tool(rulings, item, name, args, r_shown, r_opened, first)
+                else:
+                    result = call_tool(collection, item['case_decided'], name, args, shown, read)
             except json.JSONDecodeError:
                 args, result = raw, 'Fejl: argumenterne er ikke gyldig JSON.'
             calls.append({'name': name, 'args': args, 'chars': len(result), 'turn': turn + 1,
@@ -127,12 +144,18 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
             msgs.append({'role': 'tool', 'tool_call_id': call['id'], 'content': result})
     gold = listed(item, collection)
     named = cited(item['context'] + ' ' + item['question'], collection.known)
+    extra = {}
+    if with_rulings:  # the rulings the council's reasoning cites that the tools could have shown, and what the model saw
+        r_listed = rulings.listed(item)
+        extra = {'rulings_version': rulings.version, 'r_listed': r_listed, 'r_shown': r_shown, 'r_opened': r_opened,
+                 'r_listed_opened': any(s in r_opened for s in r_listed) if r_listed else None}
     return {'id': item['id'], 'track': track, 'lookup_version': LOOKUP_VERSION, 'model': model, 'key': item['outcome_class'],
             **score(reply, item['outcome_class'], gold, shown, read, collection.known),
             'listed': gold,
             'named_in_question': [p for p in gold if tuple(p) in named],
             'shown': shown,
             'opened': read,
+            **extra,
             'transcript': msgs[start:] + [{'role': 'assistant', 'content': reply}],
             'calls': calls,
             'turns': turn + 1,
@@ -156,6 +179,10 @@ def summary(rows):
                 f"precision {mean('cited_precision'):.3f}, tool calls {len(calls) / len(rows):.1f} (failed {sum(c['failed'] for c in calls)}, "
                 f"repeats {sum(c['repeat'] for c in calls)}), no tool call {sum(not r['calls'] for r in rows)}, "
                 f"forced {sum(r['forced'] for r in rows)}, markup {sum(r['markup'] for r in rows)}")
+    if rows and rows[0]['track'] in RULING_TRACKS:
+        with_list = [r for r in rows if r['r_listed']]
+        out += (f", read a ruling {sum(bool(r['r_opened']) for r in rows)}, read a ruling the council cites "
+                f"{sum(r['r_listed_opened'] for r in with_list)} of {len(with_list)}")
     return out
 
 
@@ -175,12 +202,16 @@ def main():
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=8, help='questions asked at the same time')
     ap.add_argument('--ids-file', help='ask only the questions whose ids stand in this file, in its order')
+    ap.add_argument('--attempts', type=int, default=0, help='ask each question this many times, without a seed; see the top of this file')
     ap.add_argument('--hosted', metavar='KEY_FILE', help='the model is behind a paid API: send the key in this file, leave sampling to the provider, ask a busy server again')
     ap.add_argument('--max-usd', type=float, default=0, help='with --hosted: start no new question once the output file has cost this much (questions already started finish)')
     a = ap.parse_args()
 
     from danish_tax_rulings.collection import Collection
-    collection = Collection()
+    collection, rulings = Collection(), None
+    if a.track in RULING_TRACKS:
+        from danish_tax_rulings.rulings import Rulings
+        rulings = Rulings()
     items = [json.loads(l) for l in open(a.items, encoding='utf-8') if l.strip()]
     if a.ids_file:
         wanted = Path(a.ids_file).read_text(encoding='utf-8').split()
@@ -189,28 +220,34 @@ def main():
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     earlier = [json.loads(l) for l in open(out, encoding='utf-8')] if out.exists() else []
-    done = {r['id'] for r in earlier}
+    done = {(r['id'], r.get('attempt')) for r in earlier}
     sampling = settings(a.temperature, a.top_p, a.top_k, a.max_tokens, a.seed, a.thinking, bool(a.hosted))
+    label = {'seed': a.seed}
+    if a.attempts:
+        sampling.pop('seed', None)
+        label = {'seed': None, 'sampling': sampling}
     key, tries = (Path(a.hosted).read_text(encoding='utf-8').strip(), 4) if a.hosted else ('none', 1)
     spent = [sum(r.get('cost') or 0 for r in earlier)]  # the cap covers the whole file, so a resumed run cannot pass it
     stopped = []
 
-    def one(item):
+    def one(ask):
+        item, number = ask
         if stopped or (a.max_usd and spent[0] >= a.max_usd):
             return None
         try:
-            row = attempt(item, a.track, collection, a.base_url, a.model, sampling, key=key, tries=tries)
+            row = attempt(item, a.track, collection, a.base_url, a.model, sampling, key=key, tries=tries, rulings=rulings)
         except Unavailable as e:  # no row is written, so the question is asked again when the run is resumed
             stopped.append(str(e))
             return None
         spent[0] += row['cost'] or 0
-        return row
+        return {**row, 'attempt': number} if a.attempts else row
 
-    todo = [item for item in items if item['id'] not in done]
+    numbers = range(1, a.attempts + 1) if a.attempts else [None]
+    todo = [(item, n) for item in items for n in numbers if (item['id'], n) not in done]
     with open(out, 'a', encoding='utf-8') as f, ThreadPoolExecutor(a.workers) as pool:
         for row in pool.map(one, todo):
             if row:
-                f.write(json.dumps({**row, 'seed': a.seed}, ensure_ascii=False) + '\n')
+                f.write(json.dumps({**row, **label}, ensure_ascii=False) + '\n')
                 f.flush()
     if a.max_usd:
         print(f'cost of this file so far: ${spent[0]:.3f} (cap ${a.max_usd})')

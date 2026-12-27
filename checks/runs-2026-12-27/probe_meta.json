@@ -1,0 +1,46 @@
+{
+ "base_model": "Qwen/Qwen3.5-9B",
+ "base_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "script_sha256": "92872d43b8785a4b91da0df031f987e87477df21434bc86e58504f0c53d5e755",
+ "prompts_sha256": "6fe405b4a48e38e6cd7afb08346ff2117f7ce8a05a98a088563f9a10e5f6265a",
+ "how": "output_hidden_states",
+ "stack": "model.language_model.layers",
+ "states_a_prompt": 33,
+ "picked": [
+  0,
+  5,
+  9,
+  14,
+  18,
+  23,
+  27,
+  32
+ ],
+ "views": [
+  "end of prompt",
+  "after Svar:",
+  "mean over prompt"
+ ],
+ "shape": [
+  1894,
+  3,
+  9,
+  4096
+ ],
+ "prefix_ids": [
+  50,
+  917,
+  25
+ ],
+ "ja_id": 22158,
+ "nej_id": 183178,
+ "open_ja_id": 50680,
+ "open_nej_id": 8547,
+ "device": "cuda",
+ "dtype": "torch.bfloat16",
+ "torch": "2.15.0+cu132",
+ "read": 1894,
+ "skipped": [],
+ "not_reached": 0,
+ "seconds": 739
+}

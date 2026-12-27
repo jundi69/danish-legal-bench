@@ -6,7 +6,9 @@ copying, all of it checkable without a judge:
 - the answer is the agency's;
 - the model stopped by itself, inside its limit, and left no call text in the answer;
 - every tool call was valid and none was a repeat;
-- at least one provision the agency lists was opened in full.
+- at least one provision the agency lists was opened in full;
+- what the model wrote holds no letter from another script than the Latin one (a larger model used as teacher
+  sometimes drops Chinese or Cyrillic words into its Danish; added 2026-12-25).
 
 The last rule is what ties the example to looking up: a right answer after opening nothing relevant is a guess and
 teaches guessing. It is our addition; the first three follow published recipes that train on filtered rollouts.
@@ -33,9 +35,25 @@ it has to be the prompt the model was sent.
 """
 import argparse
 import json
+import unicodedata
 from collections import Counter
 
-from danish_tax_rulings.task import LOOKUP_TRACKS, LOOKUP_VERSION, TOOLS, messages
+from danish_tax_rulings.task import LOOKUP_TRACKS, LOOKUP_VERSION, UPPER_BOUND_TRACKS, messages, tools_for
+
+
+def foreign_letters(row):
+    """True if what the model wrote (its text and its call arguments) holds a letter whose Unicode name does not start with LATIN."""
+    text = ''
+    for m in row.get('transcript') or [{'role': 'assistant', 'content': row['reply']}]:
+        if m['role'] == 'assistant':
+            text += m.get('content') or ''
+            for c in m.get('tool_calls') or []:
+                raw = c['function']['arguments'] or ''
+                try:
+                    text += json.dumps(json.loads(raw), ensure_ascii=False)  # written out, so an escaped letter is seen too
+                except ValueError:
+                    text += raw
+    return any(c.isalpha() and not unicodedata.name(c, '').startswith('LATIN') for c in text)
 
 
 def why_not(row):
@@ -48,8 +66,8 @@ def why_not(row):
         return 'did not stop by itself'
     if row['markup']:
         return 'call text left in the answer'
-    if row['track'] not in LOOKUP_TRACKS:
-        return None  # a plain row: nothing to look up, so the rules about calls do not apply
+    if row['track'] not in LOOKUP_TRACKS:  # a plain row: nothing to look up, so the rules about calls do not apply
+        return 'letters from another script' if foreign_letters(row) else None
     if not row['calls']:
         return 'no tool call'
     if any(c['failed'] for c in row['calls']):
@@ -58,6 +76,8 @@ def why_not(row):
         return 'a repeated call'
     if not any(p in row['opened'] for p in row['listed']):
         return 'no listed provision opened'
+    if foreign_letters(row):
+        return 'letters from another script'
     return None
 
 
@@ -70,7 +90,7 @@ def example(row, item):
             m = {**m, 'tool_calls': [{**c, 'function': {'name': c['function']['name'], 'arguments': json.loads(c['function']['arguments'] or '{}')}}
                                      for c in m['tool_calls']]}
         out.append(m)
-    tools = {'tools': TOOLS} if row['track'] in LOOKUP_TRACKS else {}
+    tools = {'tools': tools_for(row['track'])} if row['track'] in LOOKUP_TRACKS else {}
     return {'id': row['id'], 'key': row['key'], 'seed': row.get('seed'), **tools, 'messages': out}
 
 
@@ -90,6 +110,8 @@ def main():
         for row in map(json.loads, open(path, encoding='utf-8')):
             if row['id'] in banned or row['id'] not in items:
                 raise SystemExit(f"{row['id']} in {path} is not an allowed question: nothing was written")
+            if row['track'] in UPPER_BOUND_TRACKS:
+                raise SystemExit(f"{row['id']} in {path} is from the upper-bound track {row['track']}, which was shown the council's cited rulings: nothing was written")
             if row['track'] in LOOKUP_TRACKS and row.get('lookup_version', 1) != LOOKUP_VERSION:
                 raise SystemExit(f"{row['id']} in {path} was asked with look-up prompt version {row.get('lookup_version', 1)}, not {LOOKUP_VERSION}: nothing was written")
     reasons, kept, written, per_question = Counter(), [], 0, Counter()

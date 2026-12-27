@@ -152,6 +152,13 @@ def answer_weights(answers):
     return {a: len(answers) / (len(counts) * n) for a, n in counts.items()}
 
 
+def group_weights(keys):
+    """Weight per 'group/answer' key: inside each group the answers get the same total weight, a group's total weight
+    is its number of rows, and the mean weight over all rows is 1."""
+    group = lambda k: k.rsplit("/", 1)[0]  # noqa: E731
+    return {k: w for g in sorted(set(map(group, keys))) for k, w in answer_weights([k for k in keys if group(k) == g]).items()}
+
+
 def batch_step(model, batch, device):
     """Mean loss of the rows in `batch`, each (token ids, prompt length, weight); adds the gradient of the weighted mean."""
     return sum(target_loss(model, ids.to(device), n, backward_scale=w / len(batch)) for ids, n, w in batch) / len(batch)
@@ -172,6 +179,7 @@ def main(argv=None):
     ap.add_argument("--max-tokens", type=int, default=20480)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--weight-answers", action="store_true", help="weight rows so Ja and Nej pull equally; see the top of this file")
+    ap.add_argument("--weight-groups", action="store_true", help="as --weight-answers, but inside each value of the rows' 'group' field: Ja and Nej pull equally within every group")
     ap.add_argument("--answer-only", action="store_true", help="train on the answer line alone, without the reasoning; see the top of this file")
     ap.add_argument("--revision", help="commit of --model on the Hub; the commit that was loaded is recorded either way")
     ap.add_argument("--no-grad-checkpoint", action="store_true", help="faster, needs far more memory on long rows")
@@ -212,11 +220,14 @@ def main(argv=None):
             sets[name] = [e for e in enc if e]
             if name == "train":
                 answers = [answer_of(r) for r, e in zip(rows, enc) if e]
+                groups = [r.get("group", "") for r, e in zip(rows, enc) if e]
             record[f"{name}_rows"] = len(sets[name])
             record[f"{name}_left_out"] = [r["id"] for r, e in zip(rows, enc) if not e]
             print(f"{name}: {len(sets[name])} rows, {len(rows) - len(sets[name])} left out as longer than {a.max_tokens} tokens")
 
-        weight = answer_weights(answers) if a.weight_answers else dict.fromkeys(answers, 1.0)
+        if a.weight_groups:
+            answers = [f"{g}/{k}" for g, k in zip(groups, answers)]
+        weight = group_weights(answers) if a.weight_groups else answer_weights(answers) if a.weight_answers else dict.fromkeys(answers, 1.0)
         record.update(answer_rows={k: answers.count(k) for k in sorted(set(answers))}, answer_weights=weight)
         sets["train"] = [(ids, n, weight[k]) for (ids, n), k in zip(sets["train"], answers)]
         print(f"rows per answer {record['answer_rows']}, weights {weight}")

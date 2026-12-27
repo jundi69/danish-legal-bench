@@ -25,6 +25,7 @@ class LookupState(vf.State):
     read: list[list[str]] = []      # the ones it opened in full with read_section
     calls: int = 0
     failed: int = 0                 # calls that came back as an error message
+    forced: bool = False            # the answer came from the last call, with the tools off (set when the rollout ends)
 
 
 class LawToolset(vf.Toolset[vf.SharedToolsetConfig, LookupState]):

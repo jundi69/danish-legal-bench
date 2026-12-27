@@ -1,0 +1,63 @@
+"""Every scored setting of Qwen3.5 9B on the 358 scoring questions, in one table, from the stored answers.
+
+    python checks/runs-2026-12-27/summary_358.py        (repo root; numpy not needed)
+
+The answers are in .pod/ on the machine that ran the sessions and are not in the repository, so this script
+documents how the table in the README was computed; its output is summary_358.txt beside it. Per setting: right
+answers as the mean over the sampling passes, on all 358 and on the 249 questions whose ruling holds no training
+question; how often an answer was given; how often it said Ja; and how well the share of Ja votes over three passes
+ranks the questions (0.5 is a coin). Word counting is a naive Bayes on the words of facts and question, fitted on
+training questions from rulings that hold no scoring question.
+"""
+import glob, json, math, re, statistics
+from collections import Counter
+
+L = lambda p: [json.loads(l) for l in open(p, encoding='utf-8') if l.strip()]  # noqa: E731
+score = L('.pod/smoke/score/rulings_items.jsonl')
+ids = [r['id'] for r in score]; key = {r['id']: r['outcome_class'] for r in score}; sid = set(ids); src = {r['source_eli'] for r in score}
+clean = [i for i in ids if i in set(json.load(open('.pod/clean_ids_249.json')))]
+R = '.pod/smoke/score/result_%s/unpack%s/out/results/%s-s%d/*.jsonl'
+ARMS = [('untuned, law handed over, no tools', 'warm8', '', 'think-rules-off'), ('untuned, law handed over, thinking on', 'warm8', '', 'think-rules-on'),
+        ('untuned, statute tools', 'rulings2', '', 'rerun-lookup_must-untuned'),
+        ('tuned, 96 examples', 'warm4', '', 'warm4-lookup_must-bal96'), ('tuned, 190 examples, training 1', 'warm4', '', 'warm4-lookup_must-bal190'),
+        ('tuned, 190 examples, training 2', 'warm5', '', 'warm5-lookup_must-bal190s1'), ('tuned, 190 examples, training 3', 'warm5', '', 'warm5-lookup_must-bal190s2'),
+        ('tuned, 292 examples', 'warm5', '', 'warm5-lookup_must-bal292'), ('tuned, 343 examples', 'warm4', '', 'warm4-lookup_must-w343'),
+        ('tuned, 420 examples, two teachers', 'warm5', '', 'warm5-lookup_must-big'), ('tuned, 402 examples, at most 6 rounds', 'warm[67]', '', 'warm6-lookup_must-open0'),
+        ('tuned, 744 examples, training 1', 'warm[67]', '', 'warm6-lookup_must-full0'), ('tuned, 744 examples, training 2', 'warm[67]', '', 'warm6-lookup_must-full1'),
+        ('tuned, 744 examples, training 3', 'warm[67]', '', 'warm6-lookup_must-full2'),
+        ('before RL (start adapter)', 'rlfull', '_out_from10', 'rlfull-lookup_must-start'), ('after RL, 12 updates', 'rlfull', '_out_from10', 'rlfull-lookup_must-u12')]
+
+
+def said(r):
+    if not r['answered']:
+        return None
+    return r['key'] if r['reward'] == 1 else ('nej' if r['key'] == 'ja' else 'ja')
+
+
+def auc(v, sub):
+    pos = [v[i] for i in sub if key[i] == 'ja']; neg = [v[i] for i in sub if key[i] == 'nej']
+    return sum((p > n) + 0.5 * (p == n) for p in pos for n in neg) / (len(pos) * len(neg))
+
+
+print('%-40s passes | right 358 | right 249 | answered | says Ja | ranking 358 | ranking 249' % 'setting')
+for name, res, tail, run in ARMS:
+    ps = [{r['id']: r for r in L(f)} for s in (1, 2, 3) for f in glob.glob(R % (res, tail, run, s))]
+    ps = [p for p in ps if len(p) == 358 and set(p) == sid]  # a pass that was cut short is left out
+    if not ps:
+        print('%-40s no complete pass found' % name); continue
+    right = lambda sub: 100 * statistics.fmean(p[i]['reward'] == 1 for p in ps for i in sub)  # noqa: E731
+    v = {i: (lambda a: sum(x == 'ja' for x in a) / max(1, len(a)))([said(p[i]) for p in ps if said(p[i])]) for i in ids}
+    a = [said(p[i]) for p in ps for i in ids]
+    print('%-40s %6d | %8.1f%% | %8.1f%% | %7.1f%% | %6.1f%% | %11.3f | %11.3f' % (name, len(ps), right(ids), right(clean), 100 * statistics.fmean(x is not None for x in a),
+          100 * statistics.fmean(x == 'ja' for x in a if x), auc(v, ids), auc(v, clean)))
+
+train = [r for f in ('items/auto_skat_v6_sft_train.jsonl', 'items/auto_skat_v6_more_train.jsonl') for r in L(f) if r['id'] not in sid and r['source_eli'] not in src]
+toks = lambda r: set(re.findall(r'[a-zæøå]{3,}', (r['context'] + ' ' + r['question']).lower()))  # noqa: E731
+cnt = {'ja': Counter(), 'nej': Counter()}; n = Counter()
+for r in train:
+    n[r['outcome_class']] += 1; cnt[r['outcome_class']].update(toks(r))
+vocab = {w for c in cnt.values() for w, k in c.items() if k >= 3}
+w = {r['id']: sum(math.log((cnt['ja'][x] + 1) / (n['ja'] + 2)) - math.log((cnt['nej'][x] + 1) / (n['nej'] + 2)) for x in toks(r) & vocab) for r in score}
+acc = lambda sub: 100 * statistics.fmean((w[i] > statistics.median(w[j] for j in sub)) == (key[i] == 'ja') for i in sub)  # noqa: E731
+print('%-40s %6s | %8.1f%% | %8.1f%% | %8s | %7s | %11.3f | %11.3f   (fitted on %d training questions; the upper half is called Ja)' % (
+    'word counting, no model', '-', acc(ids), acc(clean), '-', '-', auc(w, ids), auc(w, clean), len(train)))

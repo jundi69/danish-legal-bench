@@ -45,6 +45,37 @@ def words(text):
     return out
 
 
+def bm25_postings(texts):
+    """word -> (numbers of the texts that hold it, its BM25 weight in each)."""
+    counts = [Counter(words(t)) for t in texts]
+    length = np.array([sum(c.values()) for c in counts], dtype=np.float32)
+    norm = K1 * (1 - B + B * length / length.mean())
+    df = Counter(w for c in counts for w in c)
+    n = len(counts)
+    posts = {}
+    for i, c in enumerate(counts):
+        for w, tf in c.items():
+            posts.setdefault(w, []).append((i, tf))
+    out = {}
+    for w, p in posts.items():
+        ids = np.fromiter((i for i, _ in p), dtype=np.int32, count=len(p))
+        tf = np.fromiter((t for _, t in p), dtype=np.float32, count=len(p))
+        idf = np.log(1 + (n - df[w] + 0.5) / (df[w] + 0.5))
+        out[w] = (ids, idf * tf * (K1 + 1) / (tf + norm[ids]))
+    return out
+
+
+def bm25_best(posts, n, query, allowed, k):
+    """The k texts that match the query's words best, as (number, score), among those `allowed` (a mask over the n texts)."""
+    scores = np.zeros(n, dtype=np.float32)
+    for w in set(words(query)):
+        if w in posts:
+            ids, weight = posts[w]
+            scores[ids] += weight
+    scores[~allowed] = 0
+    return [(int(i), float(scores[i])) for i in np.argsort(-scores)[:k] if scores[i] > 0]
+
+
 class Collection:
     def __init__(self, acts=ACTS):
         meta = json.loads((Path(acts) / 'laws.json').read_text(encoding='utf-8'))
@@ -57,24 +88,7 @@ class Collection:
         self.known = {}
         for r in self.rows:
             self.known.setdefault(r['law'], set()).add(r['section'])
-        self._index()
-
-    def _index(self):
-        counts = [Counter(words(f"{r['law']} {r['heading']} {r['text']}")) for r in self.rows]
-        length = np.array([sum(c.values()) for c in counts], dtype=np.float32)
-        norm = K1 * (1 - B + B * length / length.mean())
-        df = Counter(w for c in counts for w in c)
-        n = len(counts)
-        posts = {}
-        for i, c in enumerate(counts):
-            for w, tf in c.items():
-                posts.setdefault(w, []).append((i, tf))
-        self.posts = {}
-        for w, p in posts.items():
-            ids = np.fromiter((i for i, _ in p), dtype=np.int32, count=len(p))
-            tf = np.fromiter((t for _, t in p), dtype=np.float32, count=len(p))
-            idf = np.log(1 + (n - df[w] + 0.5) / (df[w] + 0.5))
-            self.posts[w] = (ids, idf * tf * (K1 + 1) / (tf + norm[ids]))
+        self.posts = bm25_postings(f"{r['law']} {r['heading']} {r['text']}" for r in self.rows)
 
     # --- which text applies on a date ---
 
@@ -109,14 +123,7 @@ class Collection:
 
     def search(self, query, date, k=5):
         """The k sections that match the query's words best, as (row, score), among those in force on `date`."""
-        scores = np.zeros(len(self.rows), dtype=np.float32)
-        for w in set(words(query)):
-            if w in self.posts:
-                ids, weight = self.posts[w]
-                scores[ids] += weight
-        scores[~self._live(date)] = 0
-        top = np.argsort(-scores)[:k]
-        return [(self.rows[i], float(scores[i])) for i in top if scores[i] > 0]
+        return [(self.rows[i], s) for i, s in bm25_best(self.posts, len(self.rows), query, self._live(date), k)]
 
     def search_text(self, query, date, k=5):
         return self.hits_text(self.search(query, date, k))

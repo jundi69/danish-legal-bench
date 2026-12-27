@@ -112,3 +112,19 @@ def test_a_right_answer_without_tools_becomes_a_plain_row(col):
     ex = example(right, ITEM)
     assert 'tools' not in ex and [m['role'] for m in ex['messages']] == ['system', 'user', 'assistant']
     assert ex['messages'][:2] == messages(ITEM, 'closed') == seen[0]['messages'] and ex['messages'][2]['content'] == right['reply']
+
+
+def test_letters_from_another_script_drop_the_attempt(col):
+    chinese = {'role': 'assistant', 'content': 'Udlejning 租赁 er fritaget efter momslovens § 13.\nSvar: Ja'}
+    escaped = {'role': 'assistant', 'content': '', 'tool_calls': [call('law_search', query='\u0434\u0435 udlejning')]}  # Cyrillic, sent as \u escapes
+    assert why_not(run(col, [SEARCH, READ, chinese])[0]) == 'letters from another script'
+    assert why_not(run(col, [escaped, READ, YES])[0]) == 'letters from another script'
+    assert why_not(run(col, [SEARCH, chinese])[0]) == 'no listed provision opened'  # the earlier reasons keep their order
+    danish = {'role': 'assistant', 'content': 'Æ, ø, å og é i § 13, stk. 1, nr. 8: 25 % af 1.000 kr.\nSvar: Ja'}
+    assert why_not(run(col, [SEARCH, READ, danish])[0]) is None
+    server, _ = serve([chinese])
+    try:
+        plain = attempt(ITEM, 'closed', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', settings())
+    finally:
+        server.shutdown()
+    assert plain['reward'] == 1 and why_not(plain) == 'letters from another script'

@@ -1,0 +1,69 @@
+trainer file on this machine: sha256 2c1e759dfb5b219a; teacher examples 374, sha256 cd295be4df555291; total 204, most Nej 102, seed 20261225, floor 100, deadline 8880 s | at 0 s
+download done: /root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a | at 82 s
+own tests on this machine: 36 passed, 2 skipped in 12.75s | at 96 s
+serving untuned, extra flags: --override-generation-config {"top_k":20} | at 257 s
+preflight untuned: 23 s, 4 questions: right 0.500, answered 1.000, errors 0, found 0.354, read 0.312, all found 0.250, cited recall 0.354, precision 0.417, tool calls 8.0 (failed 3, repeats 0), no tool call 0, forced 4, markup 0 | at 280 s
+preflight: PASS 32 tool calls, 0 rows with markup or error, in 4 attempts | at 280 s
+token counts, teacher exchanges: ALL EQUAL: 374 of 374 examples pass (0 refused by the trainer); 1864 of 1864 turns have the server's prompt token count; turns with a call 1490, with several calls 1004, with no text before the call 1360; length of the passing examples median 8113, longest 16545 tokens; trained tokens per example median 1138 | at 357 s
+parser on turns with several calls: ALL HANDED BACK: 300 of 300 turns with several calls come back from the parser as written (604 of 604 calls) | at 364 s
+warm3-val-lookup_must-untuned-s1 qwen3.5-9b-untuned: 109 s, 58 questions: right 0.552, answered 0.897, errors 0, found 0.535, read 0.374, all found 0.375, cited recall 0.543, precision 0.438, tool calls 7.2 (failed 6, repeats 0), no tool call 0, forced 43, markup 0 | at 473 s
+untuned lookup_must s1 ended: loop version [2] {'forced, answered': 41, 'own stop, answered': 11, 'cut at the token limit, no answer': 4, 'forced, no answer': 2} | no tool call 0 | errors 0 | turns with several calls 0 of 419 | call text left in a reply 0 | at 473 s
+warm3-val-lookup_must-untuned-s2 qwen3.5-9b-untuned: 90 s, 58 questions: right 0.586, answered 0.845, errors 0, found 0.502, read 0.444, all found 0.321, cited recall 0.541, precision 0.515, tool calls 6.7 (failed 6, repeats 7), no tool call 1, forced 37, markup 0 | at 563 s
+untuned lookup_must s2 ended: loop version [2] {'forced, answered': 34, 'own stop, answered': 15, 'cut at the token limit, no answer': 6, 'forced, no answer': 3} | no tool call 1 | errors 0 | turns with several calls 1 of 389 | call text left in a reply 0 | at 563 s
+warm3-val-lookup_must-untuned-s3 qwen3.5-9b-untuned: 89 s, 58 questions: right 0.310, answered 0.897, errors 0, found 0.514, read 0.377, all found 0.321, cited recall 0.586, precision 0.423, tool calls 6.8 (failed 5, repeats 7), no tool call 1, forced 37, markup 0 | at 652 s
+untuned lookup_must s3 ended: loop version [2] {'forced, answered': 33, 'own stop, answered': 19, 'forced, no answer': 4, 'cut at the token limit, no answer': 1, 'own stop, no answer': 1} | no tool call 1 | errors 0 | turns with several calls 0 of 397 | call text left in a reply 0 | at 652 s
+warm3-val-closed-untuned-s1 qwen3.5-9b-untuned: 25 s, 58 questions: right 0.586, answered 1.000, errors 0 | at 677 s
+warm3-val-closed-untuned-s2 qwen3.5-9b-untuned: 29 s, 58 questions: right 0.638, answered 1.000, errors 0 | at 706 s
+warm3-val-closed-untuned-s3 qwen3.5-9b-untuned: 27 s, 58 questions: right 0.569, answered 1.000, errors 0 | at 733 s
+plain attempts on training questions: exit 0 after 240 s, 1376 questions: right 0.552, answered 0.995, errors 0 | at 973 s
+verifiers 0.5.2; wrapper tests without stand-ins: 7 passed, 4 warnings in 5.32s | at 982 s
+vf-run with harness danish-tax-rulings exit 0: 8/8 episodes ok, mean reward 0.250: /workspace/out/vf/run-danish-tax-rulings | at 1052 s
+vf-run traces, harness danish-tax-rulings: 8 episodes, 8 attempts, rewards [1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], ended {'agent_completed': 8}, cut short 2, errors 0, turns [9, 9, 9, 9, 9, 9, 7, 8], means {'answered': 0.75, 'found': 0.52, 'read': 0.45, 'tool_calls': 7.62, 'failed_calls': 0.25, 'forced': 0.75}, last call sent with tools barred 6, harness ['danish-tax-rulings'], sampling sent {'temperature': 0.7, 'top_p': 0.8, 'max_tokens': 4000} | at 1052 s
+exchange rows: picked 204 of 374 rows: Ja 109, Nej 95; asked for 204 with at most 102 Nej; in the file Ja 279, Nej 95 | at 1067 s
+plain rows kept: 757 examples kept of 1376 attempts, from 757 questions: Ja 488, Nej 269; opened a listed provision the question does not name: 0; reasons {'kept': 757, 'wrong or no answer': 617, 'did not stop by itself': 1, 'letters from another script': 1} | at 1067 s
+plain rows, token counts: picked 757 of 757 rows: Ja 488, Nej 269; the rest have another prompt token count on the server than in the trainer | at 1071 s
+plain rows picked: picked 204 of 757 rows: Ja 109, Nej 95; asked for Ja 109, Nej 95; in the file Ja 488, Nej 269 | at 1071 s
+arm a split: training file 186 examples from 186 questions (Ja 101, Nej 85); held back 18 from 18 questions; 0 from validation, all from training questions | at 1071 s
+arm a lengths: train: 186 rows, 1545833 tokens; row median 8091, longest 16545; target median 1118, longest 1664; 0 rows over 20480 validation: 18 rows, 152105 tokens; row median 8293, longest 11828; target median 1175, longest 1480; 0 rows over 20480  | at 1082 s
+arm b split: training file 378 examples from 349 questions (Ja 205, Nej 173); held back 30 from 26 questions; 0 from validation, all from training questions | at 1082 s
+arm b lengths: train: 378 rows, 1899219 tokens; row median 4028, longest 16545; target median 748, longest 2354; 0 rows over 20480 validation: 30 rows, 177249 tokens; row median 6970, longest 11828; target median 1045, longest 1919; 0 rows over 20480  | at 1093 s
+arm a trained: rows 186 left out 0 per answer {'Ja': 101, 'Nej': 85} peak GiB 27.37 losses [(1, 0.951, 0.913), (2, 0.791, 0.911), (3, 0.626, 0.956)]; adapter sha256 3ceaba84cee139c8 | at 1909 s
+a merged | at 2000 s
+serving a, extra flags: --override-generation-config {"top_k":20} | at 2041 s
+a adapter effect (base vs wrapped): PARITY first token equal on 4 of 58 prompts; gap in the log-probability of the transformers top token: median 0.9287, max 2.7744; top token missing from vLLM's top 5 on 14
+a merge check (wrapped vs merged in vLLM): PARITY first token equal on 58 of 58 prompts; gap in the log-probability of the transformers top token: median 0.0121, max 0.1089; top token missing from vLLM's top 5 on 0
+warm3-val-lookup_must-a-s1 qwen3.5-9b-teach-a: 62 s, 58 questions: right 0.569, answered 0.983, errors 0, found 0.696, read 0.619, all found 0.464, cited recall 0.668, precision 0.534, tool calls 7.9 (failed 5, repeats 9), no tool call 0, forced 9, markup 0 | at 2111 s
+a lookup_must s1 ended: loop version [2] {'own stop, answered': 48, 'forced, answered': 9, 'own stop, no answer': 1} | no tool call 0 | errors 0 | turns with several calls 177 of 281 | call text left in a reply 0 | at 2111 s
+warm3-val-lookup_must-a-s2 qwen3.5-9b-teach-a: 59 s, 58 questions: right 0.569, answered 1.000, errors 0, found 0.635, read 0.587, all found 0.375, cited recall 0.628, precision 0.580, tool calls 7.2 (failed 6, repeats 0), no tool call 0, forced 6, markup 0 | at 2170 s
+a lookup_must s2 ended: loop version [2] {'own stop, answered': 52, 'forced, answered': 6} | no tool call 0 | errors 0 | turns with several calls 145 of 273 | call text left in a reply 0 | at 2170 s
+warm3-val-lookup_must-a-s3 qwen3.5-9b-teach-a: 59 s, 58 questions: right 0.552, answered 1.000, errors 0, found 0.634, read 0.563, all found 0.411, cited recall 0.607, precision 0.530, tool calls 7.8 (failed 2, repeats 5), no tool call 0, forced 7, markup 0 | at 2229 s
+a lookup_must s3 ended: loop version [2] {'own stop, answered': 51, 'forced, answered': 7} | no tool call 0 | errors 0 | turns with several calls 173 of 279 | call text left in a reply 0 | at 2229 s
+warm3-val-closed-a-s1 qwen3.5-9b-teach-a: 19 s, 58 questions: right 0.586, answered 1.000, errors 0 | at 2248 s
+warm3-val-closed-a-s2 qwen3.5-9b-teach-a: 20 s, 58 questions: right 0.466, answered 1.000, errors 0 | at 2268 s
+warm3-val-closed-a-s3 qwen3.5-9b-teach-a: 40 s, 58 questions: right 0.534, answered 0.983, errors 0 | at 2308 s
+arm b trained: rows 378 left out 0 per answer {'Ja': 205, 'Nej': 173} peak GiB 27.38 losses [(1, 0.658, 0.692), (2, 0.524, 0.695), (3, 0.424, 0.733)]; adapter sha256 2df81e09aafc7069 | at 3314 s
+b merged | at 3357 s
+serving b, extra flags: --override-generation-config {"top_k":20} | at 3397 s
+b adapter effect (base vs wrapped): PARITY first token equal on 42 of 58 prompts; gap in the log-probability of the transformers top token: median 0.2337, max 2.2506; top token missing from vLLM's top 5 on 0
+b merge check (wrapped vs merged in vLLM): PARITY first token equal on 54 of 58 prompts; gap in the log-probability of the transformers top token: median 0.0333, max 0.2726; top token missing from vLLM's top 5 on 0
+warm3-val-lookup_must-b-s1 qwen3.5-9b-teach-b: 64 s, 58 questions: right 0.534, answered 0.983, errors 0, found 0.598, read 0.565, all found 0.357, cited recall 0.587, precision 0.438, tool calls 7.2 (failed 5, repeats 2), no tool call 0, forced 2, markup 0 | at 3470 s
+b lookup_must s1 ended: loop version [2] {'own stop, answered': 55, 'forced, answered': 2, 'cut at the token limit, no answer': 1} | no tool call 0 | errors 0 | turns with several calls 179 of 239 | call text left in a reply 0 | at 3470 s
+warm3-val-lookup_must-b-s2 qwen3.5-9b-teach-b: 58 s, 58 questions: right 0.483, answered 1.000, errors 0, found 0.617, read 0.577, all found 0.375, cited recall 0.606, precision 0.442, tool calls 7.3 (failed 3, repeats 5), no tool call 0, forced 4, markup 0 | at 3528 s
+b lookup_must s2 ended: loop version [2] {'own stop, answered': 54, 'forced, answered': 4} | no tool call 0 | errors 0 | turns with several calls 189 of 232 | call text left in a reply 0 | at 3528 s
+warm3-val-lookup_must-b-s3 qwen3.5-9b-teach-b: 82 s, 58 questions: right 0.586, answered 1.000, errors 0, found 0.600, read 0.585, all found 0.411, cited recall 0.605, precision 0.490, tool calls 7.4 (failed 6, repeats 1), no tool call 0, forced 1, markup 0 | at 3610 s
+b lookup_must s3 ended: loop version [2] {'own stop, answered': 57, 'forced, answered': 1} | no tool call 0 | errors 0 | turns with several calls 188 of 239 | call text left in a reply 0 | at 3610 s
+warm3-val-closed-b-s1 qwen3.5-9b-teach-b: 35 s, 58 questions: right 0.621, answered 0.983, errors 0 | at 3645 s
+warm3-val-closed-b-s2 qwen3.5-9b-teach-b: 23 s, 58 questions: right 0.552, answered 1.000, errors 0 | at 3668 s
+warm3-val-closed-b-s3 qwen3.5-9b-teach-b: 19 s, 58 questions: right 0.603, answered 1.000, errors 0 | at 3687 s
+stage 2 adapter on this machine: sha256 217da2510ac36b42 | at 3703 s
+warm2 merged | at 3724 s
+serving warm2, extra flags: --override-generation-config {"top_k":20} | at 3764 s
+warm3-val-lookup_must-warm2-s1 qwen3.5-9b-warm: 78 s, 58 questions: right 0.448, answered 0.983, errors 0, found 0.566, read 0.440, all found 0.375, cited recall 0.575, precision 0.420, tool calls 6.4 (failed 6, repeats 3), no tool call 0, forced 24, markup 0 | at 3842 s
+warm2 lookup_must s1 ended: loop version [2] {'own stop, answered': 33, 'forced, answered': 24, 'cut at the token limit, no answer': 1} | no tool call 0 | errors 0 | turns with several calls 0 of 371 | call text left in a reply 0 | at 3842 s
+warm3-val-lookup_must-warm2-s2 qwen3.5-9b-warm: 74 s, 58 questions: right 0.517, answered 0.966, errors 0, found 0.540, read 0.469, all found 0.321, cited recall 0.621, precision 0.428, tool calls 6.2 (failed 3, repeats 2), no tool call 0, forced 21, markup 0 | at 3916 s
+warm2 lookup_must s2 ended: loop version [2] {'own stop, answered': 36, 'forced, answered': 20, 'cut at the token limit, no answer': 1, 'forced, no answer': 1} | no tool call 0 | errors 0 | turns with several calls 0 of 360 | call text left in a reply 0 | at 3916 s
+warm3-val-lookup_must-warm2-s3 qwen3.5-9b-warm: 83 s, 58 questions: right 0.362, answered 0.948, errors 0, found 0.536, read 0.423, all found 0.357, cited recall 0.561, precision 0.465, tool calls 6.3 (failed 5, repeats 4), no tool call 0, forced 23, markup 0 | at 3999 s
+warm2 lookup_must s3 ended: loop version [2] {'own stop, answered': 33, 'forced, answered': 22, 'cut at the token limit, no answer': 2, 'forced, no answer': 1} | no tool call 0 | errors 0 | turns with several calls 0 of 363 | call text left in a reply 0 | at 3999 s
+warm3-val-closed-warm2-s1 qwen3.5-9b-warm: 21 s, 58 questions: right 0.534, answered 1.000, errors 0 | at 4020 s
+warm3-val-closed-warm2-s2 qwen3.5-9b-warm: 18 s, 58 questions: right 0.500, answered 1.000, errors 0 | at 4038 s
+warm3-val-closed-warm2-s3 qwen3.5-9b-warm: 21 s, 58 questions: right 0.552, answered 1.000, errors 0 | at 4059 s

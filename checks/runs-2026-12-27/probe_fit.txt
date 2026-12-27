@@ -1,0 +1,63 @@
+read 1894 prompts, skipped 0, not reached 0 | states [1894, 3, 9, 4096] by output_hidden_states | layers kept [0, 5, 9, 14, 18, 23, 27, 32] + final
+training questions used 1411 (Ja 0.71) | scoring questions read 358 of 358, clean among them 249
+
+cross-validated ranking quality on the training questions (best penalty per row):
+   end of prompt, token embeddings              0.500 (penalty 0.01)
+   end of prompt, layer 5                       0.648 (penalty 1)
+   end of prompt, layer 9                       0.653 (penalty 10)
+   end of prompt, layer 14                      0.658 (penalty 10)
+   end of prompt, layer 18                      0.672 (penalty 10)
+   end of prompt, layer 23                      0.684 (penalty 10)
+   end of prompt, layer 27                      0.682 (penalty 10)
+   end of prompt, layer 32                      0.673 (penalty 10)
+   end of prompt, final normed layer            0.673 (penalty 10)
+   after Svar:, token embeddings                0.500 (penalty 0.01)
+   after Svar:, layer 5                         0.622 (penalty 1)
+   after Svar:, layer 9                         0.638 (penalty 1)
+   after Svar:, layer 14                        0.654 (penalty 10)
+   after Svar:, layer 18                        0.695 (penalty 10)
+   after Svar:, layer 23                        0.688 (penalty 10)
+   after Svar:, layer 27                        0.682 (penalty 10)
+   after Svar:, layer 32                        0.680 (penalty 10)
+   after Svar:, final normed layer              0.680 (penalty 10)
+   mean over prompt, token embeddings           0.624 (penalty 10)
+   mean over prompt, layer 5                    0.619 (penalty 10)
+   mean over prompt, layer 9                    0.622 (penalty 100)
+   mean over prompt, layer 14                   0.625 (penalty 10)
+   mean over prompt, layer 18                   0.623 (penalty 10)
+   mean over prompt, layer 23                   0.620 (penalty 10)
+   mean over prompt, layer 27                   0.619 (penalty 10)
+   mean over prompt, layer 32                   0.618 (penalty 10)
+   mean over prompt, final normed layer         0.618 (penalty 10)
+   three views together, token embeddings       0.624 (penalty 10)
+   three views together, layer 5                0.636 (penalty 10)
+   three views together, layer 9                0.646 (penalty 10)
+   three views together, layer 14               0.660 (penalty 10)
+   three views together, layer 18               0.692 (penalty 1)
+   three views together, layer 23               0.688 (penalty 10)
+   three views together, layer 27               0.684 (penalty 10)
+   three views together, layer 32               0.679 (penalty 10)
+   three views together, final normed layer     0.679 (penalty 10)
+
+chosen without the scoring questions: after Svar:, layer 18, penalty 10, cross-validated ranking quality 0.695
+control, bag of tokens (mean over prompt, token embeddings): cross-validated 0.624 at penalty 10
+
+are the states read at the right place? same answer as the sampled majority (on 357 questions with a majority): first word it would write 76%, forced read-out 75% | first word says Ja on 29%, sampled majority on 42%
+
+ranking quality on the scoring questions (0.5 is a coin) | all read | the clean ones
+   probe on the frozen model                  0.653 [0.597, 0.710] | 0.594 [0.523, 0.663]
+   the model's sampled answers, 3 passes      0.637 [0.582, 0.690] | 0.615 [0.545, 0.676]
+   forced read-out after "Svar:"              0.624 [0.567, 0.680] | 0.588 [0.517, 0.655]
+   first word it would write                  0.620 [0.561, 0.678] | 0.575 [0.501, 0.644]
+   word counting                              0.612 [0.554, 0.672] | 0.565 [0.491, 0.631]
+   bag of tokens through the same fit (control) 0.587 [0.527, 0.646] | 0.522 [0.450, 0.595]
+   probe and word counting together           0.649 [0.592, 0.703] | 0.592 [0.522, 0.658]
+   probe fitted on shuffled labels (control)  0.487 [0.426, 0.547] | 0.471 [0.400, 0.540]
+   probe minus sampled answers, all read: +0.015 [-0.045, +0.080]
+   probe minus word counting, all read: +0.040 [-0.017, +0.096]
+   probe minus bag of tokens, all read: +0.066 [+0.007, +0.126]
+   probe minus sampled answers, clean: -0.020 [-0.100, +0.057]
+   probe minus word counting, clean: +0.029 [-0.040, +0.100]
+   probe minus bag of tokens, clean: +0.072 [-0.005, +0.147]
+
+right answers with the cut set on training questions: probe 61.5% [56.7, 66.5] (says Ja on 57%) | sampled majority 60.3% | probe minus sampled +1.1 [-5.3, +7.5] | on the clean ones: probe 57.8%, sampled 59.0%

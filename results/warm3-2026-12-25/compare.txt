@@ -1,0 +1,131 @@
+
+# with tools: a (A) against untuned (B)
+A = warm3-val-lookup_must-a: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 7.63, model turns per attempt 5.79, turns with several calls 495 of 833, call text left in a reply 0
+B = warm3-val-lookup_must-untuned: 58 questions, 174 attempts
+    tool calls per attempt 6.93, model turns per attempt 7.93, turns with several calls 1 of 1205, call text left in a reply 0
+answered         A  99.4%  B  87.9%  A minus B +11.5 points [+6.3, +17.0]  (58 questions, 48 decisions)
+own stop         A  87.4%  B  26.4%  A minus B +60.9 points [+53.3, +68.3]  (58 questions, 48 decisions)
+opened           A  84.5%  B  61.3%  A minus B +23.2 points [+12.2, +34.0]  (56 questions, 46 decisions)
+opened unnamed   A  64.4%  B  31.1%  A minus B +33.3 points [+19.8, +46.0]  (44 questions, 37 decisions)
+cited recall     A  63.5%  B  55.7%  A minus B  +7.8 points [+3.3, +12.9]  (56 questions, 46 decisions)
+cited precision  A  54.8%  B  45.9%  A minus B  +8.9 points [+1.4, +16.8]  (56 questions, 46 decisions)
+right            A  56.3%  B  48.3%  A minus B  +8.0 points [-3.6, +20.3]  (58 questions, 48 decisions)
+said Ja          A  48.9%  B  56.9%  A minus B  -8.0 points [-19.8, +3.7]  (58 questions, 48 decisions)
+
+# no tools: a (A) against untuned (B)
+A = warm3-val-closed-a: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm3-val-closed-untuned: 58 questions, 174 attempts
+answered         A  99.4%  B 100.0%  A minus B  -0.6 points [-1.9, +0.0]  (58 questions, 48 decisions)
+own stop         A  99.4%  B 100.0%  A minus B  -0.6 points [-1.9, +0.0]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+opened unnamed   A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (44 questions, 37 decisions)
+cited recall     A  28.7%  B  20.2%  A minus B  +8.5 points [+3.5, +14.6]  (56 questions, 46 decisions)
+cited precision  A  44.9%  B  36.0%  A minus B  +8.9 points [+3.0, +15.8]  (56 questions, 46 decisions)
+right            A  52.9%  B  59.8%  A minus B  -6.9 points [-16.9, +3.9]  (58 questions, 48 decisions)
+said Ja          A  44.8%  B  55.7%  A minus B -10.9 points [-22.2, +0.6]  (58 questions, 48 decisions)
+
+# with tools: b (A) against untuned (B)
+A = warm3-val-lookup_must-b: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 7.28, model turns per attempt 5.08, turns with several calls 556 of 710, call text left in a reply 0
+B = warm3-val-lookup_must-untuned: 58 questions, 174 attempts
+    tool calls per attempt 6.93, model turns per attempt 7.93, turns with several calls 1 of 1205, call text left in a reply 0
+answered         A  99.4%  B  87.9%  A minus B +11.5 points [+6.2, +17.0]  (58 questions, 48 decisions)
+own stop         A  95.4%  B  26.4%  A minus B +69.0 points [+61.5, +75.8]  (58 questions, 48 decisions)
+opened           A  84.5%  B  61.3%  A minus B +23.2 points [+13.0, +32.7]  (56 questions, 46 decisions)
+opened unnamed   A  60.6%  B  31.1%  A minus B +29.5 points [+18.2, +40.8]  (44 questions, 37 decisions)
+cited recall     A  60.0%  B  55.7%  A minus B  +4.3 points [-1.3, +9.7]  (56 questions, 46 decisions)
+cited precision  A  45.7%  B  45.9%  A minus B  -0.2 points [-5.8, +5.2]  (56 questions, 46 decisions)
+right            A  53.4%  B  48.3%  A minus B  +5.2 points [-4.8, +15.2]  (58 questions, 48 decisions)
+said Ja          A  51.7%  B  56.9%  A minus B  -5.2 points [-16.1, +5.6]  (58 questions, 48 decisions)
+
+# no tools: b (A) against untuned (B)
+A = warm3-val-closed-b: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm3-val-closed-untuned: 58 questions, 174 attempts
+answered         A  99.4%  B 100.0%  A minus B  -0.6 points [-1.8, +0.0]  (58 questions, 48 decisions)
+own stop         A  99.4%  B 100.0%  A minus B  -0.6 points [-1.8, +0.0]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+opened unnamed   A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (44 questions, 37 decisions)
+cited recall     A  22.3%  B  20.2%  A minus B  +2.1 points [-2.5, +7.0]  (56 questions, 46 decisions)
+cited precision  A  39.3%  B  36.0%  A minus B  +3.3 points [-3.4, +10.0]  (56 questions, 46 decisions)
+right            A  59.2%  B  59.8%  A minus B  -0.6 points [-9.1, +8.6]  (58 questions, 48 decisions)
+said Ja          A  52.9%  B  55.7%  A minus B  -2.9 points [-10.9, +6.2]  (58 questions, 48 decisions)
+
+# with tools: warm2 (A) against untuned (B)
+A = warm3-val-lookup_must-warm2: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 6.29, model turns per attempt 7.29, turns with several calls 0 of 1094, call text left in a reply 0
+B = warm3-val-lookup_must-untuned: 58 questions, 174 attempts
+    tool calls per attempt 6.93, model turns per attempt 7.93, turns with several calls 1 of 1205, call text left in a reply 0
+answered         A  96.6%  B  87.9%  A minus B  +8.6 points [+3.8, +14.0]  (58 questions, 48 decisions)
+own stop         A  58.6%  B  26.4%  A minus B +32.2 points [+21.6, +42.3]  (58 questions, 48 decisions)
+opened           A  70.8%  B  61.3%  A minus B  +9.5 points [+2.2, +17.6]  (56 questions, 46 decisions)
+opened unnamed   A  37.9%  B  31.1%  A minus B  +6.8 points [-2.6, +17.1]  (44 questions, 37 decisions)
+cited recall     A  58.5%  B  55.7%  A minus B  +2.9 points [-1.2, +6.9]  (56 questions, 46 decisions)
+cited precision  A  43.8%  B  45.9%  A minus B  -2.1 points [-7.3, +3.0]  (56 questions, 46 decisions)
+right            A  44.3%  B  48.3%  A minus B  -4.0 points [-12.8, +4.7]  (58 questions, 48 decisions)
+said Ja          A  54.6%  B  56.9%  A minus B  -2.3 points [-11.1, +7.0]  (58 questions, 48 decisions)
+
+# no tools: warm2 (A) against untuned (B)
+A = warm3-val-closed-warm2: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm3-val-closed-untuned: 58 questions, 174 attempts
+answered         A 100.0%  B 100.0%  A minus B  +0.0 points [+0.0, +0.0]  (58 questions, 48 decisions)
+own stop         A 100.0%  B 100.0%  A minus B  +0.0 points [+0.0, +0.0]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+opened unnamed   A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (44 questions, 37 decisions)
+cited recall     A  22.4%  B  20.2%  A minus B  +2.2 points [-1.7, +6.8]  (56 questions, 46 decisions)
+cited precision  A  38.4%  B  36.0%  A minus B  +2.4 points [-1.5, +6.3]  (56 questions, 46 decisions)
+right            A  52.9%  B  59.8%  A minus B  -6.9 points [-16.7, +1.6]  (58 questions, 48 decisions)
+said Ja          A  59.2%  B  55.7%  A minus B  +3.4 points [-5.8, +13.9]  (58 questions, 48 decisions)
+
+# with tools: b (A) against a (B)
+A = warm3-val-lookup_must-b: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 7.28, model turns per attempt 5.08, turns with several calls 556 of 710, call text left in a reply 0
+B = warm3-val-lookup_must-a: 58 questions, 174 attempts
+    tool calls per attempt 7.63, model turns per attempt 5.79, turns with several calls 495 of 833, call text left in a reply 0
+answered         A  99.4%  B  99.4%  A minus B  +0.0 points [-1.7, +1.7]  (58 questions, 48 decisions)
+own stop         A  95.4%  B  87.4%  A minus B  +8.0 points [+3.8, +12.5]  (58 questions, 48 decisions)
+opened           A  84.5%  B  84.5%  A minus B  +0.0 points [-4.5, +4.2]  (56 questions, 46 decisions)
+opened unnamed   A  60.6%  B  64.4%  A minus B  -3.8 points [-11.1, +2.8]  (44 questions, 37 decisions)
+cited recall     A  60.0%  B  63.5%  A minus B  -3.5 points [-7.4, +0.1]  (56 questions, 46 decisions)
+cited precision  A  45.7%  B  54.8%  A minus B  -9.1 points [-13.9, -4.5]  (56 questions, 46 decisions)
+right            A  53.4%  B  56.3%  A minus B  -2.9 points [-12.2, +6.3]  (58 questions, 48 decisions)
+said Ja          A  51.7%  B  48.9%  A minus B  +2.9 points [-6.0, +11.7]  (58 questions, 48 decisions)
+
+# no tools: b (A) against a (B)
+A = warm3-val-closed-b: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+B = warm3-val-closed-a: 58 questions, 174 attempts
+answered         A  99.4%  B  99.4%  A minus B  +0.0 points [-1.7, +1.8]  (58 questions, 48 decisions)
+own stop         A  99.4%  B  99.4%  A minus B  +0.0 points [-1.7, +1.8]  (58 questions, 48 decisions)
+opened           A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (56 questions, 46 decisions)
+opened unnamed   A   0.0%  B   0.0%  A minus B  +0.0 points [+0.0, +0.0]  (44 questions, 37 decisions)
+cited recall     A  22.3%  B  28.7%  A minus B  -6.4 points [-10.9, -1.8]  (56 questions, 46 decisions)
+cited precision  A  39.3%  B  44.9%  A minus B  -5.7 points [-12.4, +0.7]  (56 questions, 46 decisions)
+right            A  59.2%  B  52.9%  A minus B  +6.3 points [-2.3, +14.9]  (58 questions, 48 decisions)
+said Ja          A  52.9%  B  44.8%  A minus B  +8.0 points [-0.6, +17.7]  (58 questions, 48 decisions)
+
+# with tools: a (A) against warm2 (B)
+A = warm3-val-lookup_must-a: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 7.63, model turns per attempt 5.79, turns with several calls 495 of 833, call text left in a reply 0
+B = warm3-val-lookup_must-warm2: 58 questions, 174 attempts
+    tool calls per attempt 6.29, model turns per attempt 7.29, turns with several calls 0 of 1094, call text left in a reply 0
+answered         A  99.4%  B  96.6%  A minus B  +2.9 points [+0.0, +6.0]  (58 questions, 48 decisions)
+own stop         A  87.4%  B  58.6%  A minus B +28.7 points [+19.9, +38.2]  (58 questions, 48 decisions)
+opened           A  84.5%  B  70.8%  A minus B +13.7 points [+3.0, +25.8]  (56 questions, 46 decisions)
+opened unnamed   A  64.4%  B  37.9%  A minus B +26.5 points [+12.7, +42.3]  (44 questions, 37 decisions)
+cited recall     A  63.5%  B  58.5%  A minus B  +4.9 points [+0.3, +9.1]  (56 questions, 46 decisions)
+cited precision  A  54.8%  B  43.8%  A minus B +11.1 points [+6.1, +16.0]  (56 questions, 46 decisions)
+right            A  56.3%  B  44.3%  A minus B +12.1 points [+0.0, +24.1]  (58 questions, 48 decisions)
+said Ja          A  48.9%  B  54.6%  A minus B  -5.7 points [-18.1, +6.4]  (58 questions, 48 decisions)
+
+# untuned: with tools (A) against no tools (B)
+A = warm3-val-lookup_must-untuned: 58 questions, 174 attempts, loop version [2], why replies ended recorded
+    tool calls per attempt 6.93, model turns per attempt 7.93, turns with several calls 1 of 1205, call text left in a reply 0
+B = warm3-val-closed-untuned: 58 questions, 174 attempts
+answered         A  87.9%  B 100.0%  A minus B -12.1 points [-17.5, -7.0]  (58 questions, 48 decisions)
+own stop         A  26.4%  B 100.0%  A minus B -73.6 points [-80.9, -66.0]  (58 questions, 48 decisions)
+opened           A  61.3%  B   0.0%  A minus B +61.3 points [+48.7, +73.6]  (56 questions, 46 decisions)
+opened unnamed   A  31.1%  B   0.0%  A minus B +31.1 points [+20.0, +43.0]  (44 questions, 37 decisions)
+cited recall     A  55.7%  B  20.2%  A minus B +35.5 points [+25.8, +46.2]  (56 questions, 46 decisions)
+cited precision  A  45.9%  B  36.0%  A minus B  +9.9 points [-1.5, +21.1]  (56 questions, 46 decisions)
+right            A  48.3%  B  59.8%  A minus B -11.5 points [-24.2, +1.7]  (58 questions, 48 decisions)
+said Ja          A  56.9%  B  55.7%  A minus B  +1.1 points [-11.1, +13.3]  (58 questions, 48 decisions)
