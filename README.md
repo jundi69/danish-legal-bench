@@ -445,7 +445,8 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 1. Review of the pilot questions by a Danish lawyer.
 2. Train on the verdict alone, on every labelled ruling outside the scoring set, and read the result by how well it ranks the questions. No run so far trained the decision itself at that scale.
 3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run).
-4. More questions from new decisions each month, and a hidden test split.
+4. Score the Danish open models, DFM's Mimir family first, on the scoring questions and the test set, with a prompt fitted on validation questions. So far only the smallest Mimir ran, once, on the 50-question pilot.
+5. More questions from new decisions each month, and a hidden test split.
 
 The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
 
