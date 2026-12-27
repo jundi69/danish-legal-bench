@@ -505,8 +505,8 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 
 1. Review of the pilot questions by a Danish lawyer.
 2. Repeat the verdict-only training without the scoring questions, and read it by ranking. The first such run was a tie on the test set.
-3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run).
-4. Score the Danish open models on the scoring questions and the test set, with a prompt fitted on validation questions: DFM's Mimir family (the 1.8B models as well as the small ones) and its Munin models, among them the Danish post-train of Qwen3.5 9B, the same base model as the one tuned here. So far only the smallest Mimir ran, once, on the 50-question pilot.
+3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run). Two tests are planned to separate the possible causes of the level reached: handing the model the agency's own reasoning with the stated answer removed, and handing it the earlier rulings the agency cites.
+4. Score the Danish open models on the scoring questions and the test set, with a prompt fitted on validation questions: DFM's Mimir family (the 1.8B models as well as the small ones) and its Munin 1.0 models, among them a Danish post-train from the same model family as the one tuned here (it starts from Qwen3.5-9B-Base; the model tuned here is the chat version). So far only the smallest Mimir ran, once, on the 50-question pilot.
 5. More questions from new decisions each month, and a hidden test split.
 
 The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
