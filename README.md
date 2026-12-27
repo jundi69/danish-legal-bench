@@ -11,20 +11,45 @@ Can a language model reach the same answer as a Danish authority, given the fact
 
 **Status:** a method demonstration, not a leaderboard. No lawyer has reviewed the questions. Most training results come from one training run; two recipes were trained three times to measure how much a result moves.
 
-**On this page:** [What was found](#what-was-found) · [The task](#the-task-in-one-example) · [Fair scoring](#why-a-yesno-question-is-hard-to-score-fairly) · [Fine-tuning](#teaching-a-small-model-the-task) · [Looking up the law](#letting-the-model-look-up-the-law) · [Why it stays near 60%](#why-the-score-stays-near-60) · [Larger models](#how-larger-models-do) · [Reproduce it](#reproduce-it) · [Limits](#limits)
+**On this page:** [Summary](#summary) · [The task](#the-task-in-one-example) · [Fair scoring](#why-a-yesno-question-is-hard-to-score-fairly) · [Fine-tuning](#teaching-a-small-model-the-task) · [Looking up the law](#letting-the-model-look-up-the-law) · [Look-up results](#look-up-training-results-on-358-questions) · [Larger models](#how-larger-models-do) · [Reproduce it](#reproduce-it) · [Limits](#limits)
 
-## What was found
+## Summary
 
-An *adapter* is a small trained add-on to a frozen model. In the *look-up* setting the model searches the statutes itself with tools. *Ranking* measures whether the Ja cases get more Ja answers than the Nej cases: 0.5 is a coin, 1.0 is perfect.
+**Setup.** The questions are yes/no questions from published Danish decisions, mostly binding tax rulings, and the key is what the authority decided. One small open model, Qwen3.5 9B, is tuned with LoRA adapters: small trained add-ons to a frozen model. In the *look-up* setting the model gets no law and searches the statutes itself with three tools. Look-up results are scored on 358 questions (179 Ja, 179 Nej) kept out of that training; 249 of them share no ruling with any training question. Figures are means of three sampling passes unless noted.
 
-1. **Training made the look-up model finish and find the law; it did not pass simply handing the law over.** With look-up tools, eleven adapters score 55.9% to 60.1% on 358 questions, against 48.1% untuned: +7.7 to +11.9 points, every range above zero. Much of that gap is missing answers, since the untuned model answered 84% of the time. Given the law directly, with no tools, the untuned model scores 59.9%.
-2. **Finding improved clearly.** The share of attempts that open a provision the agency applied, when the question does not name it, rose from 32% untuned to 52% after 190 examples and 64% after 402.
-3. **Counting words decides as well as the model.** A classifier that only counts which words appear, and reads nothing, scores 58.1% on the same questions.
-4. **Training did not make the model tell the cases apart better.** On the 249 questions with no ruling overlap, no adapter ranks the questions better than the untuned model given the law. A read-out of the untuned model's inner state did no better than its own answers either (0.653 against 0.637 on the 358).
-5. **Reinforcement learning made it worse, in the one run made.** Right answers fell from 60.1% to 53.1% (−7.0 points, range −11.5 to −2.6; on the 249, −3.5 with a range that includes zero). There was no control run.
-6. **Training on the agency's own long reasoning made the model worse.** It scored 39% to 40% on the test set, mostly because it repeated itself until it ran out of room and never answered.
+**Main results.**
 
-Most of these are negative results. The rest of the page explains how each was measured.
+| Qwen3.5 9B | Right, 358 | Right, 249 |
+|---|---|---|
+| *Word counting, no model* | *58.1%* | *53.8%* |
+| Untuned, law handed over, no tools | 59.9% | 58.5% |
+| Untuned, look-up tools | 48.1% | 43.9% |
+| Tuned on look-up examples, look-up tools (eleven adapters) | 55.9% to 60.1% | 52.5% to 56.9% |
+| Tuned, then reinforcement learning | 53.1% | 53.4% |
+
+- **With the tools, tuning helps.** Every tuned model is above the untuned model with the same tools, by 7.7 to 11.9 points, and every 95% range is above zero. The untuned model gives an answer in 84% of its attempts with tools, the tuned models in 97% to 100%.
+- **Tuning does not pass handing the law over.** No tuned model is above the untuned model that gets the applied law in its prompt, and none orders the questions better on the 249.
+- **A word counter is at the same level.** A naive Bayes classifier on the words of facts and question scores 58.1%.
+- **What the model reads changed; whether it answers right did not follow.** The share of attempts that open a provision the agency lists rose from 32% to between 51% and 64%. Attempts that open one are not right more often than attempts that do not.
+- **Reinforcement learning lowered the score** in the one run made, with no control run.
+
+**Ablations.**
+
+| What was varied | Values | Outcome |
+|---|---|---|
+| Training target (first experiment, 278 test questions, law in the prompt) | answer only; the agency's reasoning, then the answer | 56% and 39% to 40%, against 53% to 58% untuned |
+| Reasoning written by a stronger model (220 older questions) | teacher's text and answer; answer only | 61.4% and 56.8%, a tie |
+| Law in the prompt (untuned, 300 training questions) | none; the applied provisions; five keyword hits | 172, 184 and 181 right of 300, ties |
+| Number of look-up examples | 96, 190, 292, 343, 402, 744 | right answers 55.9% to 60.1% with no trend; provisions opened rise up to 402 |
+| Who wrote the examples | one open 35B teacher; two open teachers; plus a closed model | no gain in right answers; with the closed model's examples the student searches less and cites more precisely |
+| Length of the examples | no cap; at most 6 rounds | attempts that hit the round limit fall from 31.2% to 7.9% |
+| Repeated trainings of one recipe | 190 examples three times; 744 examples three times | results span 3.4 and 2.5 points |
+| Private reasoning before the answer (untuned, law in the prompt) | off; on | 59.9% and 58.1% |
+| Reinforcement learning after tuning | 12 updates | 60.1% to 53.1% |
+| A search tool over earlier rulings | statute tools; statute and ruling tools | +4.5 points for one tuned model (range +0.3 to +8.4, one run) |
+| Reading the untuned model's inner state | a linear classifier on hidden states | orders the questions about as well as the model's own answers (0.653 against 0.637; 0.5 is a coin) |
+
+Each row is explained below, with how it was measured and what limits it.
 
 ## The task in one example
 
@@ -97,7 +122,7 @@ Test set, 278 questions, three samples per model, statute text included in the p
 
 **The reasoning model often never finishes.** Between 98 and 114 of its 278 answers hit the 4,000-token limit. On validation, where answers may be read, most of the text in such an answer (a median of 74% to 78%) is a passage it had already written. The answer line is 5 tokens out of a median of 1,170 in the training text, so nearly all of the training signal went into the wording of the reasoning. No run has isolated why it repeats itself.
 
-**Shorter reasoning from a stronger model was a tie.** A larger model (GPT-6.1 Sol, the *teacher*) wrote short reasoning for the training questions. Two small models, the *students*, were then trained on the 1,099 questions the teacher got right at the first try: one on the teacher's text and the answer, one on the answer alone. On a separate set of 220 older questions, half Ja and half Nej, the first scored 61.4% and the second 56.8% by majority of three samples. The difference is +4.5 points with a range from −3.7 to +12.8 (p = 0.34), which is a tie. This student always finished its answers. These 220 questions are not the test set. The teacher's texts were taken out of this repository on 2026-12-25: the teacher is a closed model, and its provider's usage policy restricts using its output as training material for other models. No model trained on those texts is published, and the students' answers on the 220 questions are not in the repository either. The same closed model was used once more, on 2026-12-26, to write look-up examples for the 744-example trainings reported under [Why the score stays near 60%](#why-the-score-stays-near-60). Those examples, and the adapters trained on them, are not in the repository and are not published; only their scores are reported.
+**Shorter reasoning from a stronger model was a tie.** A larger model (GPT-6.1 Sol, the *teacher*) wrote short reasoning for the training questions. Two small models, the *students*, were then trained on the 1,099 questions the teacher got right at the first try: one on the teacher's text and the answer, one on the answer alone. On a separate set of 220 older questions, half Ja and half Nej, the first scored 61.4% and the second 56.8% by majority of three samples. The difference is +4.5 points with a range from −3.7 to +12.8 (p = 0.34), which is a tie. This student always finished its answers. These 220 questions are not the test set. The teacher's texts were taken out of this repository on 2026-12-25: the teacher is a closed model, and its provider's usage policy restricts using its output as training material for other models. No model trained on those texts is published, and the students' answers on the 220 questions are not in the repository either. The same closed model was used once more, on 2026-12-26, to write look-up examples for the 744-example trainings reported under [Why the score stays near 60%](#look-up-training-results-on-358-questions). Those examples, and the adapters trained on them, are not in the repository and are not published; only their scores are reported.
 
 <details>
 <summary>More detail: settings, failure analysis and checks</summary>
@@ -133,7 +158,7 @@ flowchart TD
 
 **Does the law help at all?** This was asked first, on 300 of the training questions (150 Ja, 150 Nej), with the untuned model and one sample each. With the authority's own provisions pasted in it got 184 right, with nothing 172, and with the five best hits of one keyword search 181. The differences from "nothing" are +4.0 points (range −2.6 to +10.4) and +3.0 (range −3.6 to +9.5): both ties. So on this model a look-up tool cannot be expected to raise the number of right answers much, and the question becomes whether it can learn to find and cite the right provisions.
 
-**Why a warm start comes before reinforcement learning.** In reinforcement learning (RL) a model tries a task many times and is pushed towards the attempts that earn a reward. It can only learn from attempts that earn something. On validation the untuned model stopped by itself in 22% of its attempts and mostly ran into the limit of eight rounds. Under a training loop that simply cuts off at the limit, most attempts would earn nothing. A *warm start* first shows the model complete, successful exchanges, tool calls included, and trains it to write the model's side of them. RL was run later; see [Why the score stays near 60%](#why-the-score-stays-near-60).
+**Why a warm start comes before reinforcement learning.** In reinforcement learning (RL) a model tries a task many times and is pushed towards the attempts that earn a reward. It can only learn from attempts that earn something. On validation the untuned model stopped by itself in 22% of its attempts and mostly ran into the limit of eight rounds. Under a training loop that simply cuts off at the limit, most attempts would earn nothing. A *warm start* first shows the model complete, successful exchanges, tool calls included, and trains it to write the model's side of them. RL was run later; see [Why the score stays near 60%](#look-up-training-results-on-358-questions).
 
 **How the examples were made.** The untuned model attempted all 1,376 training questions once. An attempt was kept only if the answer was right, the model stopped by itself, no tool call failed or was repeated, and it had opened at least one provision the authority itself listed. That left 204 examples (163 Ja, 41 Nej). 191 were trained on for three passes and 13 held back.
 
@@ -173,7 +198,7 @@ Validation, 58 questions, three samples per model (the "opened" and "cited" rows
 
 - **Only the closed model is right clearly more often than a coin.** On a half-Ja, half-Nej draw a coin gets 20, and reaches 26 or more about 4 times in 100. The five open-weights models score 9 to 23.
 - **Some open models still show the missing behaviour.** Qwen4 and Gemma stop by themselves and open provisions the question does not name, so their kept attempts could teach finding. Their answers are right about as often as chance, so those examples cannot teach deciding.
-- **What this does not show.** Forty questions and one attempt show gross behaviour and cost, not rates: a share on 40 carries about ±15 points. No model's settings were tuned; Qwen3.8 27B ran out of room in 26 of 40 attempts because it thinks at length by default, so its row says the set-up did not suit it. Later trainings used examples from open-weights teachers; see [below](#why-the-score-stays-near-60).
+- **What this does not show.** Forty questions and one attempt show gross behaviour and cost, not rates: a share on 40 carries about ±15 points. No model's settings were tuned; Qwen3.8 27B ran out of room in 26 of 40 attempts because it thinks at length by default, so its row says the set-up did not suit it. Later trainings used examples from open-weights teachers; see [below](#look-up-training-results-on-358-questions).
 
 Records: `results/teacher-lookup-pilot-2026-12-24/`. The closed model's rows are not kept in the repository, for the reason given under "Shorter reasoning from a stronger model".
 
@@ -191,9 +216,9 @@ The measures and the reading rule were written down before the run. Two comparis
 
 </details>
 
-## Why the score stays near 60%
+## Look-up training: results on 358 questions
 
-After the first warm start, the look-up training was repeated with more and better examples, then followed by reinforcement learning. With the tools, every trained model beat the untuned one, and finding the law improved clearly. But right answers did not pass the untuned model with the law handed over. This section shows where each setting ended and what was done to find out why.
+After the first warm start, the look-up training was repeated with more and better examples, then followed by reinforcement learning. This section reports every setting scored on the 358 questions and the checks made on them.
 
 **The scoring set.** 358 questions the adapters below were not trained on: the 58 validation questions and 300 questions from the training file, kept out of all look-up training, 179 answered Ja and 179 Nej. One ruling often holds several questions, and 109 of the 358 share a ruling with a question that some adapter saw. The other 249 are reported beside the full set. The look-up loop now allows 10 rounds. Every figure is the mean of three sampling passes unless noted.
 
@@ -218,21 +243,36 @@ Every tuned model beats the untuned model with the same tools: +7.7 to +11.9 poi
 
 **Where the examples came from.** Each training example is one complete look-up exchange that ended in the agency's answer. They were written by open-weights teacher models: Qwen4 35B-A3B first, with DeepSeek V4.1 Flash added from the 420-example file on. The 744-example file adds 284 examples written by a closed model, GPT-6.1 Sol. A closed model's output was therefore used as training material for these three adapters. Its examples and the adapters are not in this repository and are not published.
 
-**What training did change.** Stopping, answering and finding. On the 58 validation questions (these runs used the earlier loop with 8 rounds, and fresh untuned samples), the model trained on an open teacher's look-ups stopped by itself in 87% of its attempts, against 26% untuned. Its right answers were 56.3% against 48.3%: +8.0 points with a range from −3.6 to +20.3, not established on 58 questions. Records: `results/warm3-2026-12-25/`.
+**What training changed: stopping, answering and what the model reads.** On the 58 validation questions (these runs used the earlier loop with 8 rounds, and fresh untuned samples), the model trained on an open teacher's look-ups stopped by itself in 87% of its attempts, against 26% untuned. Its right answers were 56.3% against 48.3%: +8.0 points with a range from −3.6 to +20.3, not established on 58 questions. Records: `results/warm3-2026-12-25/`.
 
-Finding the law, on the 250 scoring questions where the agency lists a provision the question does not name ([`finding_358.txt`](checks/runs-2026-12-27/finding_358.txt)):
+What the model reads can be compared with the provisions the agency itself lists as applied. For 250 of the 358 questions that list holds a provision the question does not name. The measures are the usual ones for search agents: a *hit* is an attempt that opened at least one such provision (the `ever_read_right_doc` of [2510.24126](https://arxiv.org/abs/2510.24126)), *coverage* is the share of them that were opened, and *precision* is the share of all opened provisions that the agency lists ([`finding_358.txt`](checks/runs-2026-12-27/finding_358.txt)).
 
-| Qwen3.5 9B, statute tools | Opened such a provision | Share of its citations that are listed | Look-ups per attempt |
+| Qwen3.5 9B, statute tools, 250 questions | Hit | Coverage | Precision | Look-ups per attempt | Right when hit / when not |
+|---|---|---|---|---|---|
+| Untuned | 32.4% | 18.0% | 46.8% | 8.1 | 43.6% / 50.1% |
+| Tuned on 96 | 50.7% | 29.6% | 46.5% | 7.5 | 53.4% / 60.0% |
+| Tuned on 190, three trainings | 51.9%, 52.1%, 58.5% | 32.0%, 31.0%, 36.9% | 50.0%, 52.3%, 49.7% | 7.8, 7.2, 8.7 | 59.4% / 60.7% (training 1) |
+| Tuned on 343 | 62.0% | 39.2% | 48.2% | 9.3 | 57.2% / 61.4% |
+| Tuned on 402, examples of at most 6 rounds | 63.9% | 40.7% | 43.6% | 10.0 | 57.8% / 59.8% |
+| Tuned on 744, three trainings | 54.8%, 56.9%, 56.8% | 33.7%, 36.9%, 35.1% | 54.1%, 47.2%, 52.5% | 5.6, 7.7, 7.0 | 54.3% / 59.9% (training 1) |
+| After reinforcement learning | 58.9% | 38.8% | 34.5% | 11.1 | 51.1% / 52.9% |
+
+- **Hit rate and coverage rose with tuning; precision did not.** The first step, to about 51%, came with fewer look-ups than the untuned model makes. The later steps came with more look-ups, and more look-ups alone raise a hit rate.
+- **A hit does not go with a right answer.** In every row, attempts with a hit are right no more often than attempts without. The model reads more of the listed law and does not decide better for it. This is a descriptive split, not a test of cause.
+- **Reinforcement learning raised the hit rate by searching more.** Its reward had a term for opening listed provisions. Look-ups rose from 7.8 to 11.1 per attempt and precision fell from 50.0% to 34.5%.
+- **The list is broad.** It holds every provision the agency names, so a hit shows the model looked in a relevant place, not that it found the deciding rule. A hit rate can also look strong where coverage is poor, which is why both are shown.
+
+**Beside the teacher.** The examples came from Qwen4 35B-A3B, which attempted every training question once, under the earlier loop with 8 rounds allowed. 206 of the 250 questions above are among them, and none of those gave a training example to the 402-example model. The student had 10 rounds allowed.
+
+| Same 206 questions | Hit, one attempt each | Coverage | Look-ups per attempt |
 |---|---|---|---|
-| Untuned | 32.4% | 35.4% | 7.9 |
-| Tuned on 96 | 50.7% | 39.5% | 7.1 |
-| Tuned on 190 | 51.9% | 42.7% | 7.4 |
-| Tuned on 343 | 62.0% | 40.9% | 9.0 |
-| Tuned on 402, at most 6 rounds | 63.9% | 40.9% | 9.8 |
-| Tuned on 744 (trainings 1 and 3) | 54.8%, 56.8% | 55.2%, 53.1% | 5.4, 6.5 |
-| After reinforcement learning | 58.9% | 26.3% | 10.5 |
+| Teacher, Qwen4 35B-A3B (8 rounds allowed) | 61.2% | 39.7% | 8.4 |
+| Student, untuned | 29.6%, 35.9%, 27.2% | 16.6% | 8.1 |
+| Student, tuned on 190 (training 1) | 51.0%, 48.5%, 48.5% | 30.4% | 7.8 |
+| Student, tuned on 343 | 61.7%, 60.7%, 59.7% | 38.0% | 9.3 |
+| Student, tuned on 402 | 62.6%, 60.2%, 65.0% | 39.9% | 9.9 |
 
-The first gain, from 32% to about 51%, came with fewer look-ups than the untuned model makes, so it is not bought by searching more. The later gains come with more look-ups. The 744-example models search less and cite more precisely, the habit of the closed model whose examples they hold. Reinforcement learning, whose reward had a term for opening listed provisions, opened more of them by searching more, and its citations got worse. The agency's list is broad, so opening a listed provision is a sign of looking in the right place, not of understanding it.
+The three figures per student row are its three single passes. First pass against the teacher, the 402-example student is +1.5 points (range −5.3 to +8.7). It makes about a fifth more look-ups and was allowed two more rounds: if its attempts that went past 8 rounds are counted as misses, its hit rate is 54.5%. At about the teacher's number of look-ups, the 190-example student is 10 points below it (range −18.4 to −2.4). So tuning brought the student's reading close to its teacher's rate, at a somewhat larger search budget; the comparison does not show them equal. The teacher's attempts are not in the repository.
 
 **What it did not change.**
 
@@ -254,9 +294,9 @@ The first gain, from 32% to about 51%, came with fewer look-ups than the untuned
 
 The classifier's lead over the model's own answers is +0.015, with a range from −0.045 to +0.080, and on the 249 it ranks lower (0.594 against 0.615): no hidden better judge was found. Combined with the model's votes it adds +0.035 (range +0.002 to +0.069), a small gain from a look that was not planned before the run. The state before the model has written a word already ranks as well as its answers after reasoning. Adding the model's votes to the word counter's ranking, with no GPU at all, gives 0.679. Fitted on a quarter of the labels the classifier ranks at 0.637, so for this kind of read-out more labels help slowly (an added look, not planned before the run).
 
-**How this compares with published work.** Predicting an outcome from the facts is hard for models of this size elsewhere too. Llama 3.1 8B, few-shot, reaches 51.1% on Indian court outcomes from the facts alone and 67.1% with case text and statutes ([2508.00709](https://arxiv.org/abs/2508.00709), table 3). With 12,178 training cases, a small encoder trained as a classifier reaches 78.2% while a 7B model tuned to write reasoned answers falls to 51.8%, below its untuned 57.3% ([2406.04136](https://arxiv.org/abs/2406.04136), table 3). Supervised tuning and two reinforcement-learning methods on a 30B model did not improve on the base model overall on a benchmark of rule-based legal reasoning ([2604.04443](https://arxiv.org/abs/2604.04443)). Outside law, a research note on single-turn tool calling with Ministral 3 3B and LoRA adapters found the same order as here: supervised tuning helped (62.0% to 72.4% on API-Bank, three runs), plain GRPO ended below the untuned model (58.3%, one run), and GRPO started from the tuned model did not beat it (70.9%). Runs of one method differed by up to 6 points ([Thapliyal, December 2026](https://yashdthapliyal.com/blog/ministral-toolrl.html); [code and report](https://github.com/YashDThapliyal/ministral-toolrl)).
+**How this compares with published work.** Predicting an outcome from the facts is hard for models of this size elsewhere too. Llama 3.1 8B, few-shot, reaches 51.1% on Indian court outcomes from the facts alone and 67.1% with case text and statutes ([2508.00709](https://arxiv.org/abs/2508.00709), table 3). With 12,178 training cases, a small encoder trained as a classifier reaches 78.2% while a 7B model tuned to write reasoned answers falls to 51.8%, below its untuned 57.3% ([2406.04136](https://arxiv.org/abs/2406.04136), table 3). Supervised tuning and two reinforcement-learning methods on a 30B model did not improve on the base model overall on a benchmark of rule-based legal reasoning ([2604.04443](https://arxiv.org/abs/2604.04443)). That reading improves while answers do not is reported elsewhere too. On a German public-law exam benchmark, retrieval raised the recall of the cited norms nearly threefold for at most 4.1 points on the essay score ([2611.18981](https://arxiv.org/abs/2611.18981)). In a study of question answering over policy documents, a tuned retriever raised the rank of the right passage (MRR 0.64 to 0.73 and above) while answer accuracy went from 0.605 to 0.580 ([2603.24580](https://arxiv.org/abs/2603.24580), tables 1 and 2). A study of long search runs separates a *retrieval gap*, where the evidence never surfaced, from a *utilization gap*, where it surfaced and the answer was still wrong ([2608.01913](https://arxiv.org/abs/2608.01913)); the second is what the split above shows. Work that distils a search agent into a smaller model usually reports the student beside the teacher on the same questions with the number of search calls, as here ([2604.04651](https://arxiv.org/abs/2604.04651): 47.9% against 60.3%, with 1.89 against 3.02 calls). Outside law, a research note on single-turn tool calling with Ministral 3 3B and LoRA adapters found the same order as here: supervised tuning helped (62.0% to 72.4% on API-Bank, three runs), plain GRPO ended below the untuned model (58.3%, one run), and GRPO started from the tuned model did not beat it (70.9%). Runs of one method differed by up to 6 points ([Thapliyal, December 2026](https://yashdthapliyal.com/blog/ministral-toolrl.html); [code and report](https://github.com/YashDThapliyal/ministral-toolrl)).
 
-**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure and lean. It does not show that a 9B model cannot learn to decide these questions: the one verdict-only training (1,376 questions, [above](#teaching-a-small-model-the-task)) was scored on the test set only, not on these 358 or by ranking, and a read-out that finds nothing more is not proof that nothing more is there.
+**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: the one verdict-only training (1,376 questions, [above](#teaching-a-small-model-the-task)) was scored on the test set only, not on these 358 or by ranking, and a read-out that finds nothing more is not proof that nothing more is there.
 
 Records: [`checks/runs-2026-12-27/`](checks/runs-2026-12-27/) holds the script and output of the table above and of the probe. The per-question answers behind the tables are not in the repository, nor are the records behind the 24-question split, the token count of the thinking run and the earlier-rulings test.
 
