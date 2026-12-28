@@ -27,17 +27,18 @@ Can a language model reach the same answer as a Danish authority, given the fact
 | Tuned on look-up examples, look-up tools (eleven adapters) | 55.9% to 60.1% | 52.5% to 56.9% |
 | Tuned, then reinforcement learning | 53.1% | 53.4% |
 
-- **With the tools, tuning helps.** Every tuned model is above the untuned model with the same tools, by 7.7 to 11.9 points, and every 95% range is above zero. The untuned model gives an answer in 84% of its attempts with tools, the tuned models in 97% to 100%.
-- **Tuning does not pass handing the law over.** No tuned model is above the untuned model that gets the applied law in its prompt, and none orders the questions better on the 249.
-- **A word counter is at the same level.** A naive Bayes classifier on the words of facts and question scores 58.1%.
+- **With the tools, tuning helps the model finish.** Every tuned model scores above the untuned model with the same tools, by 7.7 to 11.9 points, and every 95% range is above zero. Most of that is answering at all: the untuned model gives an answer in 84% of its attempts, the tuned models in 97% to 100%, and a missing answer counts as wrong. With a missing answer counted as half right, what a coin would get, the mean gain of the eleven falls from 9.4 to 1.8 points (range −1.5 to +5.4). Better deciding is not established.
+- **Tuning on look-ups is not shown to pass handing the law over.** The eleven tuned models are on average 2.3 points below the untuned model that gets the applied law in its prompt (range −6.7 to +2.3), and none orders the questions better on the 249.
+- **A word counter is at the same level.** A naive Bayes classifier on the words of facts and question scores 58.1% when its cut is set at the middle of the scoring set, and 55.3% with its own cut.
 - **What the model reads changed; whether it answers right did not follow.** The share of attempts that open a provision the agency lists rose from 32% to between 51% and 64%. Attempts that open one are not right more often than attempts that do not.
-- **Reinforcement learning lowered the score** in the one run made, with no control run.
+- **Reinforcement learning lowered the score** in the one run made, with no control run. About half of the fall is missing answers.
 
 **Ablations.**
 
 | What was varied | Values | Outcome |
 |---|---|---|
 | Training target (first experiment, 278 test questions, law in the prompt) | answer only; the agency's reasoning, then the answer | 56% and 39% to 40%, against 53% to 58% untuned |
+| Verdict-only training read by ranking (278 older and validation questions) | trained on 1,376 questions; on 1,099 | 0.674 and 0.619, against 0.599 for the untuned model's sampled answers; a hint, not established |
 | Reasoning written by a stronger model (220 older questions) | teacher's text and answer; answer only | 61.4% and 56.8%, a tie |
 | Law in the prompt (untuned, 300 training questions) | none; the applied provisions; five keyword hits | 172, 184 and 181 right of 300, ties |
 | Number of look-up examples | 96, 190, 292, 343, 402, 744 | right answers 55.9% to 60.1% with no trend; provisions opened rise up to 402 |
@@ -45,7 +46,7 @@ Can a language model reach the same answer as a Danish authority, given the fact
 | Length of the examples | no cap; at most 6 rounds | attempts that hit the round limit fall from 31.2% to 7.9% |
 | Repeated trainings of one recipe | 190 examples three times; 744 examples three times | results span 3.4 and 2.5 points |
 | Private reasoning before the answer (untuned, law in the prompt) | off; on | 59.9% and 58.1% |
-| Reinforcement learning after tuning | 12 updates | 60.1% to 53.1% |
+| Reinforcement learning after tuning | 12 updates | 60.1% to 53.1%; with missing answers as half right, −3.9 points (range −8.1 to +0.3) |
 | A search tool over earlier rulings | statute tools; statute and ruling tools | +4.5 points for one tuned model (range +0.3 to +8.4, one run) |
 | Reading the untuned model's inner state | a linear classifier on hidden states | orders the questions about as well as the model's own answers (0.653 against 0.637; 0.5 is a coin) |
 
@@ -87,7 +88,7 @@ A coin gets half of all yes/no questions right, so small mistakes in scoring loo
 
 **Leak scan.** A question can give away its own answer, for example when the facts quote the outcome. [`tools/leak_scan.mjs`](tools/leak_scan.mjs) looks for answer words and tests whether a few keywords predict the key better than shuffled keys do. On the 278 test questions it found no leak: the smallest of nine p-values is 0.050 before any correction for running nine tests ([`checks/leak_scan_auto_skat_v4_rng2.json`](checks/leak_scan_auto_skat_v4_rng2.json); an earlier run with a faulty random-number generator gave 0.049).
 
-**Paired, with a range.** Two models are compared question by question on the same questions. The range shows how far the difference moves when the set of decisions is redrawn at random 2,000 times. Whole decisions are redrawn, not single questions, because two questions from one case share their facts, as in the example above. If the 95% range includes zero, the result is a tie, and this page calls it one.
+**Paired, with a range.** Two models are compared question by question on the same questions. The range shows how far the difference moves when the set of decisions is redrawn at random 2,000 times. Whole decisions are redrawn, not single questions, because two questions from one case share their facts, as in the example above. The ranges in the comparison with the teacher and on the read-out of the model's inner state redraw questions. If the 95% range includes zero, the result is a tie, and this page calls it one.
 
 **Several samples.** The same model answers differently each time it is asked. The untuned model's three test samples run from 53.0% to 57.5%. A single sample could have shown a gain or a loss that is not there.
 
@@ -119,6 +120,18 @@ Test set, 278 questions, three samples per model, statute text included in the p
 | *Word-count classifier* | *59.8%* | *155* | |
 
 **The answer-only model learned to lean towards Ja.** In a plain count it looks much better: 181 to 183 right against 144 to 156. But always saying Ja would get 199. On the 79 Nej questions it fell from 44 to 48 right to 26 or 27. Sample by sample, its balanced accuracy differs from the untuned model's by +2.9, −1.6 and +2.8 points, and all three ranges include zero.
+
+**Read by ranking, there is a hint of more than a lean.** A lean moves the score without changing which questions look more like a Ja than others. That order can be read without sampling: force the text `Svar:` and compare how likely the model finds Ja and Nej. This was done on 278 questions held out of the training, the 220 older ones described below and the 58 validation questions, for this model and for the answer-only model trained on 1,099 questions ([`readout_278.txt`](checks/runs-2026-12-27/readout_278.txt)). *Ranking* is 0.5 for a coin and 1.0 for a perfect order:
+
+| 278 held-out questions | Ranking | Minus untuned, forced | Minus untuned, sampled |
+|---|---|---|---|
+| Untuned, forced to answer at once | 0.590 | | |
+| Untuned, its own answers, share of Ja in three samples | 0.599 | | |
+| Answer only, 1,376 questions | 0.674 | +0.084 (+0.014 to +0.148) | +0.076 (−0.000 to +0.145) |
+| Answer only, 1,099 questions | 0.619 | +0.029 (−0.049 to +0.104) | +0.020 (−0.061 to +0.098) |
+| *Word counting* | *0.602* | | |
+
+The untuned model does not start an answer with `Svar:` by itself, so its sampled answers are closer to how it normally answers, though three samples order the questions only coarsely. Against those the first range ends at zero and the second includes it, and neither model is shown to beat word counting (+0.073, range −0.018 to +0.159 for the first). Leaving out 13 questions with a near-copy in the training data or a blemish in the facts changes little (+0.066, range −0.005 to +0.139, against the sampled answers). Each is one training, so this is a reason to repeat it, not a result. The test set was not read this way.
 
 **The reasoning model often never finishes.** Between 98 and 114 of its 278 answers hit the 4,000-token limit. On validation, where answers may be read, most of the text in such an answer (a median of 74% to 78%) is a passage it had already written. The answer line is 5 tokens out of a median of 1,170 in the training text, so nearly all of the training signal went into the wording of the reasoning. No run has isolated why it repeats itself.
 
@@ -153,7 +166,7 @@ flowchart TD
     M -- "answer" --> A["Svar: Ja / Nej<br/>+ the provisions it relied on"]
     M -- "round limit reached" --> F["Told to answer now,<br/>tools switched off"]
     F --> A
-    A --> S["Scored on the answer line.<br/>Provisions opened and cited<br/>are logged, not rewarded."]
+    A --> S["Scored on the answer line.<br/>Provisions opened and cited<br/>are logged, not scored."]
 ```
 
 **Does the law help at all?** This was asked first, on 300 of the training questions (150 Ja, 150 Nej), with the untuned model and one sample each. With the authority's own provisions pasted in it got 184 right, with nothing 172, and with the five best hits of one keyword search 181. The differences from "nothing" are +4.0 points (range −2.6 to +10.4) and +3.0 (range −3.6 to +9.5): both ties. So on this model a look-up tool cannot be expected to raise the number of right answers much, and the question becomes whether it can learn to find and cite the right provisions.
@@ -237,7 +250,7 @@ After the first warm start, the look-up training was repeated with more and bett
 | After reinforcement learning, 12 updates | 53.1% | 53.4% | 94% | 39% | 0.604 |
 | *Word counting (naive Bayes), no model* | *58.1%* | *53.8%* | | | *0.612* |
 
-Every tuned model beats the untuned model with the same tools: +7.7 to +11.9 points on the 358, with every 95% range above zero ([`summary_358.txt`](checks/runs-2026-12-27/summary_358.txt)). The tuned models with tools and the untuned model with the law handed over are different settings, so the comparison between those rows is of end points, not a controlled test.
+Every tuned model beats the untuned model with the same tools: +7.7 to +11.9 points on the 358, with every 95% range above zero ([`summary_358.txt`](checks/runs-2026-12-27/summary_358.txt)). Most of this gain is answering. The untuned model gives no answer in 16% of its attempts, nearly always (158 of 169) because it repeats itself until the 4,000-token limit cuts it off ([`missing_answers.txt`](checks/runs-2026-12-27/missing_answers.txt)). With a missing answer counted as half right, the mean gain of the eleven tuned models is +1.8 points (range −1.5 to +5.4) in place of +9.4, and no single model's range excludes zero. The tuned models with tools and the untuned model with the law handed over are different settings, so the comparison between those rows is of end points, not a controlled test.
 
 *Ranking* is how well the share of Ja answers over three passes orders the questions: 0.5 is a coin, 1.0 is perfect. It does not depend on how often a model says Ja.
 
@@ -278,9 +291,9 @@ The three figures per student row are its three single passes. First pass agains
 
 - **The lean moved, the ranking did not.** The untuned model says Ja in 41% of its answers, the 96-example model in 71%, the 744-example models in about half. Points won on Ja questions were lost on Nej questions. On the 358, the adapters rank the questions at 0.584 to 0.653, around the untuned model's 0.637 with the law in its prompt. On the 249, every one ranks lower (0.539 to 0.608 against 0.615).
 - **More examples and a stronger teacher did not help.** An example is kept only if its answer matches the key. A better teacher may therefore give more examples, not better ones: every kept example is right whoever wrote it.
-- **The gain over the untuned model with the law sat on questions from rulings seen in training.** For 24 scoring questions, another question from the same ruling was among the 190 training examples. On those the tuned model is right on 76.4%, the untuned model with the law on 51.4%. On the other 334 it is 58.9% against 60.5%. This is 24 questions and one adapter, so read it as a hint.
+- **The 190-example model's lead of 0.2 points over the untuned model with the law sat on questions from rulings seen in training.** For 24 scoring questions, another question from the same ruling was among the 190 training examples. On those the tuned model is right on 76.4%, the untuned model with the law on 51.4%. On the other 334 it is 58.9% against 60.5%. This is 24 questions and one adapter, so read it as a hint.
 - **Thinking did not help.** With its private reasoning switched on, the untuned model wrote a median of 6,371 tokens per question and scored 58.1% against 59.9% without.
-- **Reinforcement learning made it worse.** Twelve updates with a reward for the right answer and for opening listed provisions ([`train/rl.py`](train/rl.py)) took the 190-example model from 60.1% to 53.1%. Its share of Ja rose from 48% to 82% by the fourth update, then fell to 43%. On the 358 the fall is −7.0 points (range −11.5 to −2.6); on the 249 it is −3.5 (range −9.2 to +1.9), and answers given fell from 100% to 94%. One run, no control with a shuffled reward, so the cause is not isolated. One known cause was ruled out: a question whose attempts all earn the same reward pushes the model nowhere, and in a published GRPO run on tool calling that was 78% of the questions (see below). Here it was 9% to 39% per update, and every update held 32 Ja and 32 Nej questions ([`rl_groups.txt`](checks/runs-2026-12-27/rl_groups.txt)). The attempts themselves were 48% to 62% right, mostly near a coin, so the reward had little to sharpen.
+- **Reinforcement learning made the score worse.** Twelve updates with a reward for the right answer and for opening listed provisions ([`train/rl.py`](train/rl.py)) took the 190-example model from 60.1% to 53.1%. Its share of Ja rose from 48% to 82% by the fourth update, then fell to 43%. On the 358 the fall is −7.0 points (range −11.7 to −2.4); on the 249 it is −3.5 (range −9.2 to +2.4), and answers given fell from 100% to 94%. With a missing answer counted as half right the fall on the 358 is −3.9 points (range −8.1 to +0.3), so worse deciding is not established. The model also runs into the round limit far more often, in 36% of its attempts against 3% before ([`rl_limit.txt`](checks/runs-2026-12-27/rl_limit.txt)). The training code leaves an attempt that ran into the limit out of the update, 6 to 170 of 512 per update. By their rewards about as many of these would have been pushed up as down ([`missing_answers.txt`](checks/runs-2026-12-27/missing_answers.txt)), so this explains little by itself. One run, no control with a shuffled reward, so the cause is not isolated. One known cause was ruled out: a question whose attempts all earn the same reward pushes the model nowhere, and in a published GRPO run on tool calling that was 78% of the questions (see below). Here it was 9% to 39% per update, and every update held 32 Ja and 32 Nej questions ([`rl_groups.txt`](checks/runs-2026-12-27/rl_groups.txt)). The attempts themselves were 48% to 62% right, mostly near a coin, so the reward had little to sharpen.
 
 **Is the answer inside the model, unused?** A *probe* asks this without letting the model write. The untuned model read each prompt once, with facts and law. Its internal state was kept at three places and nine depths, and a small linear classifier was fitted on it with 1,411 labelled training questions from rulings that hold no scoring question. Layer and place were chosen on training questions only, and the reading rule was written down before the run.
 
@@ -296,9 +309,9 @@ The classifier's lead over the model's own answers is +0.015, with a range from 
 
 **How this compares with published work.** Predicting an outcome from the facts is hard for models of this size elsewhere too. Llama 3.1 8B, few-shot, reaches 51.1% on Indian court outcomes from the facts alone and 67.1% with case text and statutes ([2508.00709](https://arxiv.org/abs/2508.00709), table 3). With 12,178 training cases, a small encoder trained as a classifier reaches 78.2% while a 7B model tuned to write reasoned answers falls to 51.8%, below its untuned 57.3% ([2406.04136](https://arxiv.org/abs/2406.04136), table 3). Supervised tuning and two reinforcement-learning methods on a 30B model did not improve on the base model overall on a benchmark of rule-based legal reasoning ([2604.04443](https://arxiv.org/abs/2604.04443)). That reading improves while answers do not is reported elsewhere too. On a German public-law exam benchmark, retrieval raised the recall of the cited norms nearly threefold for at most 4.1 points on the essay score ([2611.18981](https://arxiv.org/abs/2611.18981)). In a study of question answering over policy documents, a tuned retriever raised the rank of the right passage (MRR 0.64 to 0.73 and above) while answer accuracy went from 0.605 to 0.580 ([2603.24580](https://arxiv.org/abs/2603.24580), tables 1 and 2). A study of long search runs separates a *retrieval gap*, where the evidence never surfaced, from a *utilization gap*, where it surfaced and the answer was still wrong ([2608.01913](https://arxiv.org/abs/2608.01913)); the second is what the split above shows. Work that distils a search agent into a smaller model usually reports the student beside the teacher on the same questions with the number of search calls, as here ([2604.04651](https://arxiv.org/abs/2604.04651): 47.9% against 60.3%, with 1.89 against 3.02 calls). Outside law, a research note on single-turn tool calling with Ministral 3 3B and LoRA adapters found the same order as here: supervised tuning helped (62.0% to 72.4% on API-Bank, three runs), plain GRPO ended below the untuned model (58.3%, one run), and GRPO started from the tuned model did not beat it (70.9%). Runs of one method differed by up to 6 points ([Thapliyal, December 2026](https://yashdthapliyal.com/blog/ministral-toolrl.html); [code and report](https://github.com/YashDThapliyal/ministral-toolrl)).
 
-**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: the one verdict-only training (1,376 questions, [above](#teaching-a-small-model-the-task)) was scored on the test set only, not on these 358 or by ranking, and a read-out that finds nothing more is not proof that nothing more is there.
+**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: the two verdict-only trainings ([above](#teaching-a-small-model-the-task)) were not scored on the full 358, their gain in ranking on 220 older and the 58 validation questions is a hint only, and a read-out that finds nothing more is not proof that nothing more is there.
 
-Records: [`checks/runs-2026-12-27/`](checks/runs-2026-12-27/) holds the script and output of the table above and of the probe. The per-question answers behind the tables are not in the repository, nor are the records behind the 24-question split, the token count of the thinking run and the earlier-rulings test.
+Records: [`checks/runs-2026-12-27/`](checks/runs-2026-12-27/) holds the scripts and outputs of the tables above, the probe, the verdict-only read-out and the round-limit counts. The per-question answers behind the tables are not in the repository, nor are the records behind the 24-question split, the token count of the thinking run and the earlier-rulings test.
 
 ## How larger models do
 
@@ -493,7 +506,7 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Limits
 
 - No Danish lawyer has reviewed the questions, the keys or the provision matching.
-- Most models were trained once. Only the 190- and 744-example recipes were trained three times; their results span 3.4 points (before rounding) and 2.5 points, and one training's score on 358 questions carries a standard error of about 2.6 points.
+- Most models were trained once, the verdict-only ones included. Only the 190- and 744-example recipes were trained three times; their results span 3.4 points (before rounding) and 2.5 points, and one training's score on 358 questions carries a standard error of about 2.6 points.
 - The 358 scoring questions hold 300 questions from the training years. 109 of the 358 share a ruling with a question some adapter was trained on, so the 249 without that overlap are reported beside them.
 - 58 validation questions can show large changes in behaviour, not small changes in right answers.
 - The read-out of the model's state is one simple classifier at three places in the prompt. Finding nothing more there does not show that nothing more is there.
@@ -504,8 +517,8 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Next steps
 
 1. Review of the pilot questions by a Danish lawyer.
-2. Repeat the verdict-only training without the scoring questions, and read it by ranking. The first such run was a tie on the test set.
-3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run). Two tests are planned to separate the possible causes of the level reached: handing the model the agency's own reasoning with the stated answer removed, and handing it the earlier rulings the agency cites.
+2. Repeat the verdict-only training without the scoring questions, and read it by ranking on the 358 and on 220 older questions. The first such run was a tie on the test set, with a hint of a better ranking on 278 held-out questions.
+3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run). Two tests are planned to separate the possible causes of the level reached. The first hands the model the law and practice the agency quotes, and then its reasoning with the stated answer removed; that reasoning often gives the outcome away in other words, so it is an upper bound. The second hands it the earlier rulings the agency cites.
 4. Score the Danish open models on the scoring questions and the test set, with a prompt fitted on validation questions: DFM's Mimir family (the 1.8B models as well as the small ones) and its Munin 1.0 models, among them a Danish post-train from the same model family as the one tuned here (it starts from Qwen3.5-9B-Base; the model tuned here is the chat version). So far only the smallest Mimir ran, once, on the 50-question pilot.
 5. More questions from new decisions each month, and a hidden test split.
 

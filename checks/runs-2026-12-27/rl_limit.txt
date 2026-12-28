@@ -1,0 +1,17 @@
+update | attempts | hit the round limit | share of the advantage left out, all reasons | tool calls that failed | right
+     1 |      512 |                  23 |                                        3.4% |                   2.9% | 52.5%
+     2 |      512 |                 133 |                                       30.2% |                   2.7% | 56.4%
+     3 |      512 |                  55 |                                       13.3% |                   2.9% | 49.8%
+     4 |      512 |                  29 |                                        8.0% |                   4.8% | 48.4%
+     5 |      512 |                  34 |                                        7.4% |                   8.6% | 51.8%
+     6 |      512 |                   6 |                                        3.3% |                   6.2% | 50.4%
+     7 |      512 |                  22 |                                        6.0% |                  11.7% | 51.0%
+     8 |      512 |                  21 |                                        4.7% |                  11.0% | 54.1%
+     9 |      512 |                  29 |                                        6.2% |                  10.5% | 51.8%
+    10 |      512 |                  49 |                                       11.4% |                   9.2% | 49.6%
+    11 |      512 |                 111 |                                       24.5% |                   8.7% | 56.1%
+    12 |      512 |                 170 |                                       37.9% |                   9.3% | 61.5%
+
+scoring, 358 questions, three passes: attempts that hit the limit | tool calls that failed
+start adapter        3.0% |  0.8%
+after 12 updates    35.9% |  2.9%

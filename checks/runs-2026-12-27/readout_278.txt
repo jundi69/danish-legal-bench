@@ -1,0 +1,36 @@
+all 278 (278 questions)
+   ranking 0.590  untuned
+   ranking 0.674  trained on 1,376 verdicts, 3 passes
+   ranking 0.619  trained on 1,099 verdicts, 3 passes
+   ranking 0.602  word counting
+   ranking 0.599  untuned, its own sampled answers
+   trained on 1,376 verdicts, 3 passes minus untuned: +0.084 [+0.014, +0.148]
+   trained on 1,376 verdicts, 3 passes minus untuned, its own sampled answers: +0.076 [-0.000, +0.145]
+   trained on 1,376 verdicts, 3 passes minus word counting: +0.073 [-0.018, +0.159]
+   trained on 1,099 verdicts, 3 passes minus untuned: +0.029 [-0.049, +0.104]
+   trained on 1,099 verdicts, 3 passes minus untuned, its own sampled answers: +0.020 [-0.061, +0.098]
+   trained on 1,099 verdicts, 3 passes minus word counting: +0.018 [-0.067, +0.095]
+220 older (220 questions)
+   ranking 0.603  untuned
+   ranking 0.687  trained on 1,376 verdicts, 3 passes
+   ranking 0.655  trained on 1,099 verdicts, 3 passes
+   ranking 0.616  word counting
+   ranking 0.619  untuned, its own sampled answers
+   trained on 1,376 verdicts, 3 passes minus untuned: +0.084 [+0.006, +0.159]
+   trained on 1,376 verdicts, 3 passes minus untuned, its own sampled answers: +0.068 [-0.013, +0.147]
+   trained on 1,376 verdicts, 3 passes minus word counting: +0.071 [-0.028, +0.171]
+   trained on 1,099 verdicts, 3 passes minus untuned: +0.052 [-0.036, +0.129]
+   trained on 1,099 verdicts, 3 passes minus untuned, its own sampled answers: +0.036 [-0.054, +0.119]
+   trained on 1,099 verdicts, 3 passes minus word counting: +0.039 [-0.052, +0.130]
+all but near-copies of training questions and facts that hold the asker heading (265 questions)
+   ranking 0.598  untuned
+   ranking 0.676  trained on 1,376 verdicts, 3 passes
+   ranking 0.618  trained on 1,099 verdicts, 3 passes
+   ranking 0.587  word counting
+   ranking 0.609  untuned, its own sampled answers
+   trained on 1,376 verdicts, 3 passes minus untuned: +0.077 [+0.009, +0.147]
+   trained on 1,376 verdicts, 3 passes minus untuned, its own sampled answers: +0.066 [-0.005, +0.139]
+   trained on 1,376 verdicts, 3 passes minus word counting: +0.089 [+0.001, +0.176]
+   trained on 1,099 verdicts, 3 passes minus untuned: +0.020 [-0.058, +0.096]
+   trained on 1,099 verdicts, 3 passes minus untuned, its own sampled answers: +0.009 [-0.073, +0.089]
+   trained on 1,099 verdicts, 3 passes minus word counting: +0.031 [-0.055, +0.112]

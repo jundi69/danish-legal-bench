@@ -1,0 +1,15 @@
+untuned, statute tools: 1074 attempts, 169 without an answer, 158 of them cut at the token limit, 153 of those mostly repeated sentences
+attempts at the round limit, by their reward against the mean of their question: update | above | below | equal
+     1 |    8 |   13 |    2
+     2 |   63 |   58 |   12
+     3 |   19 |   34 |    2
+     4 |   13 |   15 |    1
+     5 |   15 |   14 |    5
+     6 |    2 |    4 |    0
+     7 |   10 |   12 |    0
+     8 |    7 |   12 |    2
+     9 |   15 |   14 |    0
+    10 |   20 |   28 |    1
+    11 |   60 |   51 |    0
+    12 |   78 |   80 |   12
+all twelve: above 310, below 335
