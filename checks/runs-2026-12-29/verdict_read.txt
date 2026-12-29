@@ -1,0 +1,49 @@
+GATE untuned ranking: 358 0.627 (must be 0.624) | 220 0.603 (must be 0.603)  PASS
+
+== the 358: 358 questions (179 Ja)
+   ranking 0.684 [+0.629, +0.737]  pool-pass1 | right 62.3%, says Ja 27.4% | right if the upper half is called Ja 62.3%
+   ranking 0.627 [+0.570, +0.681]  untuned | right 58.1%, says Ja 19.8% | right if the upper half is called Ja 57.5%
+   ranking 0.693 [+0.641, +0.747]  vetted-pass1 | right 52.8%, says Ja 94.4% | right if the upper half is called Ja 63.4%
+   ranking 0.699 [+0.643, +0.750]  vetted-pass2 | right 65.6%, says Ja 42.5% | right if the upper half is called Ja 66.2%
+   ranking 0.670 [+0.614, +0.725]  vetted-pass3 | right 58.1%, says Ja 78.5% | right if the upper half is called Ja 62.6%
+   ranking 0.612 [+0.553, +0.670]  words, vetted rows
+   ranking 0.643 [+0.584, +0.700]  words, pool rows
+   vetted-pass3 minus untuned: +0.043, redraws of questions [-0.025, +0.112], of whole rulings [-0.024, +0.112]
+   pool-pass1 minus untuned: +0.057, redraws of questions [-0.009, +0.123], of whole rulings [-0.010, +0.125]
+   pool-pass1 minus vetted-pass3: +0.014, redraws of questions [-0.042, +0.071], of whole rulings [-0.041, +0.071]
+   vetted-pass3 minus words, vetted rows: +0.058, redraws of questions [-0.005, +0.122], of whole rulings [-0.009, +0.125]
+   pool-pass1 minus words, pool rows: +0.041, redraws of questions [-0.013, +0.095], of whole rulings [-0.015, +0.097]
+   vetted-pass1 minus untuned: +0.067, redraws of questions [+0.010, +0.126], of whole rulings [+0.009, +0.124]
+   vetted-pass2 minus untuned: +0.072, redraws of questions [+0.005, +0.137], of whole rulings [+0.010, +0.135]
+
+== the 249 of the look-up tables (no ruling of the 358 is in this training, so they have no role of their own here): 249 questions (119 Ja)
+   ranking 0.649 [+0.580, +0.715]  pool-pass1 | right 61.4%, says Ja 25.3% | right if the upper half is called Ja 60.6%
+   ranking 0.590 [+0.519, +0.661]  untuned | right 57.8%, says Ja 20.9% | right if the upper half is called Ja 55.4%
+   ranking 0.671 [+0.604, +0.732]  vetted-pass1 | right 50.2%, says Ja 93.6% | right if the upper half is called Ja 62.2%
+   ranking 0.663 [+0.595, +0.731]  vetted-pass2 | right 64.7%, says Ja 45.4% | right if the upper half is called Ja 64.3%
+   ranking 0.670 [+0.601, +0.738]  vetted-pass3 | right 55.0%, says Ja 79.1% | right if the upper half is called Ja 61.8%
+   ranking 0.561 [+0.490, +0.633]  words, vetted rows
+   ranking 0.594 [+0.520, +0.661]  words, pool rows
+   vetted-pass3 minus untuned: +0.079, redraws of questions [-0.005, +0.164], of whole rulings [-0.004, +0.164]
+   pool-pass1 minus untuned: +0.058, redraws of questions [-0.022, +0.134], of whole rulings [-0.023, +0.140]
+   pool-pass1 minus vetted-pass3: -0.021, redraws of questions [-0.090, +0.047], of whole rulings [-0.089, +0.043]
+   vetted-pass3 minus words, vetted rows: +0.108, redraws of questions [+0.030, +0.185], of whole rulings [+0.029, +0.190]
+   pool-pass1 minus words, pool rows: +0.055, redraws of questions [-0.016, +0.129], of whole rulings [-0.019, +0.126]
+   vetted-pass1 minus untuned: +0.081, redraws of questions [+0.008, +0.152], of whole rulings [+0.010, +0.156]
+   vetted-pass2 minus untuned: +0.073, redraws of questions [-0.005, +0.150], of whole rulings [-0.002, +0.148]
+
+== the 220 older: 220 questions (110 Ja)
+   ranking 0.623 [+0.550, +0.696]  pool-pass1 | right 60.0%, says Ja 23.6% | right if the upper half is called Ja 55.5%
+   ranking 0.603 [+0.526, +0.679]  untuned | right 55.5%, says Ja 20.0% | right if the upper half is called Ja 56.4%
+   ranking 0.651 [+0.577, +0.721]  vetted-pass1 | right 51.8%, says Ja 93.6% | right if the upper half is called Ja 60.0%
+   ranking 0.687 [+0.619, +0.754]  vetted-pass2 | right 62.7%, says Ja 37.3% | right if the upper half is called Ja 63.6%
+   ranking 0.660 [+0.585, +0.730]  vetted-pass3 | right 59.5%, says Ja 71.4% | right if the upper half is called Ja 65.0%
+   ranking 0.637 [+0.562, +0.711]  words, vetted rows
+   ranking 0.635 [+0.557, +0.708]  words, pool rows
+   vetted-pass3 minus untuned: +0.057, redraws of questions [-0.029, +0.142], of whole rulings [-0.028, +0.144]
+   pool-pass1 minus untuned: +0.021, redraws of questions [-0.076, +0.115], of whole rulings [-0.075, +0.116]
+   pool-pass1 minus vetted-pass3: -0.037, redraws of questions [-0.121, +0.045], of whole rulings [-0.116, +0.048]
+   vetted-pass3 minus words, vetted rows: +0.023, redraws of questions [-0.067, +0.111], of whole rulings [-0.067, +0.112]
+   pool-pass1 minus words, pool rows: -0.011, redraws of questions [-0.086, +0.063], of whole rulings [-0.089, +0.061]
+   vetted-pass1 minus untuned: +0.048, redraws of questions [-0.037, +0.131], of whole rulings [-0.036, +0.130]
+   vetted-pass2 minus untuned: +0.084, redraws of questions [+0.005, +0.164], of whole rulings [+0.003, +0.164]

@@ -1,0 +1,136 @@
+GATE untuned 9B read-out ranking on cause_base: 0.627 (must be 0.624)  PASS
+Mimir files with dropped requests, not scored: none
+
+== CAUSE TESTS, untuned 9B, passes: {'base': 3, 'practice': 3, 'reasoning': 3, 'rulings': 3}
+questions with practice text 312
+
+HEADLINE A: the 312 questions with practice text 312
+   base                     right  58.7% [53.6, 63.0] | mean of hit rates  58.8% [54.0, 62.9] | missing as half  58.8% | answered  99.7% | says Ja  41.2% | vote ranking 0.617
+   practice                 right  63.1% [58.5, 67.5] | mean of hit rates  63.2% [58.5, 67.6] | missing as half  63.2% | answered  99.8% | says Ja  47.4% | vote ranking 0.670
+   reasoning                right  93.7% [91.2, 96.0] | mean of hit rates  93.7% [91.3, 96.0] | missing as half  93.7% | answered 100.0% | says Ja  48.1% | vote ranking 0.962
+   practice minus base, as scored: +4.5 [+0.4, +8.9]
+   practice minus base, missing as half: +4.4 [+0.3, +8.8]
+   reasoning minus base, as scored: +35.0 [+30.5, +40.1]
+   reasoning minus base, missing as half: +34.9 [+30.3, +40.0]
+
+of these, those among the 249 of the look-up tables 225
+   base                     right  57.0% [51.0, 62.5] | mean of hit rates  57.1% [51.1, 62.6] | missing as half  57.2% | answered  99.7% | says Ja  43.7% | vote ranking 0.591
+   practice                 right  60.6% [55.2, 66.1] | mean of hit rates  60.6% [55.3, 66.0] | missing as half  60.7% | answered  99.9% | says Ja  45.8% | vote ranking 0.637
+   reasoning                right  93.3% [90.2, 96.1] | mean of hit rates  93.3% [90.4, 96.1] | missing as half  93.3% | answered 100.0% | says Ja  48.0% | vote ranking 0.957
+   practice minus base, as scored: +3.6 [-1.6, +9.0]
+   practice minus base, missing as half: +3.5 [-1.8, +9.0]
+   reasoning minus base, as scored: +36.3 [+30.3, +42.5]
+   reasoning minus base, missing as half: +36.1 [+30.2, +42.4]
+
+all 358 358
+   base                     right  59.1% [54.8, 63.4] | mean of hit rates  59.1% [54.9, 63.3] | missing as half  59.3% | answered  99.7% | says Ja  40.1% | vote ranking 0.622
+   practice                 right  62.9% [58.6, 67.1] | mean of hit rates  62.9% [58.7, 67.2] | missing as half  63.0% | answered  99.8% | says Ja  45.9% | vote ranking 0.670
+   reasoning                right  93.1% [90.7, 95.3] | mean of hit rates  93.1% [90.8, 95.3] | missing as half  93.1% | answered 100.0% | says Ja  46.5% | vote ranking 0.958
+   practice minus base, as scored: +3.8 [+0.3, +7.6]
+   practice minus base, missing as half: +3.8 [+0.2, +7.6]
+   reasoning minus base, as scored: +34.0 [+29.8, +38.3]
+   reasoning minus base, missing as half: +33.8 [+29.7, +38.2]
+
+TEST B: the 203 questions with an earlier ruling we hold
+   base                     right  56.0% [50.6, 61.5] | mean of hit rates  56.2% [51.1, 61.5] | missing as half  56.2% | answered  99.7% | says Ja  41.7% | vote ranking 0.585
+   rulings                  right  62.6% [57.0, 68.0] | mean of hit rates  62.5% [57.0, 67.8] | missing as half  62.7% | answered  99.7% | says Ja  51.4% | vote ranking 0.672
+   rulings minus base, as scored: +6.6 [+0.2, +13.3]
+   rulings minus base, missing as half: +6.6 [+0.1, +13.3]
+
+forced read-out ranking: {'base': 0.621, 'practice': 0.672, 'reasoning': 0.989, 'rulings': 0.669} | base on the 203: 0.576
+   NOT SCORED: DFM-Mimir-v1.5-Micro 173 rows
+
+== DANISH MODELS, HEADLINE: the 232 shared questions 232 | always answering Nej gives 55.2%
+   untuned 9B               right  61.5% [55.8, 67.1] | mean of hit rates  60.4% [55.0, 65.9] | missing as half  61.6% | answered  99.9% | says Ja  38.7% | vote ranking 0.634
+   munin-qwen3.5-9B         right  56.6% [51.4, 61.4] | mean of hit rates  56.7% [51.6, 61.4] | missing as half  58.3% | answered  96.7% | says Ja  50.7% | vote ranking 0.627
+   munin-apertus-8b         right  50.6% [46.3, 55.0] | mean of hit rates  51.3% [47.0, 55.5] | missing as half  52.7% | answered  95.8% | says Ja  57.0% | vote ranking 0.560
+   munin-ministral3-8B      right  57.8% [52.7, 62.8] | mean of hit rates  58.1% [53.1, 63.3] | missing as half  58.4% | answered  98.7% | says Ja  52.4% | vote ranking 0.623
+   DFM-Mimir-v1.8           right  58.2% [51.9, 64.6] | mean of hit rates  58.1% [51.8, 64.6] | missing as half  61.2% | answered  94.0% | says Ja  47.2% | vote ranking 0.617
+   DFM-Mimir-v1.5           right  47.8% [41.3, 54.6] | mean of hit rates  50.4% [44.6, 56.4] | missing as half  49.6% | answered  96.6% | says Ja  75.4% | vote ranking 0.521
+   DFM-Mimir                right  54.7% [48.3, 61.6] | mean of hit rates  55.6% [49.2, 62.5] | missing as half  55.0% | answered  99.6% | says Ja  58.0% | vote ranking 0.559
+   DFM-Mimir-v1.8-Mini      right  52.2% [45.4, 58.6] | mean of hit rates  50.0% [43.8, 55.8] | missing as half  54.7% | answered  94.8% | says Ja  27.3% | vote ranking 0.526
+   munin-qwen3.5-9B minus untuned 9B, as scored: -4.9 [-10.2, +0.6]
+   munin-qwen3.5-9B minus untuned 9B, missing as half: -3.3 [-8.5, +2.2]
+   munin-apertus-8b minus untuned 9B, as scored: -10.9 [-18.0, -4.0]
+   munin-apertus-8b minus untuned 9B, missing as half: -8.9 [-15.9, -2.0]
+   munin-ministral3-8B minus untuned 9B, as scored: -3.7 [-9.7, +2.7]
+   munin-ministral3-8B minus untuned 9B, missing as half: -3.2 [-9.0, +3.3]
+   DFM-Mimir-v1.8 minus untuned 9B, as scored: -3.3 [-10.1, +4.8]
+   DFM-Mimir-v1.8 minus untuned 9B, missing as half: -0.4 [-7.2, +7.4]
+   DFM-Mimir-v1.5 minus untuned 9B, as scored: -13.6 [-21.6, -5.0]
+   DFM-Mimir-v1.5 minus untuned 9B, missing as half: -12.0 [-20.2, -3.6]
+   DFM-Mimir minus untuned 9B, as scored: -6.8 [-14.3, +1.2]
+   DFM-Mimir minus untuned 9B, missing as half: -6.6 [-14.1, +1.2]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, as scored: -9.3 [-17.4, -1.8]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, missing as half: -6.8 [-14.6, +0.6]
+
+== DANISH MODELS, of the 232, those among the 249 of the look-up tables 157 | always answering Nej gives 58.6%
+   untuned 9B               right  60.9% [54.0, 67.3] | mean of hit rates  59.7% [52.5, 66.2] | missing as half  61.0% | answered  99.8% | says Ja  40.9% | vote ranking 0.621
+   munin-qwen3.5-9B         right  54.8% [48.8, 60.7] | mean of hit rates  55.3% [49.2, 61.2] | missing as half  56.4% | answered  96.8% | says Ja  52.0% | vote ranking 0.608
+   munin-apertus-8b         right  48.6% [43.0, 53.8] | mean of hit rates  49.7% [44.1, 54.9] | missing as half  50.4% | answered  96.4% | says Ja  57.0% | vote ranking 0.526
+   munin-ministral3-8B      right  54.4% [48.2, 60.3] | mean of hit rates  54.7% [48.5, 60.6] | missing as half  54.8% | answered  99.2% | says Ja  51.0% | vote ranking 0.573
+   DFM-Mimir-v1.8           right  53.5% [46.0, 61.1] | mean of hit rates  53.6% [45.8, 61.4] | missing as half  57.3% | answered  92.4% | says Ja  47.6% | vote ranking 0.576
+   DFM-Mimir-v1.5           right  43.3% [35.2, 51.6] | mean of hit rates  47.8% [40.6, 54.7] | missing as half  45.2% | answered  96.2% | says Ja  77.5% | vote ranking 0.496
+   DFM-Mimir                right  51.0% [42.9, 58.9] | mean of hit rates  53.2% [45.7, 60.8] | missing as half  51.0% | answered 100.0% | says Ja  62.4% | vote ranking 0.532
+   DFM-Mimir-v1.8-Mini      right  54.1% [46.1, 62.6] | mean of hit rates  49.8% [43.0, 57.3] | missing as half  56.4% | answered  95.5% | says Ja  23.3% | vote ranking 0.522
+   munin-qwen3.5-9B minus untuned 9B, as scored: -6.2 [-13.0, +1.1]
+   munin-qwen3.5-9B minus untuned 9B, missing as half: -4.7 [-11.6, +2.5]
+   munin-apertus-8b minus untuned 9B, as scored: -12.3 [-20.5, -3.4]
+   munin-apertus-8b minus untuned 9B, missing as half: -10.6 [-18.7, -1.6]
+   munin-ministral3-8B minus untuned 9B, as scored: -6.6 [-14.6, +1.3]
+   munin-ministral3-8B minus untuned 9B, missing as half: -6.3 [-14.2, +1.6]
+   DFM-Mimir-v1.8 minus untuned 9B, as scored: -7.4 [-16.0, +2.3]
+   DFM-Mimir-v1.8 minus untuned 9B, missing as half: -3.7 [-12.1, +6.0]
+   DFM-Mimir-v1.5 minus untuned 9B, as scored: -17.6 [-27.8, -7.6]
+   DFM-Mimir-v1.5 minus untuned 9B, missing as half: -15.8 [-25.7, -5.7]
+   DFM-Mimir minus untuned 9B, as scored: -10.0 [-19.5, -0.2]
+   DFM-Mimir minus untuned 9B, missing as half: -10.1 [-19.6, -0.4]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, as scored: -6.8 [-16.5, +3.6]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, missing as half: -4.7 [-14.0, +5.2]
+
+== DANISH MODELS, all 358, models that can hold them 358 | always answering Nej gives 50.0%
+   untuned 9B               right  59.1% [54.8, 63.4] | mean of hit rates  59.1% [54.9, 63.3] | missing as half  59.3% | answered  99.7% | says Ja  40.1% | vote ranking 0.622
+   munin-qwen3.5-9B         right  55.2% [51.3, 59.0] | mean of hit rates  55.2% [51.4, 59.0] | missing as half  57.3% | answered  95.8% | says Ja  52.1% | vote ranking 0.608
+   munin-apertus-8b         right  47.5% [43.8, 50.9] | mean of hit rates  47.5% [43.9, 50.7] | missing as half  51.1% | answered  92.8% | says Ja  59.2% | vote ranking 0.515
+   munin-ministral3-8B      right  57.1% [53.0, 61.0] | mean of hit rates  57.1% [53.0, 60.9] | missing as half  57.6% | answered  99.0% | says Ja  52.1% | vote ranking 0.608
+   munin-qwen3.5-9B minus untuned 9B, as scored: -3.9 [-8.4, +0.3]
+   munin-qwen3.5-9B minus untuned 9B, missing as half: -2.0 [-6.4, +2.3]
+   munin-apertus-8b minus untuned 9B, as scored: -11.6 [-17.3, -6.1]
+   munin-apertus-8b minus untuned 9B, missing as half: -8.2 [-13.7, -2.7]
+   munin-ministral3-8B minus untuned 9B, as scored: -2.0 [-6.8, +2.4]
+   munin-ministral3-8B minus untuned 9B, missing as half: -1.7 [-6.4, +2.7]
+
+== DANISH MODELS, the 346 that fit 8,192 (Mimir beyond its trained length) 346 | always answering Nej gives 50.6%
+   untuned 9B               right  59.4% [55.2, 63.6] | mean of hit rates  59.3% [55.1, 63.3] | missing as half  59.6% | answered  99.7% | says Ja  39.8% | vote ranking 0.626
+   munin-qwen3.5-9B         right  55.2% [51.3, 59.2] | mean of hit rates  55.2% [51.4, 59.2] | missing as half  57.2% | answered  96.1% | says Ja  52.1% | vote ranking 0.604
+   munin-apertus-8b         right  47.7% [43.9, 51.2] | mean of hit rates  47.8% [44.2, 51.2] | missing as half  51.0% | answered  93.4% | says Ja  58.7% | vote ranking 0.517
+   munin-ministral3-8B      right  57.1% [53.0, 61.2] | mean of hit rates  57.2% [53.0, 61.2] | missing as half  57.7% | answered  98.9% | says Ja  52.2% | vote ranking 0.609
+   DFM-Mimir-v1.8           right  56.1% [50.7, 61.2] | mean of hit rates  56.0% [50.6, 61.1] | missing as half  59.2% | answered  93.6% | says Ja  41.4% | vote ranking 0.597
+   DFM-Mimir-v1.5           right  48.0% [42.6, 53.7] | mean of hit rates  48.2% [43.2, 53.3] | missing as half  52.9% | answered  90.2% | says Ja  74.4% | vote ranking 0.537
+   DFM-Mimir                right  58.1% [52.9, 63.5] | mean of hit rates  58.3% [53.3, 63.5] | missing as half  58.4% | answered  99.4% | says Ja  63.7% | vote ranking 0.586
+   DFM-Mimir-v1.8-Mini      right  48.0% [42.4, 53.4] | mean of hit rates  47.7% [42.9, 52.5] | missing as half  54.2% | answered  87.6% | says Ja  26.1% | vote ranking 0.547
+   munin-qwen3.5-9B minus untuned 9B, as scored: -4.2 [-8.7, +0.3]
+   munin-qwen3.5-9B minus untuned 9B, missing as half: -2.4 [-6.8, +2.2]
+   munin-apertus-8b minus untuned 9B, as scored: -11.8 [-17.5, -5.9]
+   munin-apertus-8b minus untuned 9B, missing as half: -8.6 [-14.3, -2.9]
+   munin-ministral3-8B minus untuned 9B, as scored: -2.3 [-7.1, +2.5]
+   munin-ministral3-8B minus untuned 9B, missing as half: -1.9 [-6.7, +2.9]
+   DFM-Mimir-v1.8 minus untuned 9B, as scored: -3.4 [-9.1, +2.4]
+   DFM-Mimir-v1.8 minus untuned 9B, missing as half: -0.3 [-5.9, +5.4]
+   DFM-Mimir-v1.5 minus untuned 9B, as scored: -11.5 [-17.9, -4.9]
+   DFM-Mimir-v1.5 minus untuned 9B, missing as half: -6.7 [-12.9, -0.6]
+   DFM-Mimir minus untuned 9B, as scored: -1.3 [-7.5, +4.5]
+   DFM-Mimir minus untuned 9B, missing as half: -1.2 [-7.3, +4.7]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, as scored: -11.5 [-17.5, -5.1]
+   DFM-Mimir-v1.8-Mini minus untuned 9B, missing as half: -5.4 [-11.0, +0.6]
+
+forced read-out ranking on the 232 | on the 346
+   qwen3.5-9b               0.644 | 0.626
+   munin-qwen3.5-9B         0.670 | 0.659
+   munin-apertus-8b         0.611 | 0.583
+   munin-ministral3-8B      0.659 | 0.684
+   DFM-Mimir-v1.8           0.636 | 0.610
+   DFM-Mimir-v1.5           0.661 | 0.643
+   DFM-Mimir                0.598 | 0.617
+   DFM-Mimir-v1.8-Mini      0.543 | 0.569
+   DFM-Mimir-v1.5-Micro     0.564 | 0.604

@@ -11,7 +11,7 @@ Can a language model reach the same answer as a Danish authority, given the fact
 
 **Status:** a method demonstration, not a leaderboard. No lawyer has reviewed the questions. Most training results come from one training run; two recipes were trained three times to measure how much a result moves.
 
-**On this page:** [Summary](#summary) · [The task](#the-task-in-one-example) · [Fair scoring](#why-a-yesno-question-is-hard-to-score-fairly) · [Fine-tuning](#teaching-a-small-model-the-task) · [Looking up the law](#letting-the-model-look-up-the-law) · [Look-up results](#look-up-training-results-on-358-questions) · [Larger models](#how-larger-models-do) · [Reproduce it](#reproduce-it) · [Limits](#limits)
+**On this page:** [Summary](#summary) · [The task](#the-task-in-one-example) · [Fair scoring](#why-a-yesno-question-is-hard-to-score-fairly) · [Fine-tuning](#teaching-a-small-model-the-task) · [Looking up the law](#letting-the-model-look-up-the-law) · [Look-up results](#look-up-training-results-on-358-questions) · [Verdict training, added text, Danish models](#three-further-tests-on-the-358-questions) · [Larger models](#how-larger-models-do) · [Reproduce it](#reproduce-it) · [Limits](#limits)
 
 ## Summary
 
@@ -32,6 +32,9 @@ Can a language model reach the same answer as a Danish authority, given the fact
 - **A word counter is at the same level.** A naive Bayes classifier on the words of facts and question scores 58.1% when its cut is set at the middle of the scoring set, and 55.3% with its own cut.
 - **What the model reads changed; whether it answers right did not follow.** The share of attempts that open a provision the agency lists rose from 32% to between 51% and 64%. Attempts that open one are not right more often than attempts that do not.
 - **Reinforcement learning lowered the score** in the one run made, with no control run. About half of the fall is missing answers.
+- **Training on the verdict alone did not pass its test.** Two such trainings order the 358 questions at 0.670 and 0.684, against 0.627 for the untuned model (0.5 is a coin). Both ranges for the gain include zero.
+- **Giving the model more of the authority's material helps by a few points.** Paragraphs on law and practice add 4.5 points (range +0.4 to +8.9), summaries of the earlier rulings the authority cites add 6.6 (range +0.2 to +13.3).
+- **No Danish model tested scores above the untuned Qwen3.5 9B.** Seven were scored on the 232 questions all of them can hold, with a prompt that was not fitted to them. For four of the seven the difference may be chance.
 
 **Ablations.**
 
@@ -39,8 +42,11 @@ Can a language model reach the same answer as a Danish authority, given the fact
 |---|---|---|
 | Training target (first experiment, 278 test questions, law in the prompt) | answer only; the agency's reasoning, then the answer | 56% and 39% to 40%, against 53% to 58% untuned |
 | Verdict-only training read by ranking (278 older and validation questions) | trained on 1,376 questions; on 1,099 | 0.674 and 0.619, against 0.599 for the untuned model's sampled answers; a hint, not established |
+| Verdict-only training, new run without the scoring questions (358 questions, ranking) | 1,395 questions three times; 3,871 questions once | 0.670 and 0.684, against 0.627 untuned; both gains include zero |
 | Reasoning written by a stronger model (220 older questions) | teacher's text and answer; answer only | 61.4% and 56.8%, a tie |
 | Law in the prompt (untuned, 300 training questions) | none; the applied provisions; five keyword hits | 172, 184 and 181 right of 300, ties |
+| Text added to the prompt (untuned, law already in it) | the agency's paragraphs on law and practice; cited earlier rulings; the agency's full reasoning | +4.5 points (312 questions); +6.6 points (203 questions); 58.7% to 93.7%, but that text often gives the outcome away |
+| Another model, same prompt (232 questions) | three Munin and four Mimir models | 47.8% to 58.2%, against 61.5% for the untuned Qwen3.5 9B |
 | Number of look-up examples | 96, 190, 292, 343, 402, 744 | right answers 55.9% to 60.1% with no trend; provisions opened rise up to 402 |
 | Who wrote the examples | one open 35B teacher; two open teachers; plus a closed model | no gain in right answers; with the closed model's examples the student searches less and cites more precisely |
 | Length of the examples | no cap; at most 6 rounds | attempts that hit the round limit fall from 31.2% to 7.9% |
@@ -131,7 +137,7 @@ Test set, 278 questions, three samples per model, statute text included in the p
 | Answer only, 1,099 questions | 0.619 | +0.029 (−0.049 to +0.104) | +0.020 (−0.061 to +0.098) |
 | *Word counting* | *0.602* | | |
 
-The untuned model does not start an answer with `Svar:` by itself, so its sampled answers are closer to how it normally answers, though three samples order the questions only coarsely. Against those the first range ends at zero and the second includes it, and neither model is shown to beat word counting (+0.073, range −0.018 to +0.159 for the first). Leaving out 13 questions with a near-copy in the training data or a blemish in the facts changes little (+0.066, range −0.005 to +0.139, against the sampled answers). Each is one training, so this is a reason to repeat it, not a result. The test set was not read this way.
+The untuned model does not start an answer with `Svar:` by itself, so its sampled answers are closer to how it normally answers, though three samples order the questions only coarsely. Against those the first range ends at zero and the second includes it, and neither model is shown to beat word counting (+0.073, range −0.018 to +0.159 for the first). Leaving out 13 questions with a near-copy in the training data or a blemish in the facts changes little (+0.066, range −0.005 to +0.139, against the sampled answers). Each is one training, so this is a reason to repeat it, not a result. It was repeated on 29 December 2026, and the gain was not established ([below](#three-further-tests-on-the-358-questions)). The test set was not read this way.
 
 **The reasoning model often never finishes.** Between 98 and 114 of its 278 answers hit the 4,000-token limit. On validation, where answers may be read, most of the text in such an answer (a median of 74% to 78%) is a passage it had already written. The answer line is 5 tokens out of a median of 1,170 in the training text, so nearly all of the training signal went into the wording of the reasoning. No run has isolated why it repeats itself.
 
@@ -309,9 +315,82 @@ The classifier's lead over the model's own answers is +0.015, with a range from 
 
 **How this compares with published work.** Predicting an outcome from the facts is hard for models of this size elsewhere too. Llama 3.1 8B, few-shot, reaches 51.1% on Indian court outcomes from the facts alone and 67.1% with case text and statutes ([2508.00709](https://arxiv.org/abs/2508.00709), table 3). With 12,178 training cases, a small encoder trained as a classifier reaches 78.2% while a 7B model tuned to write reasoned answers falls to 51.8%, below its untuned 57.3% ([2406.04136](https://arxiv.org/abs/2406.04136), table 3). Supervised tuning and two reinforcement-learning methods on a 30B model did not improve on the base model overall on a benchmark of rule-based legal reasoning ([2604.04443](https://arxiv.org/abs/2604.04443)). That reading improves while answers do not is reported elsewhere too. On a German public-law exam benchmark, retrieval raised the recall of the cited norms nearly threefold for at most 4.1 points on the essay score ([2611.18981](https://arxiv.org/abs/2611.18981)). In a study of question answering over policy documents, a tuned retriever raised the rank of the right passage (MRR 0.64 to 0.73 and above) while answer accuracy went from 0.605 to 0.580 ([2603.24580](https://arxiv.org/abs/2603.24580), tables 1 and 2). A study of long search runs separates a *retrieval gap*, where the evidence never surfaced, from a *utilization gap*, where it surfaced and the answer was still wrong ([2608.01913](https://arxiv.org/abs/2608.01913)); the second is what the split above shows. Work that distils a search agent into a smaller model usually reports the student beside the teacher on the same questions with the number of search calls, as here ([2604.04651](https://arxiv.org/abs/2604.04651): 47.9% against 60.3%, with 1.89 against 3.02 calls). Outside law, a research note on single-turn tool calling with Ministral 3 3B and LoRA adapters found the same order as here: supervised tuning helped (62.0% to 72.4% on API-Bank, three runs), plain GRPO ended below the untuned model (58.3%, one run), and GRPO started from the tuned model did not beat it (70.9%). Runs of one method differed by up to 6 points ([Thapliyal, December 2026](https://yashdthapliyal.com/blog/ministral-toolrl.html); [code and report](https://github.com/YashDThapliyal/ministral-toolrl)).
 
-**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: the two verdict-only trainings ([above](#teaching-a-small-model-the-task)) were not scored on the full 358, their gain in ranking on 220 older and the 58 validation questions is a hint only, and a read-out that finds nothing more is not proof that nothing more is there.
+**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: training on the verdict alone gives a hint of a better ranking that two runs have not settled ([next section](#three-further-tests-on-the-358-questions)), and a read-out that finds nothing more is not proof that nothing more is there.
 
 Records: [`checks/runs-2026-12-27/`](checks/runs-2026-12-27/) holds the scripts and outputs of the tables above, the probe, the verdict-only read-out and the round-limit counts. The per-question answers behind the tables are not in the repository, nor are the records behind the 24-question split, the token count of the thinking run and the earlier-rulings test.
+
+## Three further tests on the 358 questions
+
+These ran on 29 December 2026, without look-up tools and with the applied law in the prompt. What would be compared, and what would count as a gain, was fixed before the runs. Ranges are 95% ranges from redrawing whole rulings 2,000 times. The untuned model, asked again in the same session, is right on 59.1% (59.9% in the earlier run).
+
+### Training on the verdict alone, repeated
+
+The model was trained to write only `Svar: Ja` or `Svar: Nej`, with the settings of the [answer-only model](#teaching-a-small-model-the-task) above, apart from the number of passes. No ruling behind a scoring question was in the training data. One adapter saw 1,395 questions from 2015 to 2024 three times. The other saw 3,871 questions from 2006 to 2024 once; 1,995 of these had no law text. *Ranking* is read without sampling, by forcing the text `Svar:` and comparing how likely the model finds Ja and Nej.
+
+| 358 scoring questions | Ranking | Minus untuned | Right | Says Ja |
+|---|---|---|---|---|
+| Untuned | 0.627 | | 58.1% | 20% |
+| 1,395 questions, three passes | 0.670 | +0.043 (−0.024 to +0.112) | 58.1% | 78% |
+| 3,871 questions, one pass | 0.684 | +0.057 (−0.010 to +0.125) | 62.3% | 27% |
+| *Word counting, fitted on the 1,395 / the 3,871* | *0.612 / 0.643* | | | |
+
+*Right* here is the forced answer, Ja where the model finds Ja more likely than Nej, not a written answer.
+
+- **By the rule fixed beforehand neither training is a gain.** The rule asked for a range above zero. With 358 questions a true gain of this size would often be missed, so this does not show that there is none.
+- **More different questions did not measurably help:** +0.014 for the larger set (range −0.041 to +0.071). The two sets also differ in years, in law text and in the number of passes.
+- **On the 220 older questions** the two rank at 0.660 and 0.623, against 0.603 untuned. Both ranges include zero.
+- **The first adapter overfits.** From the second pass to the third, its loss on the 58 validation questions rose from 0.153 to 0.247 while the training loss fell. After passes 1 and 2 it ranked the 358 at 0.693 and 0.699. These were reported, not chosen.
+- **The cut between Ja and Nej is unstable.** Between the four versions the share of Ja runs from 27% to 94%, so right answers follow the ranking only loosely.
+
+*Found after the scores were seen, so not a result:* the average of the four versions (the three passes and the larger set, each put on the same scale) ranks at 0.724, +0.098 over the untuned model (range +0.039 to +0.155), and at 0.702 on the 220 older questions (+0.099, range +0.023 to +0.176). It is the best of four combinations tried, and three of the four versions come from one training. The average of the two final adapters, also not named in the rule, ranks at 0.695 (+0.068, range +0.003 to +0.132) and is not above zero on the 220. Testing this needs new trainings with the average named in advance.
+
+### Adding the authority's own material
+
+The untuned model got the same prompts with more and more of the authority's own text. If it lacks material, handing the material over should help.
+
+| Added to facts and applied law | Questions | Right without | Right with | Difference |
+|---|---|---|---|---|
+| The agency's paragraphs on law and practice | 312 | 58.7% | 63.1% | +4.5 (+0.4 to +8.9) |
+| Summaries of the earlier rulings the agency cites | 203 | 56.0% | 62.6% | +6.6 (+0.2 to +13.3) |
+| The agency's full reasoning | 312 | 58.7% | 93.7% | +35.0 (+30.5 to +40.1) |
+
+- **Handing over the material helps a little.** By the rule fixed beforehand this makes missing material part of the cause. Two things limit that reading: the agency picked these texts for the case, so the choice itself may hint at the outcome, and no unrelated text of the same length was tried.
+- **How large a part is open.** The paragraphs were picked by a word filter that drops anything about the case itself and also loses some law and practice. 46 of the 358 questions have no such paragraph, and 203 cite a ruling that is in the collection used here. At most five summaries were given, each cut at 1,500 characters.
+- **The full reasoning is an upper bound, not a score.** Sentences that state the answer outright were removed, but the rest often gives the outcome in other words. The test cannot tell following an argument from reading off a conclusion.
+- **All of the gain is on Ja questions,** and the model says Ja more often with more text. Read by ranking, which ignores that lean, both additions still help when the answer is forced: 0.621 to 0.672 (+0.051, range +0.005 to +0.097) and 0.576 to 0.669 (+0.093, range +0.012 to +0.176). By the share of Ja in three written answers the rulings also help (+0.087, range +0.003 to +0.177), and for law and practice the range touches zero (+0.053, range −0.000 to +0.111).
+
+### Danish models
+
+[Danish Foundation Models](https://huggingface.co/danish-foundation-models) publishes two families: *Munin*, larger foreign base models trained further on Danish, and *Mimir*, small models of its own. They got the prompt used for Qwen3.5 9B, unchanged. Mimir works with 4,096 tokens, so all are compared on the 232 questions that fit with 1,024 tokens left for the answer. 128 of these are Nej, so always answering Nej would give 55.2%.
+
+| 232 questions | Parameters | Right | Mean of Ja and Nej hit rates | Right, minus Qwen3.5 9B |
+|---|---|---|---|---|
+| Qwen3.5 9B, untuned | 9B | 61.5% | 60.4% (55.0 to 65.9) | |
+| DFM-Mimir v1.8 | 1.8B | 58.2% | 58.1% (51.8 to 64.6) | −3.3 (−10.1 to +4.8) |
+| Munin 1.0 on Ministral 3 8B | 8B | 57.8% | 58.1% (53.1 to 63.3) | −3.7 (−9.7 to +2.7) |
+| Munin 1.0 on Qwen3.5 9B Base | 9B | 56.6% | 56.7% (51.6 to 61.4) | −4.9 (−10.2 to +0.6) |
+| DFM-Mimir | 1.8B | 54.7% | 55.6% (49.2 to 62.5) | −6.8 (−14.3 to +1.2) |
+| DFM-Mimir v1.8 Mini | 0.7B | 52.2% | 50.0% (43.8 to 55.8) | −9.3 (−17.4 to −1.8) |
+| Munin 1.0 on Apertus 8B | 8B | 50.6% | 51.3% (47.0 to 55.5) | −10.9 (−18.0 to −4.0) |
+| DFM-Mimir v1.5 | 1.8B | 47.8% | 50.4% (44.6 to 56.4) | −13.6 (−21.6 to −5.0) |
+
+- **None is above the untuned Qwen3.5 9B.** Munin on Apertus and Mimir v1.5 are below it. Mini is below it as scored, but not when a missing answer counts as half right. For the other four the difference may be chance. That is not a finding of equality: 232 questions cannot show small differences.
+- **This is not a ranking of the models at their best.** The prompt was written for the Qwen model and not fitted to the others. Qwen and Munin are means of three samples with up to 4,000 tokens; Mimir answered once with greedy decoding (always the likeliest next token) and up to 1,024 tokens, following its documentation.
+- **They fail differently.** Munin on Apertus mostly answers in a word or two, without reasoning. Most missing answers of Munin on Qwen, and all of Mimir v1.8's, are repeated text cut at the limit. Mimir v1.5 says Ja in 75% of its answers, Mini in 27%.
+- **Made to answer at once, no Danish model is shown to order the questions better.** The highest on 346 questions are 0.684 (Munin on Ministral) and 0.659 (Munin on Qwen), against 0.626 for Qwen3.5 9B. Both ranges for the difference include zero.
+- **DFM-Mimir v1.5 Micro (0.3B) is not scored on these questions:** the session ended after 173 of its 232 answers.
+
+<details>
+<summary>Checks behind these runs</summary>
+
+- The untuned model's read-out was compared with the stored one before anything else was read: 0.627 against 0.624 on the 358, and identical on the 220 older questions.
+- Mimir reads the prompt in both directions, which a serving program can get wrong without an error. For each Mimir model served by vLLM, the scores of five possible first tokens on 20 prompts were compared with Transformers, run both the right way and the wrong way. They sat 0.03 to 0.04 from the right reading and 1.0 to 1.4 from the wrong one ([`mimir_parity.txt`](checks/runs-2026-12-29/mimir_parity.txt)).
+- For the Munin models the server's prompt length matched the reference on all 358 questions. The likeliest first token came up a little less often than the reference predicts: by 4 points for Munin on Apertus, as for Qwen3.5 9B itself, and by 7 for the other two. The prediction uses only the five likeliest tokens, so it is somewhat too high. With the questions shuffled the gap is 14 to 45 points ([`munin_parity.txt`](checks/runs-2026-12-29/munin_parity.txt)).
+- Model revisions are pinned in [`danish.sh`](checks/runs-2026-12-29/danish.sh).
+
+</details>
+
+Records: [`checks/runs-2026-12-29/`](checks/runs-2026-12-29/) holds the scripts and the scored output of all three tests. They read files that are not in the repository: the per-question answers, the adapters and the two verdict-only training files. The scripts that collected the larger question set are not in the repository yet either.
 
 ## How larger models do
 
@@ -498,7 +577,7 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 |---|---|
 | [`items/`](items/) | the questions, in Danish |
 | [`results/`](results/) | raw answers and scores of the runs, and the charts |
-| [`checks/`](checks/) | leak scans, shortcut baselines, reviews, session logs; `checks/runs-2026-12-27/` holds the summary table and the read-out of the model's state |
+| [`checks/`](checks/) | leak scans, shortcut baselines, reviews, session logs; `checks/runs-2026-12-27/` holds the summary table and the read-out of the model's state, `checks/runs-2026-12-29/` the verdict-only repeat, the added-text test and the Danish models |
 | [`tools/`](tools/) | building, validating, asking and scoring (Node.js) |
 | [`train/`](train/) | adapter, supervised training loop, reinforcement-learning update, generation (PyTorch), and training records |
 | [`danish_tax_rulings/`](danish_tax_rulings/) | the look-up track: statute collection, earlier-rulings search, tools, loop, scoring, example filter |
@@ -517,9 +596,9 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Next steps
 
 1. Review of the pilot questions by a Danish lawyer.
-2. Repeat the verdict-only training without the scoring questions, and read it by ranking on the 358 and on 220 older questions. The first such run was a tie on the test set, with a hint of a better ranking on 278 held-out questions.
-3. Put the practice the agency relies on (earlier rulings, guidance) in front of the model. A first test with a search tool over earlier rulings gave one tuned model +4.5 points (range +0.3 to +8.4, one run). Two tests are planned to separate the possible causes of the level reached. The first hands the model the law and practice the agency quotes, and then its reasoning with the stated answer removed; that reasoning often gives the outcome away in other words, so it is an upper bound. The second hands it the earlier rulings the agency cites.
-4. Score the Danish open models on the scoring questions and the test set, with a prompt fitted on validation questions: DFM's Mimir family (the 1.8B models as well as the small ones) and its Munin 1.0 models, among them a Danish post-train from the same model family as the one tuned here (it starts from Qwen3.5-9B-Base; the model tuned here is the chat version). So far only the smallest Mimir ran, once, on the 50-question pilot.
+2. Several new verdict-only trainings, with the average of their read-outs named in advance as the figure that counts.
+3. Better access to the practice the agency relies on (earlier rulings, guidance), since handing it over helped by a few points.
+4. Fit a prompt for the Danish models on validation questions, and score the smallest one on the same questions.
 5. More questions from new decisions each month, and a hidden test split.
 
 The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).

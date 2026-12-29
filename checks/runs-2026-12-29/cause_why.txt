@@ -1,0 +1,24 @@
+all                                                                 358 | base 59.1% | practice 62.9% | reasoning 93.1%
+questions with reasoning text 358
+reasoning holds a sentence that concludes on the question            88 | base 57.2% | practice 61.4% | reasoning 92.8%
+no such sentence found                                              270 | base 59.8% | practice 63.5% | reasoning 93.2%
+
+practice
+shortest third of the added text                                    104 | base 61.2% | practice 63.8%
+middle third                                                        104 | base 61.9% | practice 66.0%
+longest third                                                       104 | base 52.9% | practice 59.6%
+answer is ja                                                        159 | base 49.9% | practice 60.4%
+answer is nej                                                       153 | base 67.8% | practice 66.0%
+says Ja: base 41.0%, with added text 47.3%
+questions that move up by a third or more 82, down 67, unchanged 163
+
+rulings
+shortest third of the added text                                     68 | base 56.9% | rulings 60.8%
+middle third                                                         67 | base 58.2% | rulings 61.7%
+longest third                                                        68 | base 52.9% | rulings 65.2%
+answer is ja                                                        104 | base 47.8% | rulings 63.8%
+answer is nej                                                        99 | base 64.6% | rulings 61.3%
+says Ja: base 41.5%, with added text 51.2%
+questions that move up by a third or more 80, down 53, unchanged 70
+
+base: wrong in all three passes 84, right in all three 150; of the always-wrong, right with the reasoning 82.9%

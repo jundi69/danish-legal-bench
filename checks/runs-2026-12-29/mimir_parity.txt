@@ -1,0 +1,4 @@
+DFM-Mimir-v1.8 PARITY ok: 20 prompts, likeliest token differs in 0, median distance to the right reading 0.033, to the wrong one 1.038 | at 2030 s
+DFM-Mimir-v1.5 PARITY ok: 20 prompts, likeliest token differs in 0, median distance to the right reading 0.040, to the wrong one 1.355 | at 3715 s
+DFM-Mimir PARITY ok: 20 prompts, likeliest token differs in 0, median distance to the right reading 0.040, to the wrong one 1.268 | at 4881 s
+DFM-Mimir-v1.8-Mini PARITY ok: 20 prompts, likeliest token differs in 0, median distance to the right reading 0.039, to the wrong one 1.304 | at 5610 s

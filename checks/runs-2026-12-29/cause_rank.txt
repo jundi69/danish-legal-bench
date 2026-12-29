@@ -1,0 +1,8 @@
+practice  312        forced read-out  ranking 0.621 to 0.672, change +0.051 [+0.005, +0.097]
+practice  312        votes            ranking 0.617 to 0.670, change +0.053 [-0.000, +0.111]
+practice  225 of the 249 forced read-out  ranking 0.588 to 0.638, change +0.050 [-0.007, +0.107]
+practice  225 of the 249 votes            ranking 0.591 to 0.637, change +0.046 [-0.022, +0.118]
+rulings   203        forced read-out  ranking 0.576 to 0.669, change +0.093 [+0.012, +0.176]
+rulings   203        votes            ranking 0.585 to 0.672, change +0.087 [+0.003, +0.177]
+rulings   157 of the 249 forced read-out  ranking 0.571 to 0.650, change +0.079 [-0.015, +0.171]
+rulings   157 of the 249 votes            ranking 0.574 to 0.632, change +0.058 [-0.044, +0.161]

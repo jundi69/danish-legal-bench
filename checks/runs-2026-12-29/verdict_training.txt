@@ -1,0 +1,10 @@
+vetted | train: 1395 rows, 0 left out as longer than 20480 tokens
+vetted | val: 58 rows, 0 left out as longer than 20480 tokens
+vetted | rows per answer {'Ja': 997, 'Nej': 398}, weights {'Ja': 0.6995987963891676, 'Nej': 1.7525125628140703}
+vetted | pass 1 done: train loss 0.1892, validation loss 0.1471
+vetted | pass 2 done: train loss 0.0944, validation loss 0.1529
+vetted | pass 3 done: train loss 0.0480, validation loss 0.2468
+pool | train: 3871 rows, 0 left out as longer than 20480 tokens
+pool | val: 58 rows, 0 left out as longer than 20480 tokens
+pool | rows per answer {'Ja': 2687, 'Nej': 1184}, weights {'Ja': 0.720320059545962, 'Nej': 1.634712837837838}
+pool | pass 1 done: train loss 0.1580, validation loss 0.1354

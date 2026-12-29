@@ -1,0 +1,9 @@
+358        mean of four             ranking 0.724 | minus untuned +0.098 [+0.039, +0.155] | right when the upper half is called Ja 66.5%
+358        mean of two headlines    ranking 0.695 | minus untuned +0.068 [+0.003, +0.132] | right when the upper half is called Ja 63.7%
+358        mean of pass 2 and pool  ranking 0.721 | minus untuned +0.094 [+0.031, +0.155] | right when the upper half is called Ja 66.5%
+220        mean of four             ranking 0.702 | minus untuned +0.099 [+0.023, +0.176] | right when the upper half is called Ja 67.3%
+220        mean of two headlines    ranking 0.672 | minus untuned +0.070 [-0.013, +0.156] | right when the upper half is called Ja 62.7%
+220        mean of pass 2 and pool  ranking 0.691 | minus untuned +0.089 [+0.006, +0.172] | right when the upper half is called Ja 67.3%
+the 249    mean of four             ranking 0.692 | minus untuned +0.102 [+0.031, +0.175] | right when the upper half is called Ja 63.5%
+the 249    mean of two headlines    ranking 0.672 | minus untuned +0.082 [+0.006, +0.162] | right when the upper half is called Ja 61.8%
+the 249    mean of pass 2 and pool  ranking 0.678 | minus untuned +0.088 [+0.015, +0.166] | right when the upper half is called Ja 64.3%

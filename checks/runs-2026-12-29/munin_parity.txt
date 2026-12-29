@@ -1,0 +1,4 @@
+munin-apertus-8b     likeliest first token: expected 54.5%, observed 50.7% (spread by luck 1.5) | with the read-outs shuffled 40.6% | first token among the five 100.0% | "Del", "Det", "Ja", "S", "Sp"
+munin-ministral3-8B  likeliest first token: expected 58.1%, observed 50.8% (spread by luck 1.4) | with the read-outs shuffled 14.8% | first token among the five 94.1% | "A", "Ar", "B", "C", "De", "Den"
+munin-qwen3.5-9B     likeliest first token: expected 61.2%, observed 53.9% (spread by luck 1.3) | with the read-outs shuffled 15.8% | first token among the five 96.7% | "A", "And", "B", "Ban", "Best", "Den"
+qwen3.5-9b           likeliest first token: expected 73.4%, observed 69.7% (spread by luck 1.2) | with the read-outs shuffled 34.4% | first token among the five 99.9% | "B", "Det", "For", "Ja", "K", "Ne"

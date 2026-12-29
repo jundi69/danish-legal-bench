@@ -1,0 +1,32 @@
+group                           n   Ja | ranking: untuned       vetted-pass1  vetted-pass2  vetted-pass3  pool-pass1  
+all                           358  179 |          0.627         0.690         0.699         0.669         0.687       
+question holds "ikke"         129   69 |          0.639         0.673         0.725         0.672         0.683       
+question without "ikke"       229  110 |          0.632         0.705         0.684         0.668         0.691       
+short prompt                  120   52 |          0.688         0.725         0.697         0.678         0.695       
+middle                        119   56 |          0.608         0.625         0.644         0.619         0.619       
+long prompt                   119   71 |          0.573         0.686         0.723         0.642         0.703       
+"kan ... bekræfte" question   279  143 |          0.643         0.707         0.715         0.674         0.724       
+other question form            79   36 |          0.567         0.639         0.642         0.655         0.542       
+decided 2015                   40   16 |          0.625         0.672         0.686         0.620         0.737       
+decided 2016                   31   17 |          0.884         0.849         0.731         0.731         0.681       
+decided 2017                   26   10 |          0.559         0.778         0.775         0.619         0.631       
+decided 2018                   30   19 |          0.498         0.569         0.737         0.691         0.694       
+decided 2019                   31   14 |          0.630         0.590         0.582         0.529         0.624       
+decided 2020                   28   14 |          0.607         0.755         0.671         0.679         0.704       
+decided 2021                   47   24 |          0.740         0.739         0.727         0.819         0.730       
+decided 2022                   38   18 |          0.544         0.726         0.782         0.467         0.721       
+decided 2023                   29   18 |          0.581         0.566         0.854         0.735         0.740       
+decided 2024                   58   29 |          0.545         0.662         0.620         0.694         0.661       
+
+correlation between read-outs on the 358
+ [[1.   0.52 0.45 0.36 0.34]
+ [0.52 1.   0.57 0.54 0.62]
+ [0.45 0.57 1.   0.64 0.51]
+ [0.36 0.54 0.64 1.   0.51]
+ [0.34 0.62 0.51 0.51 1.  ]]
+mean score (Ja minus Nej) for Ja / for Nej questions: {'untuned': (np.float64(-0.81), np.float64(-1.53)), 'vetted-pass1': (np.float64(1.12), np.float64(0.79)), 'vetted-pass2': (np.float64(0.15), np.float64(-0.78)), 'vetted-pass3': (np.float64(2.84), np.float64(1.14)), 'pool-pass1': (np.float64(-0.09), np.float64(-0.52))}
+upper half called Ja; right: {'untuned': 206, 'vetted-pass1': 227, 'vetted-pass2': 237, 'vetted-pass3': 224, 'pool-pass1': 223}
+questions all four trained models get wrong 37, all four right 122, of 358; untuned right on those: 10 and 92
+average of ('vetted-pass3', 'pool-pass1') ranking 0.695 (after the fact, not a claim)
+average of ('vetted-pass1', 'vetted-pass2', 'vetted-pass3', 'pool-pass1') ranking 0.724 (after the fact, not a claim)
+average of ('untuned', 'pool-pass1') ranking 0.699 (after the fact, not a claim)
