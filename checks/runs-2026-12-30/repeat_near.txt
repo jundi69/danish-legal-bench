@@ -1,0 +1,25 @@
+training questions, both files: 3584 rulings 2166
+fresh  rulings 165, of them also in training: 0 | questions in such rulings 0 | ids in training 0 | no ruling known 0
+score  rulings 314, of them also in training: 0 | questions in such rulings 0 | ids in training 0 | no ruling known 0
+old    rulings 202, of them also in training: 0 | questions in such rulings 0 | ids in training 0 | no ruling known 0
+fresh  closeness to the nearest training question: quarter points [0.13 0.15 0.22 0.36]
+score  closeness to the nearest training question: quarter points [0.12 0.15 0.19 0.36]
+old    closeness to the nearest training question: quarter points [0.12 0.15 0.18 0.36]
+
+group                                 n   Ja  rul  untuned   vetted-s1 pool-s1   vetted-s2 pool-s2   MEAN      WORDS     MEAN+WORD MEAN+UNTU
+fresh far                            67   52   47  0.459     0.583     0.465     0.613     0.585     0.579     0.604     0.577     0.508     | +0.121 [-0.043, +0.294]
+fresh middle                         93   61   58  0.606     0.572     0.565     0.602     0.634     0.611     0.397     0.553     0.624     | +0.005 [-0.164, +0.210]
+fresh near                           96   70   62  0.613     0.606     0.590     0.695     0.638     0.674     0.605     0.648     0.648     | +0.061 [-0.128, +0.226]
+score far                           133   58  121  0.637     0.676     0.620     0.677     0.654     0.701     0.523     0.679     0.698     | +0.064 [-0.033, +0.168]
+score middle                        104   49   86  0.641     0.653     0.641     0.648     0.730     0.698     0.670     0.703     0.702     | +0.057 [-0.067, +0.185]
+score near                          121   72  108  0.583     0.703     0.680     0.730     0.719     0.740     0.639     0.703     0.724     | +0.157 [+0.021, +0.285]
+old far                              78   34   74  0.565     0.669     0.647     0.650     0.648     0.699     0.698     0.723     0.676     | +0.135 [-0.010, +0.273]
+old middle                           81   38   75  0.638     0.698     0.629     0.698     0.731     0.716     0.606     0.698     0.709     | +0.078 [-0.062, +0.208]
+old near                             61   38   55  0.584     0.642     0.727     0.668     0.696     0.717     0.646     0.711     0.700     | +0.133 [-0.010, +0.294]
+all far                             278  144  242  0.603     0.645     0.567     0.647     0.621     0.656     0.508     0.641     0.647     | +0.053 [-0.015, +0.122]
+all middle                          278  148  219  0.622     0.650     0.635     0.656     0.699     0.687     0.556     0.666     0.689     | +0.064 [-0.012, +0.142]
+all near                            278  180  225  0.581     0.650     0.652     0.693     0.683     0.699     0.631     0.685     0.680     | +0.117 [+0.033, +0.201]
+score, ruling not in training       358  179  314  0.626     0.681     0.656     0.692     0.709     0.717     0.631     0.705     0.717     | +0.091 [+0.027, +0.158]
+all, ruling not in training         834  472  681  0.601     0.654     0.622     0.668     0.680     0.685     0.587     0.672     0.679     | +0.084 [+0.042, +0.129]
+pooled, rulings not in training only: mean 0.685 untuned 0.603 (834 questions)
+gain on the two older sets minus gain on fresh: +0.056 [-0.061, +0.166]

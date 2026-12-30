@@ -15,6 +15,8 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 
 - **Danish models and added text** (2026-12-29, *ours*). Seven Danish models on the scoring questions, and the texts the authority cites handed to the model. Results in the README, records in `checks/runs-2026-12-29/`.
 
+- **Larger models on the full test set, and the verdict-only training repeated** (2026-12-30, *ours*). Six models on all 278 test questions; four new trainings scored by a rule written beforehand. Results in the README, records in `results/test278-2026-12-30/` and `checks/runs-2026-12-30/`.
+
 ## Next
 
 1. **A fitted prompt for the Danish models.** Three Munin 1.0 and four Mimir models were scored on 29 December 2026 with the prompt written for Qwen3.5 9B; none was above it. Next: fit the prompt on validation questions, and score the smallest Mimir, whose run was cut short.
@@ -24,7 +26,7 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 ## When the set grows
 
 4. **Which rule applies** (adapted from LegalScope, Wang et al. 2026, arXiv 2611.35671, which found models cite sources less well than they argue). Every decision cites the provisions it applied, so a second task, "name the decisive provision", gets its labels from the source. The provision must then be removed from what the model is shown. *First step done:* the look-up track withholds the provisions and logs which ones the model opens and cites; they are measured, not yet scored as a task.
-5. **With and without the law** (KBL, Korea, which tests models with and without legal documents; GPBam, Germany, built around retrieval). Score each model with the quoted rules, without them, and with the full statute from Retsinformation, to separate knowing Danish law from applying what is handed over. *First runs done:* four larger models on 91 test questions, and the 9B model on 300 training questions; see the README.
+5. **With and without the law** (KBL, Korea, which tests models with and without legal documents; GPBam, Germany, built around retrieval). Score each model with the quoted rules, without them, and with the full statute from Retsinformation, to separate knowing Danish law from applying what is handed over. *First runs done:* five larger models on 91 test questions, and the 9B model on 300 training questions; see REPORT.md.
 6. **Reasoning types** (LegalBench's six types of legal reasoning; LawBench's memorise, understand, apply). Tag each item by what decides it, for example the facts, the reading of a rule, or procedure, so results show where models fail.
 7. **Topic balance** (*ours*, from the leak test above). Balance Ja and Nej within each authority and each topic, and add a topic field to the item format.
 8. **Hidden test split.** Keep part of each new version unpublished, so scores stay meaningful after the public items reach training data.

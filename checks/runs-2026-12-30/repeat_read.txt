@@ -1,0 +1,35 @@
+versions read: ['vetted-s1', 'pool-s1', 'vetted-s2', 'pool-s2']
+fresh  256 questions, 183 Ja, 165 rulings | says Ja: {'untuned': 27, 'vetted-s1': 83, 'pool-s1': 94, 'vetted-s2': 75, 'pool-s2': 100}
+score  358 questions, 179 Ja, 314 rulings | says Ja: {'untuned': 19, 'vetted-s1': 75, 'pool-s1': 93, 'vetted-s2': 62, 'pool-s2': 100}
+old    220 questions, 110 Ja, 202 rulings | says Ja: {'untuned': 20, 'vetted-s1': 66, 'pool-s1': 83, 'vetted-s2': 50, 'pool-s2': 100}
+GATE untuned: 358 0.626 (0.627) | 220 0.605 (0.603)  PASS
+
+== pooled | untuned 0.603
+   MEAN       0.685 | minus untuned +0.082 [+0.032, +0.130]   <- HEADLINE
+   vetted-s1  0.654 | minus untuned +0.051 [+0.002, +0.100]
+   pool-s1    0.619 | minus untuned +0.017 [-0.038, +0.074]
+   vetted-s2  0.670 | minus untuned +0.067 [+0.017, +0.115]
+   pool-s2    0.683 | minus untuned +0.080 [+0.030, +0.131]
+
+== fresh | untuned 0.569
+   MEAN       0.610 | minus untuned +0.042 [-0.058, +0.145]
+   vetted-s1  0.584 | minus untuned +0.015 [-0.087, +0.123]
+   pool-s1    0.529 | minus untuned -0.040 [-0.151, +0.080]
+   vetted-s2  0.628 | minus untuned +0.059 [-0.046, +0.163]
+   pool-s2    0.614 | minus untuned +0.045 [-0.056, +0.144]
+
+== score | untuned 0.626
+   MEAN       0.717 | minus untuned +0.091 [+0.022, +0.156]
+   vetted-s1  0.681 | minus untuned +0.056 [-0.014, +0.124]
+   pool-s1    0.656 | minus untuned +0.030 [-0.046, +0.108]
+   vetted-s2  0.692 | minus untuned +0.066 [+0.001, +0.130]
+   pool-s2    0.709 | minus untuned +0.083 [+0.012, +0.149]
+
+== old | untuned 0.605
+   MEAN       0.719 | minus untuned +0.114 [+0.036, +0.194]
+   vetted-s1  0.691 | minus untuned +0.086 [+0.004, +0.171]
+   pool-s1    0.666 | minus untuned +0.061 [-0.039, +0.155]
+   vetted-s2  0.682 | minus untuned +0.077 [-0.005, +0.155]
+   pool-s2    0.722 | minus untuned +0.117 [+0.030, +0.204]
+
+BY THE RULE: REPEATED: pooled range above zero, fresh gain positive but its range is not above zero

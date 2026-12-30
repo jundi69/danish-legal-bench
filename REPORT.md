@@ -23,7 +23,8 @@ Every experiment in this repository, with how it was measured, what limits it an
 - A word counter is at the same level. A naive Bayes classifier on the words of facts and question scores 58.1% when its cut is set at the middle of the scoring set, and 55.3% with its own cut.
 - What the model reads changed; whether it answers right did not follow. The share of attempts that open a provision the agency lists rose from 32% to between 51% and 64%. Attempts that open one are not right more often than attempts that do not.
 - Reinforcement learning lowered the score in the one run made, with no control run. About half of the fall is missing answers.
-- Training on the verdict alone did not pass its test. Two such trainings order the 358 questions at 0.670 and 0.684, against 0.627 for the untuned model (0.5 is a coin). Both ranges for the gain include zero.
+- Training on the verdict alone gives a modestly better ranking of the questions when four trainings are averaged: 0.685 against 0.603 for the untuned model on 834 questions (0.5 is a coin; gain +0.082, range +0.032 to +0.130). The average was named before these trainings ran. On the 256 questions never scored before, the gain is +0.042 and its range includes zero (−0.058 to +0.145).
+- Scores near 60% are not the ceiling: GPT-6.1 Sol reaches 79.8% balanced accuracy on the 278 test questions, against 54.6% for the untuned Qwen3.5 9B.
 - Giving the model the texts the authority cites did not hold up as a gain. Summaries of the cited rulings added 6.6 points (range +0.2 to +13.3) under a heading that said the authority cites them, and 1.8 points (range −4.2 to +8.3) under a neutral one. All cited texts that could be collected, with guidance, bill notes and EU judgments, added 0.3 (range −4.8 to +5.5).
 - No Danish model tested scores above the untuned Qwen3.5 9B. Seven were scored on the 232 questions all of them can hold, with a prompt that was not fitted to them. For four of the seven the difference may be chance.
 
@@ -34,6 +35,7 @@ Every experiment in this repository, with how it was measured, what limits it an
 | Training target (first experiment, 278 test questions, law in the prompt) | answer only; the agency's reasoning, then the answer | 56% and 39% to 40%, against 53% to 58% untuned |
 | Verdict-only training read by ranking (278 older and validation questions) | trained on 1,376 questions; on 1,099 | 0.674 and 0.619, against 0.599 for the untuned model's sampled answers; a hint, not established |
 | Verdict-only training, new run without the scoring questions (358 questions, ranking) | 1,395 questions three times; 3,871 questions once | 0.670 and 0.684, against 0.627 untuned; both gains include zero |
+| Verdict-only training, four new runs, average named beforehand (834 questions, ranking) | 1,395 questions twice, two seeds; 3,583 questions once, two seeds | 0.685 against 0.603 untuned (+0.032 to +0.130); on 256 new questions +0.042 (−0.058 to +0.145) |
 | Reasoning written by a stronger model (220 older questions) | teacher's text and answer; answer only | 61.4% and 56.8%, a tie |
 | Law in the prompt (untuned, 300 training questions) | none; the applied provisions; five keyword hits | 172, 184 and 181 right of 300, ties |
 | Text added to the prompt (untuned, law already in it) | the agency's paragraphs on law and practice; cited earlier rulings; the agency's full reasoning | +4.5 points (312 questions, not retested); +6.6 points, then +1.8 under a neutral heading (203 questions); 58.7% to 93.7%, but that text often gives the outcome away |
@@ -136,11 +138,11 @@ Test set, 278 questions, three samples per model, statute text included in the p
 | Answer only, 1,099 questions | 0.619 | +0.029 (−0.049 to +0.104) | +0.020 (−0.061 to +0.098) |
 | *Word counting* | *0.602* | | |
 
-The untuned model does not start an answer with `Svar:` by itself, so its sampled answers are closer to how it normally answers, though three samples order the questions only coarsely. Against those the first range ends at zero and the second includes it, and neither model is shown to beat word counting (+0.073, range −0.018 to +0.159 for the first). Leaving out 13 questions with a near-copy in the training data or a blemish in the facts changes little (+0.066, range −0.005 to +0.139, against the sampled answers). Each is one training, so this is a reason to repeat it, not a result. It was repeated on 29 December 2026, and the gain was not established ([below](#three-further-tests-on-the-358-questions)). The test set was not read this way.
+The untuned model does not start an answer with `Svar:` by itself, so its sampled answers are closer to how it normally answers, though three samples order the questions only coarsely. Against those the first range ends at zero and the second includes it, and neither model is shown to beat word counting (+0.073, range −0.018 to +0.159 for the first). Leaving out 13 questions with a near-copy in the training data or a blemish in the facts changes little (+0.066, range −0.005 to +0.139, against the sampled answers). Each is one training, so this is a reason to repeat it, not a result. It was repeated on 29 December 2026, and the gain was not established. Four more trainings on 30 December gave a gain on 834 questions together, but not on the new ones alone ([below](#three-further-tests-on-the-358-questions)). The test set was not read this way.
 
 **The reasoning model often never finishes.** Between 98 and 114 of its 278 answers hit the 4,000-token limit. On validation, where answers may be read, most of the text in such an answer (a median of 74% to 78%) is a passage it had already written. The answer line is 5 tokens out of a median of 1,170 in the training text, so nearly all of the training signal went into the wording of the reasoning. No run has isolated why it repeats itself.
 
-**Shorter reasoning from a stronger model was a tie.** A larger model (GPT-6.1 Sol, the *teacher*) wrote short reasoning for the training questions. Two small models, the *students*, were then trained on the 1,099 questions the teacher got right at the first try: one on the teacher's text and the answer, one on the answer alone. On a separate set of 220 older questions, half Ja and half Nej, the first scored 61.4% and the second 56.8% by majority of three samples. The difference is +4.5 points with a range from −3.7 to +12.8 (p = 0.34), which is a tie. This student always finished its answers. These 220 questions are not the test set. The teacher's texts were taken out of this repository on 2026-12-25: the teacher is a closed model, and its provider's usage policy restricts using its output as training material for other models. No model trained on those texts is published, and the students' answers on the 220 questions are not in the repository either. The same closed model was used once more, on 2026-12-26, to write look-up examples for the 744-example trainings reported under [Why the score stays near 60%](#look-up-training-results-on-358-questions). Those examples, and the adapters trained on them, are not in the repository and are not published; only their scores are reported.
+**Shorter reasoning from a stronger model was a tie.** A larger model (GPT-6.1 Sol, the *teacher*) wrote short reasoning for the training questions. Two small models, the *students*, were then trained on the 1,099 questions the teacher got right at the first try: one on the teacher's text and the answer, one on the answer alone. On a separate set of 220 older questions, half Ja and half Nej, the first scored 61.4% and the second 56.8% by majority of three samples. The difference is +4.5 points with a range from −3.7 to +12.8 (p = 0.34), which is a tie. This student always finished its answers. These 220 questions are not the test set. The teacher's texts were taken out of this repository on 2026-12-25: the teacher is a closed model, and its provider's usage policy restricts using its output as training material for other models. No model trained on those texts is published, and the students' answers on the 220 questions are not in the repository either. The same closed model was used once more, on 2026-12-26, to write look-up examples for the 744-example trainings reported under [Look-up training: results on 358 questions](#look-up-training-results-on-358-questions). Those examples, and the adapters trained on them, are not in the repository and are not published; only their scores are reported.
 
 <details>
 <summary>More detail: settings, failure analysis and checks</summary>
@@ -176,7 +178,7 @@ flowchart TD
 
 **Does the law help at all?** This was asked first, on 300 of the training questions (150 Ja, 150 Nej), with the untuned model and one sample each. With the authority's own provisions pasted in it got 184 right, with nothing 172, and with the five best hits of one keyword search 181. The differences from "nothing" are +4.0 points (range −2.6 to +10.4) and +3.0 (range −3.6 to +9.5): both ties. So on this model a look-up tool cannot be expected to raise the number of right answers much, and the question becomes whether it can learn to find and cite the right provisions.
 
-**Why a warm start comes before reinforcement learning.** In reinforcement learning (RL) a model tries a task many times and is pushed towards the attempts that earn a reward. It can only learn from attempts that earn something. On validation the untuned model stopped by itself in 22% of its attempts and mostly ran into the limit of eight rounds. Under a training loop that simply cuts off at the limit, most attempts would earn nothing. A *warm start* first shows the model complete, successful exchanges, tool calls included, and trains it to write the model's side of them. RL was run later; see [Why the score stays near 60%](#look-up-training-results-on-358-questions).
+**Why a warm start comes before reinforcement learning.** In reinforcement learning (RL) a model tries a task many times and is pushed towards the attempts that earn a reward. It can only learn from attempts that earn something. On validation the untuned model stopped by itself in 22% of its attempts and mostly ran into the limit of eight rounds. Under a training loop that simply cuts off at the limit, most attempts would earn nothing. A *warm start* first shows the model complete, successful exchanges, tool calls included, and trains it to write the model's side of them. RL was run later; see [Look-up training: results on 358 questions](#look-up-training-results-on-358-questions).
 
 **How the examples were made.** The untuned model attempted all 1,376 training questions once. An attempt was kept only if the answer was right, the model stopped by itself, no tool call failed or was repeated, and it had opened at least one provision the authority itself listed. That left 204 examples (163 Ja, 41 Nej). 191 were trained on for three passes and 13 held back.
 
@@ -314,13 +316,13 @@ The classifier's lead over the model's own answers is +0.015, with a range from 
 
 **How this compares with published work.** Predicting an outcome from the facts is hard for models of this size elsewhere too. Llama 3.1 8B, few-shot, reaches 51.1% on Indian court outcomes from the facts alone and 67.1% with case text and statutes ([2508.00709](https://arxiv.org/abs/2508.00709), table 3). With 12,178 training cases, a small encoder trained as a classifier reaches 78.2% while a 7B model tuned to write reasoned answers falls to 51.8%, below its untuned 57.3% ([2406.04136](https://arxiv.org/abs/2406.04136), table 3). Supervised tuning and two reinforcement-learning methods on a 30B model did not improve on the base model overall on a benchmark of rule-based legal reasoning ([2604.04443](https://arxiv.org/abs/2604.04443)). That reading improves while answers do not is reported elsewhere too. On a German public-law exam benchmark, retrieval raised the recall of the cited norms nearly threefold for at most 4.1 points on the essay score ([2611.18981](https://arxiv.org/abs/2611.18981)). In a study of question answering over policy documents, a tuned retriever raised the rank of the right passage (MRR 0.64 to 0.73 and above) while answer accuracy went from 0.605 to 0.580 ([2603.24580](https://arxiv.org/abs/2603.24580), tables 1 and 2). A study of long search runs separates a *retrieval gap*, where the evidence never surfaced, from a *utilization gap*, where it surfaced and the answer was still wrong ([2608.01913](https://arxiv.org/abs/2608.01913)); the second is what the split above shows. Work that distils a search agent into a smaller model usually reports the student beside the teacher on the same questions with the number of search calls, as here ([2604.04651](https://arxiv.org/abs/2604.04651): 47.9% against 60.3%, with 1.89 against 3.02 calls). Outside law, a research note on single-turn tool calling with Ministral 3 3B and LoRA adapters found the same order as here: supervised tuning helped (62.0% to 72.4% on API-Bank, three runs), plain GRPO ended below the untuned model (58.3%, one run), and GRPO started from the tuned model did not beat it (70.9%). Runs of one method differed by up to 6 points ([Thapliyal, December 2026](https://yashdthapliyal.com/blog/ministral-toolrl.html); [code and report](https://github.com/YashDThapliyal/ministral-toolrl)).
 
-**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: training on the verdict alone gives a hint of a better ranking that two runs have not settled ([next section](#three-further-tests-on-the-358-questions)), and a read-out that finds nothing more is not proof that nothing more is there.
+**What this does and does not show.** It shows that training on kept look-up exchanges teaches procedure, what to read, and lean. It does not show that a 9B model cannot learn to decide these questions: training on the verdict alone ranks the questions somewhat better when four trainings are averaged, though new questions alone have not settled it ([next section](#three-further-tests-on-the-358-questions)), and a read-out that finds nothing more is not proof that nothing more is there.
 
 Records: [`checks/runs-2026-12-27/`](checks/runs-2026-12-27/) holds the scripts and outputs of the tables above, the probe, the verdict-only read-out and the round-limit counts. The per-question answers behind the tables are not in the repository, nor are the records behind the 24-question split, the token count of the thinking run and the earlier-rulings test.
 
 ## Three further tests on the 358 questions
 
-These ran on 29 December 2026, without look-up tools and with the applied law in the prompt. What would be compared, and what would count as a gain, was fixed before the runs. Ranges are 95% ranges from redrawing whole rulings 2,000 times. The untuned model, asked again in the same session, is right on 59.1% (59.9% in the earlier run).
+These ran on 29 December 2026, and four more verdict-only trainings on 30 December, without look-up tools and with the applied law in the prompt. What would be compared, and what would count as a gain, was fixed before the runs. Ranges are 95% ranges from redrawing whole rulings 2,000 times. The untuned model, asked again in the same session, is right on 59.1% (59.9% in the earlier run).
 
 ### Training on the verdict alone, repeated
 
@@ -341,7 +343,27 @@ The model was trained to write only `Svar: Ja` or `Svar: Nej`, with the settings
 - The first adapter overfits. From the second pass to the third, its loss on the 58 validation questions rose from 0.153 to 0.247 while the training loss fell. After passes 1 and 2 it ranked the 358 at 0.693 and 0.699. These were reported, not chosen.
 - The cut between Ja and Nej is unstable. Between the four versions the share of Ja runs from 27% to 94%, so right answers follow the ranking only loosely.
 
-*Found after the scores were seen, so not a result:* the average of the four versions (the three passes and the larger set, each put on the same scale) ranks at 0.724, +0.098 over the untuned model (range +0.039 to +0.155), and at 0.702 on the 220 older questions (+0.099, range +0.023 to +0.176). It is the best of four combinations tried, and three of the four versions come from one training. The average of the two final adapters, also not named in the rule, ranks at 0.695 (+0.068, range +0.003 to +0.132) and is not above zero on the 220. Testing this needs new trainings with the average named in advance.
+*Found after the scores were seen, so not a result:* the average of the four versions (the three passes and the larger set, each put on the same scale) ranks at 0.724, +0.098 over the untuned model (range +0.039 to +0.155), and at 0.702 on the 220 older questions (+0.099, range +0.023 to +0.176). It is the best of four combinations tried, and three of the four versions come from one training. The average of the two final adapters, also not named in the rule, ranks at 0.695 (+0.068, range +0.003 to +0.132) and is not above zero on the 220. Testing this needed new trainings with the average named in advance.
+
+**Four new trainings, 30 December 2026.** Two recipes, two random seeds each: 1,395 questions for two passes, and 3,583 questions for one pass. The rule was written down before the run. The figure that counts is the average of all four read-outs, each put on the same scale within a question set, minus the untuned model, over three sets together. The third set is 256 questions from 2015 to 2024 that had never been scored. The gain would be called confirmed if the range was above zero both overall and on those 256, and repeated if it was above zero overall and the 256 only pointed the same way. The outcome is *repeated*.
+
+| Ranking | 256 new | 358 | 220 older | All 834 |
+|---|---|---|---|---|
+| Untuned | 0.569 | 0.626 | 0.605 | 0.603 |
+| 1,395 questions, seed 1 | 0.584 | 0.681 | 0.691 | 0.654 |
+| 1,395 questions, seed 2 | 0.628 | 0.692 | 0.682 | 0.670 |
+| 3,583 questions, seed 1 | 0.529 | 0.656 | 0.666 | 0.619 |
+| 3,583 questions, seed 2 | 0.614 | 0.709 | 0.722 | 0.683 |
+| **Average of the four** | **0.610** | **0.717** | **0.719** | **0.685** |
+| Average minus untuned | +0.042 | +0.091 | +0.114 | +0.082 |
+| 95% range | −0.058 to +0.145 | +0.022 to +0.156 | +0.036 to +0.194 | +0.032 to +0.130 |
+| *Word counting, fitted on the 3,583* | *0.505* | *0.631* | *0.655* | |
+
+- The averaging idea came from the 358 and the 220. For those sets this is a repeat with new trainings, not with new questions.
+- The new set holds only 73 Nej questions, so a true gain of 0.07 could be missed there. Its gain is not shown to differ from that on the other two sets (+0.056 lower, range −0.061 to +0.166).
+- No scoring question comes from a ruling in the training files, and the three sets are about equally close to the training questions in wording.
+- One training says little. The larger recipe gained 0.017 with one seed and 0.080 with the other. The average is no better than the best single version (0.683); it removes the luck of one training.
+- As answers the versions are unusable without a new cut-off: on the 358, where half the answers are Ja, they say Ja to 62% to 100%.
 
 ### Adding the authority's own material
 
@@ -409,7 +431,7 @@ The collection was extended with guidance passages quoted in earlier rulings, th
 
 </details>
 
-Records: [`checks/runs-2026-12-29/`](checks/runs-2026-12-29/) holds the scripts and the scored output of all three tests. They read files that are not in the repository: the per-question answers, the adapters and the two verdict-only training files. The scripts that collected the larger question set are not in the repository yet either.
+Records: [`checks/runs-2026-12-29/`](checks/runs-2026-12-29/) holds the scripts and the scored output of all three tests. They read files that are not in the repository: the per-question answers, the adapters and the two verdict-only training files. The scripts that collected the larger question set are not in the repository yet either. The scripts and output of 30 December are in [`checks/runs-2026-12-30/`](checks/runs-2026-12-30/); the training scripts there also read files that are not in the repository. The answers of the six larger models are in [`results/test278-2026-12-30/`](results/test278-2026-12-30/).
 
 ## How larger models do
 
@@ -422,7 +444,28 @@ The first set in this repository is a pilot of 50 yes/no questions from 46 decis
 - Several models lean towards Ja. Counting only the questions a model answered, the 16 API models were right on 87% of the Ja questions and 72% of the Nej questions.
 - Some ran out of room. Seven models hit the 16,000-token limit without an answer on 2 to 11 questions.
 
-On 91 of the test questions, larger models were also run with and without the statute text on 20 December 2026. Right answers of 91, one sample each unless two are shown:
+On 30 December 2026 six larger models answered all 278 test questions, with the law in the prompt, one run each through OpenRouter with the providers' default settings and room for 16,000 tokens.
+
+| Model | Balanced accuracy (95% range) | Ja questions right | Nej questions right |
+|---|---|---|---|
+| GPT-6.1 Sol | 79.8% (74.4 to 84.8) | 77% | 82% |
+| Qwen4 35B-A3B | 66.8% (60.2 to 73.6) | 75% | 58% |
+| DeepSeek V4 Pro | 66.6% (59.9 to 72.8) | 67% | 66% |
+| Claude Sonnet 5.5 | 65.6% (59.1 to 71.8) | 63% | 68% |
+| Gemma 4 31B | 63.0% (57.0 to 69.1) | 88% | 38% |
+| *Word counting, no language model* | *59.8%* | | |
+| gpt-oss-120b | 59.0% (52.3 to 65.5) | 65% | 53% |
+| Qwen3.5 9B, untuned (mean of three runs) | 54.6% (48.8 to 60.2) | 51% | 58% |
+
+- Against the untuned 9B model the gaps run from +25.2 points (GPT-6.1 Sol, range +18.9 to +31.7) to +4.4 (gpt-oss-120b, range −3.7 to +12.6). Only the last includes zero.
+- These ranges are not corrected for six comparisons. With a correction, the range for Gemma 4 31B includes zero as well (−1.5 to +17.9).
+- On balanced accuracy GPT-6.1 Sol is ahead of each of the other five, also after a correction for fifteen comparisons.
+- On plain right answers, corrected the same way, GPT-6.1 Sol is above DeepSeek V4 Pro, Claude Sonnet 5.5 and gpt-oss-120b, and Gemma 4 31B is above gpt-oss-120b. GPT-6.1 Sol's lead over Qwen4 35B-A3B (p = 0.08) and Gemma (p = 0.90) may be chance there. Gemma answers Ja to 81% of the questions, and 72% of the answers are Ja, which helps it on that count.
+- A missing answer line counts as wrong: nine for Qwen4 35B-A3B, three for DeepSeek V4 Pro.
+- GPT-6.1 Sol may have read some of the rulings in training. It gets 18 of the 22 questions published after 15 September 2026 right, which gives no sign of that but is too few to rule it out.
+- The prompt was written for the 9B model.
+
+On 20 December 2026 larger models had answered 91 of the test questions, with and without the statute text. Right answers of 91, one sample each unless two are shown:
 
 | Model | Facts only | Facts and law |
 |---|---|---|
@@ -595,7 +638,7 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Limits
 
 - No Danish lawyer has reviewed the questions, the keys or the provision matching.
-- Most models were trained once, the verdict-only ones included. Only the 190- and 744-example recipes were trained three times; their results span 3.4 points (before rounding) and 2.5 points, and one training's score on 358 questions carries a standard error of about 2.6 points.
+- Most models were trained once. The two verdict-only recipes of 30 December were trained twice and the 190- and 744-example recipes three times. For the last two, results span 3.4 points (before rounding) and 2.5 points, and one training's score on 358 questions carries a standard error of about 2.6 points.
 - The 358 scoring questions hold 300 questions from the training years. 109 of the 358 share a ruling with a question some adapter was trained on, so the 249 without that overlap are reported beside them.
 - 58 validation questions can show large changes in behaviour, not small changes in right answers.
 - The read-out of the model's state is one simple classifier at three places in the prompt. Finding nothing more there does not show that nothing more is there.
@@ -606,8 +649,7 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 ## Next steps
 
 1. Review of the pilot questions by a Danish lawyer.
-2. Several new verdict-only trainings, with the average of their read-outs named in advance as the figure that counts.
-3. Fit a prompt for the Danish models on validation questions, and score the smallest one on the same questions.
-4. More questions from new decisions each month, and a hidden test split.
+2. Fit a prompt for the Danish models on validation questions, and score the smallest one on the same questions.
+3. More questions from new decisions each month, and a hidden test split.
 
 The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).

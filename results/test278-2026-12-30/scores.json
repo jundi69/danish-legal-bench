@@ -1,0 +1,420 @@
+{
+ "run": "test278-2026-12-30",
+ "items": 278,
+ "after": null,
+ "models": [
+  {
+   "model": "openai/gpt-6.1-sol",
+   "right": 219,
+   "n": 278,
+   "acc": 0.7877697841726619,
+   "ci95": [
+    0.7359493233212884,
+    0.8317454385591437
+   ],
+   "balanced": 0.7983270784301253,
+   "balancedCi95": [
+    0.7408814589665653,
+    0.8515237420269313
+   ],
+   "rightOnJa": 154,
+   "rightOnNej": 65,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 219,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 168,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 2.913455000000001
+  },
+  {
+   "model": "google/gemma-4-31b-it",
+   "right": 205,
+   "n": 278,
+   "acc": 0.737410071942446,
+   "ci95": [
+    0.682697837330873,
+    0.7856503412204835
+   ],
+   "balanced": 0.6295719101838306,
+   "balancedCi95": [
+    0.5689473684210526,
+    0.6926940639269407
+   ],
+   "rightOnJa": 175,
+   "rightOnNej": 30,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 205,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 224,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.1426292640000001
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "right": 196,
+   "n": 278,
+   "acc": 0.7050359712230215,
+   "ci95": [
+    0.6489272675697355,
+    0.7555552502700723
+   ],
+   "balanced": 0.6680236626168818,
+   "balancedCi95": [
+    0.6039961013645224,
+    0.7305555555555556
+   ],
+   "rightOnJa": 150,
+   "rightOnNej": 46,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 196,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 181,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 9,
+   "cost": 0.321396208
+  },
+  {
+   "model": "deepseek/deepseek-v4-pro",
+   "right": 186,
+   "n": 278,
+   "acc": 0.6690647482014388,
+   "ci95": [
+    0.6117757629665718,
+    0.7217449096381819
+   ],
+   "balanced": 0.66579734113606,
+   "balancedCi95": [
+    0.6008522727272727,
+    0.730623199790521
+   ],
+   "rightOnJa": 134,
+   "rightOnNej": 52,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 186,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 160,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 3,
+   "cost": 2.196749000000001
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5",
+   "right": 179,
+   "n": 278,
+   "acc": 0.6438848920863309,
+   "ci95": [
+    0.5859840190636991,
+    0.6978633618765169
+   ],
+   "balanced": 0.6558425036575282,
+   "balancedCi95": [
+    0.5881689434766262,
+    0.7163324826831936
+   ],
+   "rightOnJa": 125,
+   "rightOnNej": 54,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 179,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 150,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 4.943502000000003
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "right": 171,
+   "n": 278,
+   "acc": 0.6151079136690647,
+   "ci95": [
+    0.5567107059957528,
+    0.67036719875642
+   ],
+   "balanced": 0.589943387825202,
+   "balancedCi95": [
+    0.5221212121212121,
+    0.653125
+   ],
+   "rightOnJa": 129,
+   "rightOnNej": 42,
+   "byGroup": {
+    "Skatterådet": {
+     "right": 171,
+     "n": 278
+    },
+    "Appeal boards": {
+     "right": 0,
+     "n": 0
+    },
+    "Ombudsmand": {
+     "right": 0,
+     "n": 0
+    }
+   },
+   "saidJa": 166,
+   "missing": 0,
+   "errors": 0,
+   "unparsed": 0,
+   "cost": 0.10472163500000006
+  }
+ ],
+ "pairs": [
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "google/gemma-4-31b-it",
+   "onlyA": 48,
+   "onlyB": 34,
+   "p": 0.1506752076263031,
+   "balancedDiff": 0.16875516824629466,
+   "balancedDiffCi95": [
+    0.09811529933481145,
+    0.2382905982905983
+   ],
+   "pHolm": 0.9040512457578186
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 46,
+   "onlyB": 23,
+   "p": 0.0076205218550256274,
+   "balancedDiff": 0.13030341581324345,
+   "balancedDiffCi95": [
+    0.06807034753363217,
+    0.1929824561403508
+   ],
+   "pHolm": 0.0838257404052819
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 64,
+   "onlyB": 31,
+   "p": 0.0009246444117719378,
+   "balancedDiff": 0.13252973729406525,
+   "balancedDiffCi95": [
+    0.053175299970734446,
+    0.20969148222669354
+   ],
+   "pHolm": 0.011095732941263254
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 62,
+   "onlyB": 22,
+   "p": 0.000014655953475887987,
+   "balancedDiff": 0.14248457477259713,
+   "balancedDiffCi95": [
+    0.07383496100150755,
+    0.21167536782154728
+   ],
+   "pHolm": 0.00020518334866243183
+  },
+  {
+   "a": "openai/gpt-6.1-sol",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 79,
+   "onlyB": 31,
+   "p": 0.000005344887082264676,
+   "balancedDiff": 0.20838369060492334,
+   "balancedDiffCi95": [
+    0.13221413160733553,
+    0.28861975720614463
+   ],
+   "pHolm": 0.00008017330623397014
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "qwen/qwen4-35b-a3b",
+   "onlyA": 40,
+   "onlyB": 31,
+   "p": 0.34247099841986345,
+   "balancedDiff": -0.03845175243305121,
+   "balancedDiffCi95": [
+    -0.10637309550353025,
+    0.03065722682340366
+   ],
+   "pHolm": 1
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 53,
+   "onlyB": 34,
+   "p": 0.053003113010962555,
+   "balancedDiff": -0.03622543095222941,
+   "balancedDiffCi95": [
+    -0.10506072874493921,
+    0.032916666666666705
+   ],
+   "pHolm": 0.42402490408770044
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 58,
+   "onlyB": 32,
+   "p": 0.00804592813322507,
+   "balancedDiff": -0.026270593473697534,
+   "balancedDiffCi95": [
+    -0.09429505813953487,
+    0.03996486605182259
+   ],
+   "pHolm": 0.0838257404052819
+  },
+  {
+   "a": "google/gemma-4-31b-it",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 59,
+   "onlyB": 25,
+   "p": 0.00026645108697203365,
+   "balancedDiff": 0.03962852235862868,
+   "balancedDiffCi95": [
+    -0.02396373056994816,
+    0.10450350682908816
+   ],
+   "pHolm": 0.0034638641306364375
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "deepseek/deepseek-v4-pro",
+   "onlyA": 44,
+   "onlyB": 34,
+   "p": 0.30816823194368753,
+   "balancedDiff": 0.0022263214808218024,
+   "balancedDiffCi95": [
+    -0.07027649769585254,
+    0.07240454603498914
+   ],
+   "pHolm": 1
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 48,
+   "onlyB": 31,
+   "p": 0.07116340869529088,
+   "balancedDiff": 0.012181158959353677,
+   "balancedDiffCi95": [
+    -0.05376408535123478,
+    0.07575757575757569
+   ],
+   "pHolm": 0.49814386086703616
+  },
+  {
+   "a": "qwen/qwen4-35b-a3b",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 54,
+   "onlyB": 29,
+   "p": 0.00803670637785699,
+   "balancedDiff": 0.0780802747916799,
+   "balancedDiffCi95": [
+    0.006646771568095455,
+    0.15185080331233636
+   ],
+   "pHolm": 0.0838257404052819
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "anthropic/claude-sonnet-5.5",
+   "onlyA": 47,
+   "onlyB": 40,
+   "p": 0.5202915935750715,
+   "balancedDiff": 0.009954837478531875,
+   "balancedDiffCi95": [
+    -0.062032746370095815,
+    0.08127446183953035
+   ],
+   "pHolm": 1
+  },
+  {
+   "a": "deepseek/deepseek-v4-pro",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 56,
+   "onlyB": 41,
+   "p": 0.15481578503442892,
+   "balancedDiff": 0.07585395331085809,
+   "balancedDiffCi95": [
+    -0.005036630036630019,
+    0.16106442577030822
+   ],
+   "pHolm": 0.9040512457578186
+  },
+  {
+   "a": "anthropic/claude-sonnet-5.5",
+   "b": "openai/gpt-oss-120b",
+   "onlyA": 50,
+   "onlyB": 42,
+   "p": 0.46570744577306805,
+   "balancedDiff": 0.06589911583232622,
+   "balancedDiffCi95": [
+    -0.007006151742993905,
+    0.14250000000000007
+   ],
+   "pHolm": 1
+  }
+ ]
+}

@@ -21,19 +21,20 @@ No lawyer has reviewed the questions yet, so treat the scores as provisional.
 
 ### Larger models
 
-Right answers on 91 of the test questions (46 Ja, 45 Nej), with the law in the prompt, on 20 December 2026. One run per model unless two are shown:
+All 278 test questions with the law in the prompt, one run per model through OpenRouter on 30 December 2026. The 9B model ran on a rented GPU a week earlier. Always answering Ja gives a balanced accuracy of 50%.
 
-| Model | Right of 91 |
-|---|---|
-| GPT-6.1 Sol | 75 |
-| Qwen4 35B-A3B | 63 (55 in a second run) |
-| Gemma 4 31B | 59 (57 in a second run) |
-| *Word counting, no language model* | *58* |
-| Claude Sonnet 5.5 | 57 |
-| DeepSeek V4 Pro | 55 |
-| gpt-oss-120b | 50 |
+| Model | Balanced accuracy (95% range) | Ja questions right | Nej questions right |
+|---|---|---|---|
+| GPT-6.1 Sol | 79.8% (74.4 to 84.8) | 77% | 82% |
+| Qwen4 35B-A3B | 66.8% (60.2 to 73.6) | 75% | 58% |
+| DeepSeek V4 Pro | 66.6% (59.9 to 72.8) | 67% | 66% |
+| Claude Sonnet 5.5 | 65.6% (59.1 to 71.8) | 63% | 68% |
+| Gemma 4 31B | 63.0% (57.0 to 69.1) | 88% | 38% |
+| *Word counting, no language model* | *59.8%* | | |
+| gpt-oss-120b | 59.0% (52.3 to 65.5) | 65% | 53% |
+| Qwen3.5 9B, untuned (mean of three runs) | 54.6% (48.8 to 60.2) | 51% | 58% |
 
-The word counter is a logistic regression on which words appear in the prompt. A model should score above it. GPT-6.1 Sol does; the other five land on both sides of it. With 91 questions and one run each, the order of the models is not settled: after correcting for the number of comparisons, even the lead over Qwen4 may be chance.
+The word counter is a logistic regression on which words appear in the prompt. On balanced accuracy GPT-6.1 Sol is ahead of every other model; on plain right answers its lead over Qwen4 and Gemma may be chance. The order of the next four is not settled. The gap to the untuned 9B model has a range above zero for all but gpt-oss-120b, though Gemma's would not survive a correction for six comparisons. Any of these models may have seen some of the rulings in training.
 
 ### Training Qwen3.5 9B
 
@@ -48,13 +49,27 @@ Many versions had to be compared here, so the test set was left alone and these 
 | Fine-tuned on search examples, searches itself (eleven adapters) | 55.9% to 60.1% |
 | One of those, after reinforcement learning | 53.1% |
 
-None of the training runs is shown to make the model better at deciding cases.
+None of the search trainings is shown to make the model better at deciding cases. Training on the verdict alone may improve the ranking somewhat ([below](#training-on-the-verdict-alone)).
 
 Fine-tuning on search examples did change how it works. With the search tool, the untuned model gives an answer in only 84% of its attempts, mostly because it repeats itself until it runs out of room. The tuned models answer in 97% to 100%, and that accounts for most of their gain. They also more often open a provision that the authority lists and the question does not name, in 51% to 64% of attempts against 32%. They are not measurably more often right when they do.
 
 Reinforcement learning lowered the score in the one run made. There was no control run, so the cause is open.
 
-Training on the verdict alone, with no reasoning, gave the best ranking of the questions. Two trainings have an AUC of 0.670 and 0.684, against 0.627 for the untuned model (0.5 is chance), but both differences could be noise. Averaging four versions gives 0.724. That is the best of four combinations tried after the scores were known, and three of the versions are passes of one training, so it needs new trainings to count.
+### Training on the verdict alone
+
+Here the model learns to write only Ja or Nej, with no reasoning. It is scored on ranking: how often a Ja question gets a higher score for Ja than a Nej question does (AUC, 0.5 is chance).
+
+On 29 December the average of four trained versions looked best, but it was picked after the scores were known. On 30 December four new versions were trained, and their average was named beforehand as the figure that counts. None of the questions comes from a ruling in the training data.
+
+| Questions | Untuned | Average of four | Gain (95% range) |
+|---|---|---|---|
+| All 834 | 0.603 | 0.685 | +0.082 (+0.032 to +0.130) |
+| 578 already used on 29 December (the 358 above and 220 older ones) | 0.618 | 0.718 | +0.100 (no range computed for the two together) |
+| 256 never scored before | 0.569 | 0.610 | +0.042 (−0.058 to +0.145) |
+
+The gain came back with new trainings, but the new questions alone do not establish it. Single versions gained between 0.017 and 0.080 on all 834, and those two extremes are the same recipe with different random seeds. On the new questions they ran from −0.040 to +0.059. The average is no better than the best single version (0.683); it removes the luck of one training. On the 358, where half the answers are Ja, the versions say Ja to 62% to 100%, so the scores need a new cut-off before they are usable as answers.
+
+### Danish models
 
 Three Munin and four Mimir models from Danish Foundation Models were tested on the 232 questions all of them have room for. They got 47.8% to 58.2%, against 61.5% for the untuned Qwen model and 55.2% for always answering Nej. For four of the seven the gap to Qwen may be chance. The prompt was written for Qwen and not adapted to them.
 
@@ -116,7 +131,7 @@ The [report](REPORT.md#reproduce-it) has the commands for training, serving, the
 - Most models were trained once.
 - GPT-6.1 Sol wrote some of the training examples. Those examples, and the adapters trained on them, are not published.
 
-Next are a lawyer's review of the pilot questions, a repeat of the verdict-only training with the average named in advance as the score, and a hidden test split. More in [ROADMAP.md](ROADMAP.md).
+Next are a lawyer's review of the pilot questions and a hidden test split. More in [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 
