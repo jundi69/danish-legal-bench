@@ -13,9 +13,11 @@ What to add next, and where each idea comes from. Ideas taken from other legal b
 
 - **Look-up track** (2026-12-24; tools after the multi-turn legal search work in arXiv 2510.24126, warm start after Legal-R1, arXiv 2610.18611). The model searches and reads the statutes itself. A first supervised warm start on the model's own filtered attempts taught it to finish, not to find. Results in the README, records in `results/lookup-2026-12-24/`.
 
+- **Danish models and added text** (2026-12-29, *ours*). Seven Danish models on the scoring questions, and the texts the authority cites handed to the model. Results in the README, records in `checks/runs-2026-12-29/`.
+
 ## Next
 
-1. **Repeat runs and DFM's larger Mimir models.** One run per model so far; repeat runs measure run-to-run variation. Mimir v1.5, v1.8, v1.8-Mini and the original Mimir are HrmTextForCausalLM checkpoints that need HRM-Text's runtime or DFM's patched llama.cpp. Planned as its own step (*ours*): score the whole Mimir family (the 1.8B models and the smaller ones) and DFM's Munin 1.0 models (the Danish post-trains of Qwen3.5-9B-Base, Apertus 8B and Ministral 3 8B; the Gemma 4 one if its gated files can be used; not the 120B Munin 2.0) on the 358 scoring questions and the test set, with the prompt fitted on validation questions first and three sampling passes each. The pilot ran Mimir v1.5 Micro once, with greedy decoding and a prompt not fitted to it, so that score says little about the family.
+1. **A fitted prompt for the Danish models.** Three Munin 1.0 and four Mimir models were scored on 29 December 2026 with the prompt written for Qwen3.5 9B; none was above it. Next: fit the prompt on validation questions, and score the smallest Mimir, whose run was cut short.
 2. **Human baseline** (Vals Legal AI Report, which tested legal AI tools against a group of lawyers; BenGER, which timed human-written solutions). A law student or lawyer answers all items without the source decisions. Doubles as the expert review: every disagreement with the key is either a weak item or a wrong key.
 3. **Expert partners** (LegalBench was built with legal professionals; LEXam with the Swiss Federal Supreme Court and universities). Candidates in Denmark: legal-AI researchers at the University of Copenhagen's law faculty, and its NLP group, which built LexGLUE and a Danish legal language model.
 

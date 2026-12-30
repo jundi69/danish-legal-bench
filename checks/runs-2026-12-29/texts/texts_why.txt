@@ -1,0 +1,27 @@
+the 203 questions with a cited ruling
+   rulings now     minus base now     right +1.8 [-4.2, +8.3] | ranking 0.659 against 0.576, +0.084 [+0.012, +0.157]
+   rulings before  minus base before  right +6.6 [+0.2, +13.3] | ranking 0.669 against 0.576, +0.093 [+0.012, +0.176]
+   rulings now     minus rulings before right -4.4 [-8.5, -0.2] | ranking 0.659 against 0.669, -0.009 [-0.044, +0.023]
+   base now        minus base before  right +0.3 [-1.8, +2.5] | ranking 0.576 against 0.576, +0.000 [+0.000, +0.000]
+   says Ja: {'base now': 42.2, 'base before': 41.5, 'rulings now': 55.7, 'rulings before': 51.2}
+all 358
+   rulings now     minus base now     right +0.5 [-3.2, +4.1] | ranking 0.672 against 0.627, +0.045 [+0.006, +0.085]
+   all cited       minus base now     right +0.4 [-3.8, +4.5] | ranking 0.657 against 0.627, +0.030 [-0.015, +0.072]
+   found           minus base now     right -1.0 [-6.0, +3.6] | ranking 0.640 against 0.627, +0.014 [-0.034, +0.061]
+   unrelated       minus base now     right -2.9 [-7.1, +1.4] | ranking 0.634 against 0.627, +0.008 [-0.027, +0.043]
+
+if the upper half of the forced read-out is called Ja, right on all 358: {'base now': 57.5, 'base before': 57.5, 'rulings now': 60.3, 'all cited': 59.2, 'found': 58.4, 'unrelated': 60.6}
+
+cited_rulings
+   mostly Ja rulings    72 questions | key is Ja in 67% | model says Ja: base 45%, with the texts 70% | right: base 56.5%, with 68.1%
+   mostly Nej rulings   48 questions | key is Ja in 38% | model says Ja: base 44%, with the texts 40% | right: base 61.1%, with 59.7%
+
+found
+   mostly Ja rulings   154 questions | key is Ja in 53% | model says Ja: base 42%, with the texts 63% | right: base 62.8%, with 63.2%
+   mostly Nej rulings  110 questions | key is Ja in 50% | model says Ja: base 38%, with the texts 55% | right: base 59.7%, with 54.2%
+
+unrelated
+   mostly Ja rulings   166 questions | key is Ja in 51% | model says Ja: base 42%, with the texts 53% | right: base 60.4%, with 56.6%
+   mostly Nej rulings   93 questions | key is Ja in 53% | model says Ja: base 34%, with the texts 49% | right: base 54.1%, with 52.0%
+
+answers that mention an added text (SKM number, vejledning, lovforslag/bemærkninger): {'cause_base': [4, 3, 0], 'texts_cited': [27, 10, 6], 'texts_found': [41, 11, 3], 'texts_unrelated': [13, 3, 1]}

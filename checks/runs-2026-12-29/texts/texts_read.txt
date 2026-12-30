@@ -1,0 +1,95 @@
+GATE untuned read-out ranking on the base prompts: 0.627 (0.627 on two machines today)  PASS
+passes used per set: 3
+
+== HEADLINE 1, search: all: 358 questions, 179 Ja
+   base          right  59.3% | on Ja  50.3%, on Nej  68.3% | answered  99.6% | says Ja  41.0% | read-out ranking 0.627
+   cited         right  59.7% | on Ja  57.9%, on Nej  61.5% | answered  99.5% | says Ja  48.2% | read-out ranking 0.657
+   cited_rulings right  59.8% | on Ja  58.7%, on Nej  60.9% | answered  99.9% | says Ja  48.8% | read-out ranking 0.672
+   found         right  58.3% | on Ja  67.4%, on Nej  49.2% | answered  99.7% | says Ja  59.2% | read-out ranking 0.640
+   unrelated     right  56.4% | on Ja  59.0%, on Nej  53.8% | answered  99.4% | says Ja  52.6% | read-out ranking 0.634
+   found minus base: right -1.0 [-6.0, +3.6] | missing as half -1.1 [-6.0, +3.5] | ranking +0.014 [-0.034, +0.061]
+   found minus unrelated: right +1.9 [-2.2, +5.8] | missing as half +1.7 [-2.4, +5.7] | ranking +0.006 [-0.042, +0.051]
+   unrelated minus base: right -2.9 [-7.1, +1.4] | missing as half -2.8 [-7.0, +1.5] | ranking +0.008 [-0.027, +0.043]
+
+== HEADLINE 2, upper bound: questions with a cited text we hold: 287 questions, 148 Ja
+   base          right  58.4% | on Ja  51.6%, on Nej  65.7% | answered  99.5% | says Ja  43.3% | read-out ranking 0.615
+   cited         right  58.8% | on Ja  60.4%, on Nej  57.1% | answered  99.4% | says Ja  51.9% | read-out ranking 0.651
+   cited_rulings right  59.0% | on Ja  61.5%, on Nej  56.4% | answered  99.9% | says Ja  52.8% | read-out ranking 0.670
+   found         right  57.4% | on Ja  66.7%, on Nej  47.5% | answered  99.7% | says Ja  59.9% | read-out ranking 0.635
+   unrelated     right  55.4% | on Ja  59.2%, on Nej  51.3% | answered  99.3% | says Ja  54.2% | read-out ranking 0.634
+   found minus base: right -1.0 [-6.6, +4.3] | missing as half -1.1 [-6.6, +4.4] | ranking +0.020 [-0.036, +0.073]
+   found minus unrelated: right +2.0 [-2.4, +6.5] | missing as half +1.8 [-2.6, +6.3] | ranking +0.001 [-0.050, +0.051]
+   unrelated minus base: right -3.0 [-8.0, +1.9] | missing as half -2.9 [-7.7, +1.9] | ranking +0.019 [-0.025, +0.063]
+   cited minus base: right +0.3 [-4.8, +5.5] | missing as half +0.4 [-4.7, +5.6] | ranking +0.036 [-0.019, +0.089]
+   cited minus unrelated: right +3.4 [-1.4, +8.3] | missing as half +3.3 [-1.4, +8.2] | ranking +0.017 [-0.039, +0.073]
+   cited minus found: right +1.4 [-3.4, +5.9] | missing as half +1.5 [-3.3, +6.1] | ranking +0.016 [-0.037, +0.066]
+
+== NEW SOURCES: a cited ruling and at least one other kind of text: 163 questions, 81 Ja
+   base          right  56.0% | on Ja  51.0%, on Nej  61.0% | answered  99.4% | says Ja  45.1% | read-out ranking 0.602
+   cited         right  54.8% | on Ja  58.8%, on Nej  50.8% | answered  99.2% | says Ja  54.0% | read-out ranking 0.636
+   cited_rulings right  58.3% | on Ja  63.8%, on Nej  52.8% | answered 100.0% | says Ja  55.4% | read-out ranking 0.650
+   found         right  54.2% | on Ja  66.3%, on Nej  42.3% | answered  99.8% | says Ja  62.1% | read-out ranking 0.600
+   unrelated     right  52.8% | on Ja  57.2%, on Nej  48.4% | answered  99.6% | says Ja  54.6% | read-out ranking 0.627
+   cited minus cited_rulings: right -3.5 [-9.1, +2.2] | missing as half -3.1 [-8.6, +2.5] | ranking -0.014 [-0.060, +0.031]
+   cited_rulings minus base: right +2.2 [-4.4, +9.0] | missing as half +1.9 [-4.9, +8.8] | ranking +0.048 [-0.031, +0.126]
+   cited minus base: right -1.2 [-8.2, +6.3] | missing as half -1.1 [-7.9, +6.3] | ranking +0.034 [-0.047, +0.114]
+
+== exploratory, only new kinds of text: 84 questions, 44 Ja
+   base          right  63.5% | on Ja  58.3%, on Nej  69.2% | answered 100.0% | says Ja  45.2% | read-out ranking 0.698
+   cited         right  65.9% | on Ja  62.1%, on Nej  70.0% | answered  99.6% | says Ja  46.6% | read-out ranking 0.658
+   cited_rulings right  61.1% | on Ja  56.8%, on Nej  65.8% | answered  99.6% | says Ja  45.8% | read-out ranking 0.698
+   found         right  66.3% | on Ja  72.0%, on Nej  60.0% | answered  99.6% | says Ja  57.0% | read-out ranking 0.743
+   unrelated     right  61.5% | on Ja  64.4%, on Nej  58.3% | answered  98.8% | says Ja  53.0% | read-out ranking 0.737
+   cited minus base: right +2.4 [-6.0, +10.8] | missing as half +2.6 [-5.8, +11.0] | ranking -0.039 [-0.103, +0.022]
+
+== exploratory, a cited ruling among the texts: 203 questions, 104 Ja
+   base          right  56.3% | on Ja  48.7%, on Nej  64.3% | answered  99.3% | says Ja  42.5% | read-out ranking 0.576
+   cited         right  55.8% | on Ja  59.6%, on Nej  51.9% | answered  99.3% | says Ja  54.0% | read-out ranking 0.648
+   cited_rulings right  58.1% | on Ja  63.5%, on Nej  52.5% | answered 100.0% | says Ja  55.7% | read-out ranking 0.659
+   found         right  53.7% | on Ja  64.4%, on Nej  42.4% | answered  99.7% | says Ja  61.1% | read-out ranking 0.593
+   unrelated     right  52.9% | on Ja  57.1%, on Nej  48.5% | answered  99.5% | says Ja  54.6% | read-out ranking 0.592
+   cited minus base: right -0.5 [-6.7, +6.2] | missing as half -0.5 [-6.7, +6.0] | ranking +0.072 [-0.002, +0.147]
+
+== exploratory, a cited guidance among the texts: 161 questions, 87 Ja
+   base          right  59.4% | on Ja  58.6%, on Nej  60.4% | answered  99.6% | says Ja  49.9% | read-out ranking 0.682
+   cited         right  59.0% | on Ja  63.2%, on Nej  54.1% | answered  99.6% | says Ja  55.3% | read-out ranking 0.677
+   cited_rulings right  59.2% | on Ja  64.4%, on Nej  53.2% | answered 100.0% | says Ja  56.3% | read-out ranking 0.701
+   found         right  57.3% | on Ja  67.0%, on Nej  45.9% | answered  99.6% | says Ja  61.3% | read-out ranking 0.658
+   unrelated     right  55.1% | on Ja  60.5%, on Nej  48.6% | answered  99.6% | says Ja  56.5% | read-out ranking 0.681
+   cited minus base: right -0.4 [-6.9, +6.5] | missing as half -0.4 [-6.8, +6.5] | ranking -0.005 [-0.074, +0.064]
+
+== exploratory, a cited bill among the texts: 168 questions, 86 Ja
+   base          right  57.7% | on Ja  53.1%, on Nej  62.6% | answered  99.6% | says Ja  45.6% | read-out ranking 0.608
+   cited         right  57.5% | on Ja  60.1%, on Nej  54.9% | answered  99.0% | says Ja  52.7% | read-out ranking 0.631
+   cited_rulings right  59.3% | on Ja  62.4%, on Nej  56.1% | answered  99.8% | says Ja  53.3% | read-out ranking 0.660
+   found         right  60.1% | on Ja  67.8%, on Nej  52.0% | answered  99.6% | says Ja  58.4% | read-out ranking 0.634
+   unrelated     right  54.6% | on Ja  58.1%, on Nej  50.8% | answered  99.2% | says Ja  53.6% | read-out ranking 0.638
+   cited minus base: right -0.2 [-6.7, +6.4] | missing as half +0.1 [-6.3, +6.6] | ranking +0.022 [-0.042, +0.082]
+
+== exploratory, a cited eu among the texts: 42 questions, 19 Ja
+   base          right  55.6% | on Ja  50.9%, on Nej  59.4% | answered  99.2% | says Ja  45.6% | read-out ranking 0.508
+   cited         right  46.0% | on Ja  47.4%, on Nej  44.9% | answered  99.2% | says Ja  52.0% | read-out ranking 0.493
+   cited_rulings right  50.0% | on Ja  61.4%, on Nej  40.6% | answered 100.0% | says Ja  60.3% | read-out ranking 0.483
+   found         right  46.8% | on Ja  70.2%, on Nej  27.5% | answered  98.4% | says Ja  72.6% | read-out ranking 0.443
+   unrelated     right  54.0% | on Ja  59.6%, on Nej  49.3% | answered 100.0% | says Ja  54.8% | read-out ranking 0.487
+   cited minus base: right -9.5 [-21.2, +3.3] | missing as half -9.5 [-21.3, +3.0] | ranking -0.015 [-0.167, +0.140]
+
+== exploratory, search found at least one cited text: 125 questions, 70 Ja
+   base          right  53.9% | on Ja  50.5%, on Nej  58.2% | answered  99.5% | says Ja  46.6% | read-out ranking 0.616
+   cited         right  56.5% | on Ja  63.8%, on Nej  47.3% | answered  99.2% | says Ja  59.1% | read-out ranking 0.662
+   cited_rulings right  54.9% | on Ja  61.9%, on Nej  46.1% | answered 100.0% | says Ja  58.4% | read-out ranking 0.649
+   found         right  59.7% | on Ja  71.4%, on Nej  44.8% | answered  99.5% | says Ja  64.3% | read-out ranking 0.656
+   unrelated     right  55.5% | on Ja  58.6%, on Nej  51.5% | answered  99.5% | says Ja  54.4% | read-out ranking 0.669
+   found minus base: right +5.9 [-2.5, +14.8] | missing as half +5.9 [-2.5, +14.8] | ranking +0.040 [-0.051, +0.132]
+   found minus unrelated: right +4.3 [-2.6, +11.2] | missing as half +4.3 [-2.5, +11.3] | ranking -0.012 [-0.091, +0.058]
+   cited minus base: right +2.7 [-5.4, +11.0] | missing as half +2.8 [-5.3, +11.0] | ranking +0.046 [-0.053, +0.141]
+
+== exploratory, search found none of the cited texts: 162 questions, 78 Ja
+   base          right  61.9% | on Ja  52.6%, on Nej  70.6% | answered  99.6% | says Ja  40.7% | read-out ranking 0.609
+   cited         right  60.5% | on Ja  57.3%, on Nej  63.5% | answered  99.6% | says Ja  46.3% | read-out ranking 0.640
+   cited_rulings right  62.1% | on Ja  61.1%, on Nej  63.1% | answered  99.8% | says Ja  48.5% | read-out ranking 0.685
+   found         right  55.6% | on Ja  62.4%, on Nej  49.2% | answered  99.8% | says Ja  56.5% | read-out ranking 0.615
+   unrelated     right  55.3% | on Ja  59.8%, on Nej  51.2% | answered  99.2% | says Ja  53.9% | read-out ranking 0.606
+   found minus base: right -6.4 [-13.6, +0.6] | missing as half -6.5 [-13.7, +0.4] | ranking +0.006 [-0.056, +0.071]
+   found minus unrelated: right +0.2 [-5.7, +6.2] | missing as half -0.1 [-6.1, +6.0] | ranking +0.008 [-0.056, +0.074]
+   cited minus base: right -1.4 [-8.2, +5.2] | missing as half -1.4 [-8.1, +5.2] | ranking +0.032 [-0.027, +0.090]

@@ -33,7 +33,7 @@ Can a language model reach the same answer as a Danish authority, given the fact
 - **What the model reads changed; whether it answers right did not follow.** The share of attempts that open a provision the agency lists rose from 32% to between 51% and 64%. Attempts that open one are not right more often than attempts that do not.
 - **Reinforcement learning lowered the score** in the one run made, with no control run. About half of the fall is missing answers.
 - **Training on the verdict alone did not pass its test.** Two such trainings order the 358 questions at 0.670 and 0.684, against 0.627 for the untuned model (0.5 is a coin). Both ranges for the gain include zero.
-- **Giving the model more of the authority's material helps by a few points.** Paragraphs on law and practice add 4.5 points (range +0.4 to +8.9), summaries of the earlier rulings the authority cites add 6.6 (range +0.2 to +13.3).
+- **Giving the model the texts the authority cites did not hold up as a gain.** Summaries of the cited rulings added 6.6 points (range +0.2 to +13.3) under a heading that said the authority cites them, and 1.8 points (range −4.2 to +8.3) under a neutral one. All cited texts that could be collected, with guidance, bill notes and EU judgments, added 0.3 (range −4.8 to +5.5).
 - **No Danish model tested scores above the untuned Qwen3.5 9B.** Seven were scored on the 232 questions all of them can hold, with a prompt that was not fitted to them. For four of the seven the difference may be chance.
 
 **Ablations.**
@@ -45,7 +45,8 @@ Can a language model reach the same answer as a Danish authority, given the fact
 | Verdict-only training, new run without the scoring questions (358 questions, ranking) | 1,395 questions three times; 3,871 questions once | 0.670 and 0.684, against 0.627 untuned; both gains include zero |
 | Reasoning written by a stronger model (220 older questions) | teacher's text and answer; answer only | 61.4% and 56.8%, a tie |
 | Law in the prompt (untuned, 300 training questions) | none; the applied provisions; five keyword hits | 172, 184 and 181 right of 300, ties |
-| Text added to the prompt (untuned, law already in it) | the agency's paragraphs on law and practice; cited earlier rulings; the agency's full reasoning | +4.5 points (312 questions); +6.6 points (203 questions); 58.7% to 93.7%, but that text often gives the outcome away |
+| Text added to the prompt (untuned, law already in it) | the agency's paragraphs on law and practice; cited earlier rulings; the agency's full reasoning | +4.5 points (312 questions, not retested); +6.6 points, then +1.8 under a neutral heading (203 questions); 58.7% to 93.7%, but that text often gives the outcome away |
+| Where the added text comes from (untuned, neutral heading) | all cited texts we hold; five rulings, three guidance passages and two bill notes found by search; the same amount of unrelated text | +0.3 points (287 questions); −1.0; −2.9 (358 questions); no range excludes zero |
 | Another model, same prompt (232 questions) | three Munin and four Mimir models | 47.8% to 58.2%, against 61.5% for the untuned Qwen3.5 9B |
 | Number of look-up examples | 96, 190, 292, 343, 402, 744 | right answers 55.9% to 60.1% with no trend; provisions opened rise up to 402 |
 | Who wrote the examples | one open 35B teacher; two open teachers; plus a closed model | no gain in right answers; with the closed model's examples the student searches less and cites more precisely |
@@ -346,7 +347,9 @@ The model was trained to write only `Svar: Ja` or `Svar: Nej`, with the settings
 
 ### Adding the authority's own material
 
-The untuned model got the same prompts with more and more of the authority's own text. If it lacks material, handing the material over should help.
+The untuned model got the same prompts with more and more of the authority's own text. If it lacks material, handing the material over should help. A second run the same evening tested the first one's result and did not confirm it.
+
+**First run**
 
 | Added to facts and applied law | Questions | Right without | Right with | Difference |
 |---|---|---|---|---|
@@ -354,10 +357,28 @@ The untuned model got the same prompts with more and more of the authority's own
 | Summaries of the earlier rulings the agency cites | 203 | 56.0% | 62.6% | +6.6 (+0.2 to +13.3) |
 | The agency's full reasoning | 312 | 58.7% | 93.7% | +35.0 (+30.5 to +40.1) |
 
-- **Handing over the material helps a little.** By the rule fixed beforehand this makes missing material part of the cause. Two things limit that reading: the agency picked these texts for the case, so the choice itself may hint at the outcome, and no unrelated text of the same length was tried.
-- **How large a part is open.** The paragraphs were picked by a word filter that drops anything about the case itself and also loses some law and practice. 46 of the 358 questions have no such paragraph, and 203 cite a ruling that is in the collection used here. At most five summaries were given, each cut at 1,500 characters.
-- **The full reasoning is an upper bound, not a score.** Sentences that state the answer outright were removed, but the rest often gives the outcome in other words. The test cannot tell following an argument from reading off a conclusion.
-- **All of the gain is on Ja questions,** and the model says Ja more often with more text. Read by ranking, which ignores that lean, both additions still help when the answer is forced: 0.621 to 0.672 (+0.051, range +0.005 to +0.097) and 0.576 to 0.669 (+0.093, range +0.012 to +0.176). By the share of Ja in three written answers the rulings also help (+0.087, range +0.003 to +0.177), and for law and practice the range touches zero (+0.053, range −0.000 to +0.111).
+- By the rule fixed beforehand, the first two rows made missing material part of the cause. Both headings told the model that the authority refers to these texts, and no unrelated text was tried. The second run was made to close those two gaps.
+- The paragraphs were picked by a word filter that drops anything about the case itself and also loses some law and practice. 46 of the 358 questions have no such paragraph, and 203 cite a ruling that is in the collection used here. At most five summaries were given, each cut at 1,500 characters.
+- The full reasoning is an upper bound, not a score. Sentences that state the answer outright were removed, but the rest often gives the outcome in other words. The test cannot tell following an argument from reading off a conclusion.
+- All of the gain is on Ja questions, and the model says Ja more often with more text. Read by ranking, which ignores that lean, both additions help when the answer is forced: 0.621 to 0.672 (+0.051, range +0.005 to +0.097) and 0.576 to 0.669 (+0.093, range +0.012 to +0.176).
+
+**Second run: every cited text we could collect, and a search**
+
+The collection was extended with guidance passages quoted in earlier rulings, the notes to 1,340 tax bills, and 83 of the 89 EU judgments cited. Four versions of the prompt were compared with the law alone, all under the same neutral heading, "Material from before the decision (not necessarily relevant)", and none with a text as new as the case.
+
+| 358 questions, law in every prompt | Right | Right on Ja | Right on Nej | Says Ja | Ranking |
+|---|---|---|---|---|---|
+| Law only | 59.3% | 50.3% | 68.3% | 41.0% | 0.627 |
+| + all cited texts we hold (287 questions have one) | 59.7% | 57.9% | 61.5% | 48.2% | 0.657 |
+| + the cited rulings only (203 questions have one) | 59.8% | 58.7% | 60.9% | 48.8% | 0.672 |
+| + what a keyword search finds | 58.3% | 67.4% | 49.2% | 59.2% | 0.640 |
+| + the texts found for another question | 56.4% | 59.0% | 53.8% | 52.6% | 0.634 |
+
+- Search is not shown to help: −1.0 points against the law alone (range −6.0 to +3.6) and +1.9 against unrelated text (range −2.2 to +5.8). On other questions the search had a cited ruling among its first five in half the cases, so a gain of about 2 points was expected, and 358 questions cannot show one that small.
+- The cited texts themselves do not help either: +0.3 points on the 287 questions that have one (range −4.8 to +5.5). Guidance, bill notes and EU judgments add nothing measurable to the rulings (−3.5, range −9.1 to +2.2, 163 questions).
+- The 6.6 points for cited rulings depended on the wording. The same summaries for the same 203 questions gave +1.8 under the neutral heading (range −4.2 to +8.3). Only the heading and the way each ruling is labelled changed, and the two versions differ by 4.4 points (range 0.2 to 8.5). The 4.5 points for law and practice were found under a heading of the same kind and have not been retested.
+- What stayed is the ranking with cited rulings: 0.576 to 0.659 on the 203 (+0.084, range +0.012 to +0.157). It is the same questions and the same rulings, so it is not independent confirmation.
+- Any added text makes the model say Ja more often, unrelated text included. Beyond that it seems to follow the outcome of the rulings it is shown: where those mostly answered Ja (72 questions) it went from 45% to 70% Ja, and where they mostly answered Nej (48 questions) it did not move measurably. This split was made after the scores were seen.
 
 ### Danish models
 
@@ -597,9 +618,8 @@ The raw XML and extracted text (about 710 MB) are not committed. `data/index.jso
 
 1. Review of the pilot questions by a Danish lawyer.
 2. Several new verdict-only trainings, with the average of their read-outs named in advance as the figure that counts.
-3. Better access to the practice the agency relies on (earlier rulings, guidance), since handing it over helped by a few points.
-4. Fit a prompt for the Danish models on validation questions, and score the smallest one on the same questions.
-5. More questions from new decisions each month, and a hidden test split.
+3. Fit a prompt for the Danish models on validation questions, and score the smallest one on the same questions.
+4. More questions from new decisions each month, and a hidden test split.
 
 The longer list, with the benchmarks each idea comes from: [ROADMAP.md](ROADMAP.md).
 
