@@ -21,7 +21,7 @@ def test_a_law_that_existed_without_text_uses_its_first_text_and_a_law_not_yet_p
 
 
 def test_a_note_is_shown_but_not_searched(col):
-    assert 'Oprindelig ordlyd fra 2018' in col.search_text('lotteri', '2021-06-01') and '[Oprindelig ordlyd fra 2018]' in col.read_text('spilleloven', '5', '2021-06-01')
+    assert 'Oprindelig ordlyd fra 2018' in col.hits_text(col.search('lotteri', '2021-06-01')) and '[Oprindelig ordlyd fra 2018]' in col.read_text('spilleloven', '5', '2021-06-01')
     assert col.search('oprindelig ordlyd', '2021-06-01') == []
 
 

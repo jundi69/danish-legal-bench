@@ -6,6 +6,7 @@
 //
 //   node tools/merge_test_sets.mjs <first.jsonl> <more.jsonl ...> --out items/auto_skat_v4_test_law.jsonl
 import fs from 'node:fs';
+import { jaccard, runs8, words } from './common.mjs';
 
 const args = process.argv.slice(2);
 const OUT = args[args.indexOf('--out') + 1];
@@ -13,14 +14,11 @@ const files = args.filter((a, i) => a !== '--out' && args[i - 1] !== '--out');
 const items = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 if (new Set(items.map((it) => it.id)).size !== items.length) { console.error('duplicate ids'); process.exit(1); }
 
-const words = (q) => new Set(q.toLowerCase().match(/\p{L}{3,}/gu) || []);
-const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
-const runs = (s) => { const w = s.toLowerCase().replace(/[^a-zæøå0-9§ ]+/g, ' ').split(/\s+/).filter(Boolean); const g = new Set(); for (let i = 0; i + 8 <= w.length; i++) g.add(w.slice(i, i + 8).join(' ')); return g; };
 const shared = (a, b) => { let n = 0; for (const g of a) if (b.has(g)) n++; return n / (Math.min(a.size, b.size) || 1); };
 
 const parent = new Map(items.map((it) => [it.source_eli, it.source_eli]));
 const find = (x) => { while (parent.get(x) !== x) x = parent.get(x); return x; };
-const sig = items.map((it) => ({ eli: it.source_eli, words: words(it.question), facts: runs(it.context) }));
+const sig = items.map((it) => ({ eli: it.source_eli, words: words(it.question), facts: runs8(it.context) }));
 for (let i = 0; i < sig.length; i++) for (let j = i + 1; j < sig.length; j++) {
   if (sig[i].eli === sig[j].eli || find(sig[i].eli) === find(sig[j].eli)) continue;
   if (jaccard(sig[i].words, sig[j].words) >= 0.75 || shared(sig[i].facts, sig[j].facts) >= 0.3) {

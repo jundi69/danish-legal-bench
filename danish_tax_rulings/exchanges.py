@@ -10,7 +10,7 @@ copying, all of it checkable without a judge:
 - what the model wrote holds no letter from another script than the Latin one (a larger model used as teacher
   sometimes drops Chinese or Cyrillic words into its Danish; added 2026-12-25).
 
-The last rule is what ties the example to looking up: a right answer after opening nothing relevant is a guess and
+The fourth rule is what ties the example to looking up: a right answer after opening nothing relevant is a guess and
 teaches guessing. It is our addition; the first three follow published recipes that train on filtered rollouts.
 
 Attempts from a track without tools (for example "closed") can be given too. They are kept when the answer is the
@@ -66,19 +66,16 @@ def why_not(row):
         return 'did not stop by itself'
     if row['markup']:
         return 'call text left in the answer'
-    if row['track'] not in LOOKUP_TRACKS:  # a plain row: nothing to look up, so the rules about calls do not apply
-        return 'letters from another script' if foreign_letters(row) else None
-    if not row['calls']:
-        return 'no tool call'
-    if any(c['failed'] for c in row['calls']):
-        return 'a failed call'
-    if any(c['repeat'] for c in row['calls']):
-        return 'a repeated call'
-    if not any(p in row['opened'] for p in row['listed']):
-        return 'no listed provision opened'
-    if foreign_letters(row):
-        return 'letters from another script'
-    return None
+    if row['track'] in LOOKUP_TRACKS:  # a plain row has nothing to look up, so the rules about calls do not apply to it
+        if not row['calls']:
+            return 'no tool call'
+        if any(c['failed'] for c in row['calls']):
+            return 'a failed call'
+        if any(c['repeat'] for c in row['calls']):
+            return 'a repeated call'
+        if not any(p in row['opened'] for p in row['listed']):
+            return 'no listed provision opened'
+    return 'letters from another script' if foreign_letters(row) else None
 
 
 def example(row, item):

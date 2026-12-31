@@ -19,6 +19,7 @@
 //
 //   node tools/add_law_text.mjs items/auto_skat_v1_test.jsonl --out items/auto_skat_v1_test_law.jsonl [--max-chars 24000]
 import fs from 'node:fs';
+import { HEAD, covers } from './common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
@@ -33,20 +34,6 @@ const TEXT = opt('--text-dir', `${ROOT}data/text`);
 const STRICT = args.includes('--strict');
 const LEAK = /besvares med|besvares (bekræftende|benægtende)|Skatterådet|Skattestyrelsen|SKAT\b|indstill|bekræfte[rs]?\b|nærværende/i;
 
-// Question numbers a block heading covers: "Spørgsmål 2", "Spørgsmål 1 og 2", "Spørgsmål 1, 2 og 3", "Spørgsmål 1-3",
-// "Spørgsmål 1 + 2", "Spørgsmål 1 og spørgsmål 2", "Spørgsmål 1-6, og 11", "Spørgsmål 1-5 samt spørgsmål 7".
-function covers(heading) {
-  const m = heading.match(/^Spørgsmål\s+(.+)$/i);
-  if (!m) return [];
-  const nums = new Set();
-  for (const part of m[1].replace(/spørgsmål/gi, ' ').split(/,|\bog\b|\bsamt\b|\+|&/)) {
-    const r = part.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/);
-    if (r) for (let k = +r[1]; k <= +r[2]; k++) nums.add(k);
-    else { const n = part.trim().match(/^(\d+)/); if (n) nums.add(+n[1]); }
-  }
-  return [...nums];
-}
-
 function lawFor(text, q, depth = 0) {
   let start = text.search(/^(## )?Lovgrundlag, forarbejder og praksis/m);
   let part;
@@ -59,9 +46,7 @@ function lawFor(text, q, depth = 0) {
     const stop = text.slice(start).search(/^(## )?Skatterådets afgørelse/m);
     part = text.slice(start, stop < 0 ? undefined : start + stop);
   }
-  // Block headings are bold ("## Spørgsmål 2") in newer decisions and plain lines ("Spørgsmål 1 - 5") in older ones;
-  // a plain line counts only when it is nothing but question numbers, so question text is not taken for a heading.
-  const blocks = [...part.matchAll(/^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:,\s*og|[-–,+&]|og|samt)\s*(?:[Ss]pørgsmål\s+)?\d+[a-z]?)*\s*[.:]?))$/gm)]
+  const blocks = [...part.matchAll(HEAD)]
     .map((m) => Object.assign(m, { 1: (m[1] || m[2]).replace(/[.:]$/, '') }));
   // A question can be covered by a shared block ("Spørgsmål 1-5") and by one of its own ("Spørgsmål 2"); the law of
   // every covering block is kept, in the decision's order. (Until 2026-12-21 only the first block was used, which
@@ -69,14 +54,14 @@ function lawFor(text, q, depth = 0) {
   const laws = [];
   const bodies = [];
   for (let b = 0; b < blocks.length; b++) {
-    if (covers(blocks[b][1]).includes(q)) bodies.push(part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined));
+    if (covers(blocks[b][1]).includes(q)) bodies.push(part.slice(blocks[b].index + blocks[b][0].length, blocks[b + 1]?.index));
   }
   // Many decisions, most of them with a single question, put one "Lovgrundlag" block straight under the section
   // heading, with no question heading. That text before the first question heading is used when no block of the
   // question's own gives any law. (Until 2026-12-22 such questions were left out: 198 of 2,439 training questions.)
   // Only when that text holds exactly one "Lovgrundlag" line: two mean a question heading in between was not
   // recognised, and the first block would then be another question's law.
-  const lead = part.slice(0, blocks.length ? blocks[0].index : undefined);
+  const lead = part.slice(0, blocks[0]?.index);
   for (const body of [...bodies, lead]) {
     if (body === lead && (laws.length || (lead.match(/^(## )?Lovgrundlag\s*$/gm) || []).length !== 1)) break;
     const lg = body.search(/^(## )?Lovgrundlag\s*$/m);

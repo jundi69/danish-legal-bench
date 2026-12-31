@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { answerLine } from './common.mjs';
 import { loadTries, readRows as rd } from './teacher_tries.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -26,19 +27,18 @@ const BASE = opt('--base', 'train/skat-sft-v6/train.jsonl');
 if (!RUN || !MODEL || !OUT) { console.error('give --run, --model and --out'); process.exit(2); }
 
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-const answerOf = (text) => { const m = [...(text || '').matchAll(/svar\**\s*:\s*\**\s*(ja|nej)\b/giu)]; return m.length ? (m[m.length - 1][1].toLowerCase() === 'ja' ? 'Ja' : 'Nej') : null; };
 const { tries, sources } = loadTries(ROOT, [RUN, ...ALSO], MODEL, { strict: true });
 
 const base = rd(path.join(ROOT, BASE));
 const first = [], all = [], hard = [], dropped = [];
 for (const row of base) {
-  const key = answerOf(row.messages[2].content), t = tries.get(row.id) || [];
+  const key = answerLine(row.messages[2].content), t = tries.get(row.id) || [];
   if (!key) throw new Error(`no answer line in the base target of ${row.id}`);
   const i = t.findIndex((r) => r.correct);
   if (i < 0) { hard.push({ id: row.id, key, tries: t.length, answers: t.map((r) => r.answer) }); continue; }
   const text = t[i].text.trim();
   const lastLine = /(^|\n)\s*\**svar\**\s*:\s*\**\s*(ja|nej)\**\.?\s*$/iu.test(text);
-  if (t[i].key !== key || answerOf(text) !== key || !lastLine || /[\ufffd\u3040-\u30ff\u4e00-\u9fff]/u.test(text)) { dropped.push({ id: row.id, try: i + 1 }); continue; }
+  if (t[i].key !== key || answerLine(text) !== key || !lastLine || /[\ufffd\u3040-\u30ff\u4e00-\u9fff]/u.test(text)) { dropped.push({ id: row.id, try: i + 1 }); continue; }
   const out = { id: row.id, messages: [row.messages[0], row.messages[1], { role: 'assistant', content: text }],
     teacher: { model: MODEL, try: i + 1, at: t[i].at, words: text.split(/\s+/).length } };
   all.push(out);
@@ -47,7 +47,7 @@ for (const row of base) {
 const dir = path.join(ROOT, OUT);
 fs.mkdirSync(dir, { recursive: true });
 const write = (name, rows) => { fs.writeFileSync(path.join(dir, name), rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); return sha(path.join(dir, name)); };
-const count = (rows) => ({ rows: rows.length, ja: rows.filter((r) => answerOf(r.messages[2].content) === 'Ja').length, nej: rows.filter((r) => answerOf(r.messages[2].content) === 'Nej').length });
+const count = (rows) => ({ rows: rows.length, ja: rows.filter((r) => answerLine(r.messages[2].content) === 'Ja').length, nej: rows.filter((r) => answerLine(r.messages[2].content) === 'Nej').length });
 const build = { made: new Date().toISOString(), run: RUN, model: MODEL, base: BASE, base_sha256: sha(path.join(ROOT, BASE)), base_rows: base.length, sources,
   train_first: { ...count(first), sha256: write('train_first.jsonl', first) },
   train_all: { ...count(all), by_try: [1, 2, 3, 4].map((k) => all.filter((r) => r.teacher.try === k).length), sha256: write('train_all.jsonl', all) },

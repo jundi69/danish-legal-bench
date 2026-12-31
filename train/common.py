@@ -1,4 +1,4 @@
-"""Shared by sft.py and generate.py, so that training and scoring load the model and build the prompt the same way."""
+"""Shared by the scripts in this folder, so that training and scoring load the model and build the prompt the same way."""
 import hashlib
 import json
 import logging

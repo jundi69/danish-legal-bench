@@ -36,7 +36,7 @@ function featurizer(set) {
   return { dim: vocab.length + nLen, vocab, f(it) {
     const idx = []; for (const w of words(text(it))) if (index.has(w)) idx.push(index.get(w));
     const lens = [it.question.length, it.context.length, (it.rules || '').length].map((n) => Math.log(1 + n) / 10);
-    return { idx, lens };
+    return { idx: Int32Array.from(idx), lens };
   } };
 }
 
@@ -46,7 +46,7 @@ function fit(X, Y, dim, nWords, l2, epochs = 300, lr = 0.5) {
     const g = new Float64Array(dim); let gb = 0;
     for (let i = 0; i < X.length; i++) {
       const p = predict(X[i], w, b, nWords), d = p - Y[i];
-      for (const j of X[i].idx) g[j] += d;
+      const { idx } = X[i]; for (let k = 0; k < idx.length; k++) g[idx[k]] += d;
       X[i].lens.forEach((v, k) => { g[nWords + k] += d * v; });
       gb += d;
     }
@@ -56,7 +56,7 @@ function fit(X, Y, dim, nWords, l2, epochs = 300, lr = 0.5) {
   return { w, b };
 }
 function predict(x, w, b, nWords) {
-  let z = b; for (const j of x.idx) z += w[j]; x.lens.forEach((v, k) => { z += w[nWords + k] * v; });
+  let z = b; for (let k = 0; k < x.idx.length; k++) z += w[x.idx[k]]; x.lens.forEach((v, k) => { z += w[nWords + k] * v; });
   return 1 / (1 + Math.exp(-z));
 }
 const acc = (X, Y, m, nWords) => X.filter((x, i) => (predict(x, m.w, m.b, nWords) >= 0.5 ? 1 : 0) === Y[i]).length;
@@ -78,11 +78,11 @@ for (const set of ['question', 'all']) {
     if (!best || v > best.v) best = { l2, v };
   }
   best.m = fit(Xtr, Ytr, F.dim, nWords, best.l2);
-  const k = acc(Xte, Yte, best.m, nWords);
+  const said = Xte.map((x) => (predict(x, best.m.w, best.m.b, nWords) >= 0.5 ? 1 : 0));
   // Per class, and their mean (balanced accuracy): on a test set that is not half Ja, plain accuracy rewards saying Ja.
-  const cls = (v) => { const i = Yte.map((t, j) => (t === v ? j : -1)).filter((j) => j >= 0); return [i.filter((j) => (predict(Xte[j], best.m.w, best.m.b, nWords) >= 0.5 ? 1 : 0) === v).length, i.length]; };
+  const cls = (v) => [Yte.filter((t, j) => t === v && said[j] === v).length, Yte.filter((t) => t === v).length];
   const [jaR, jaN] = cls(1), [nejR, nejN] = cls(0), balanced = +(50 * (jaR / jaN + nejR / nejN)).toFixed(1);
-  const saidJa = Xte.filter((x) => predict(x, best.m.w, best.m.b, nWords) >= 0.5).length;
+  const k = jaR + nejR, saidJa = said.filter(Boolean).length;
   const top = [...best.m.w.slice(0, nWords)].map((v, i) => [F.vocab[i], +v.toFixed(2)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
   result.sets[set] = { features: F.dim, l2: best.l2, trainAcc: +(100 * acc(Xtr, Ytr, best.m, nWords) / train.length).toFixed(1),
     cvRight: best.v, cvN: train.length, testRight: k, testN: test.length, testPct: +(100 * k / test.length).toFixed(1), testCi95: wilson(k, test.length), rightOnJa: `${jaR}/${jaN}`, rightOnNej: `${nejR}/${nejN}`, balancedPct: balanced, saidJa, topWords: top };

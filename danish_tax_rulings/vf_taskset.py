@@ -13,7 +13,7 @@ does; it must be the harness in evaluation and in training before a result is co
 max-turns at MAX_TURNS + 1 or unset (at MAX_TURNS the library refuses the last call). It has not run on Linux yet.
 The library finds a harness by module name, so this file's folder must be on the path:
 
-    PYTHONPATH=danish_tax_rulings vf-run danish-tax-rulings --env.agent.harness.id vf-taskset --env.agent.max-turns 9 ...
+    PYTHONPATH=danish_tax_rulings vf-run danish-tax-rulings --env.agent.harness.id vf-taskset --env.agent.max-turns 11 ...
 
 Status: written against verifiers 0.5.2 and checked on Windows for class definitions, task loading and scoring only.
 The library does not start on Windows, so no rollout has run through it yet; that needs a Linux machine.

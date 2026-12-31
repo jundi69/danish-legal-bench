@@ -13,6 +13,7 @@
 // pairs (as in Multi-Legal-Bench, Ovcharov 2026). With 50 items only large gaps can be told apart from noise.
 import fs from 'node:fs';
 import path from 'node:path';
+import { mcnemar } from './common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
@@ -56,15 +57,6 @@ const byDecision = Object.values(items.reduce((m, it, i) => { (m[it.series || it
 const ALL = items.map((_, i) => i);
 const DRAWS = Array.from({ length: 2000 }, () => byDecision.flatMap(() => byDecision[Math.floor(rnd() * byDecision.length)]));
 const interval = (xs) => { const v = [...xs].sort((a, b) => a - b); return [v[Math.floor(0.025 * v.length)], v[Math.ceil(0.975 * v.length) - 1]]; };
-// Two-sided exact binomial (McNemar) p-value for b against c discordant pairs.
-function mcnemar(b, c) {
-  const n = b + c; if (!n) return 1;
-  const k = Math.min(b, c);
-  let lnC = 0, tail = 0;
-  for (let i = 0; i <= k; i++) { if (i > 0) lnC += Math.log(n - i + 1) - Math.log(i); tail += Math.exp(lnC - n * Math.LN2); }
-  return Math.min(1, 2 * tail);
-}
-
 const models = {};
 for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'))) {
   const rows = fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));

@@ -125,9 +125,6 @@ class Collection:
         """The k sections that match the query's words best, as (row, score), among those in force on `date`."""
         return [(self.rows[i], s) for i, s in bm25_best(self.posts, len(self.rows), query, self._live(date), k)]
 
-    def search_text(self, query, date, k=5):
-        return self.hits_text(self.search(query, date, k))
-
     @staticmethod
     def hits_text(hits):
         if not hits:
@@ -153,21 +150,26 @@ class Collection:
         lines = [f"§ {r['section']}: " + ' '.join(r['text'].split())[len(r['section']) + 3:][:width].strip() for r in rows]
         return f'{law}, {len(rows)} paragraffer:\n' + '\n'.join(lines)
 
-    def read_text(self, name, section, date, part=1):
+    def read(self, name, section, date, part=1):
+        """One section in full, as (its row, the text shown); the row is None when there is no such section."""
         law = self.law(name)
         if not law:
-            return self._unknown_law(name)
+            return None, self._unknown_law(name)
         try:
             sec = canon_section(re.sub(r'^§\s*', '', str(section).strip()))
         except AttributeError:
-            return f'Ugyldigt paragrafnummer: "{section}". Skriv fx "16" eller "16 A".'
+            return None, f'Ugyldigt paragrafnummer: "{section}". Skriv fx "16" eller "16 A".'
         row = self._row(law, sec, date)
         if not self.version(law, date):
-            return f'{law} fandtes ikke på afgørelsesdatoen (første udgave er fra {self.since[law]}).'
+            return None, f'{law} fandtes ikke på afgørelsesdatoen (første udgave er fra {self.since[law]}).'
         if not row:
-            return f'{law} har ingen § {sec} på denne dato. Brug list_sections for at se lovens paragraffer.'
+            return None, f'{law} har ingen § {sec} på denne dato. Brug list_sections for at se lovens paragraffer.'
         parts = [row['text'][i:i + PART] for i in range(0, len(row['text']), PART)]
         part = min(max(int(part), 1), len(parts))
-        note = f' (del {part} af {len(parts)}; hent næste del med part={part + 1})' if part < len(parts) else (f' (del {part} af {len(parts)})' if len(parts) > 1 else '')
+        more = f'; hent næste del med part={part + 1}' if part < len(parts) else ''
+        note = f' (del {part} af {len(parts)}{more})' if len(parts) > 1 else ''
         heading = ''.join(f'[{t}]\n' for t in (row['heading'], row.get('note')) if t)
-        return f"{law} § {sec}{note}\n{heading}{parts[part - 1]}"
+        return row, f"{law} § {sec}{note}\n{heading}{parts[part - 1]}"
+
+    def read_text(self, *args, **kw):
+        return self.read(*args, **kw)[1]

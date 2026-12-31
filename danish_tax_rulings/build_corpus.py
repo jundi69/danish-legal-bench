@@ -95,8 +95,8 @@ def sections_of(root):
     return out
 
 
-def sections_of_markdown(text, year):
-    """The same, for a Dynaword document: sections open with a bold line, "**§ 4 **". `year` is unused here."""
+def sections_of_markdown(text):
+    """The same, for a Dynaword document: sections open with a bold line, "**§ 4 **"."""
     parts = re.split(r'^\*\*§\s*(\d+\s?[A-Za-z]?)\s*\.?\s*\*\*\s*$', text, flags=re.M)
     out = []
     for number, body in zip(parts[1::2], parts[2::2]):
@@ -117,7 +117,7 @@ def main():
         sections, note = sections_of(root), ''
         extra = ACTS / 'dynaword' / f"{get('DocumentId')}.json"
         if not sections and extra.exists():
-            sections = sections_of_markdown(json.loads(extra.read_text(encoding='utf-8'))['text'], get('DiesSigni')[:4])
+            sections = sections_of_markdown(json.loads(extra.read_text(encoding='utf-8'))['text'])
             note = f"Oprindelig ordlyd fra {get('DiesSigni')[:4]}; senere ændringer og ophævelser er ikke indarbejdet."
         docs.append({'eli': eli, 'short': listed[eli]['short'], 'title': get('DocumentTitle'), 'note': note,
                      'popular': get('PopularTitle'), 'signed': get('DiesSigni'), 'sections': sections})
@@ -146,8 +146,7 @@ def main():
             key = (d['law'], sec, hashlib.sha1(text.encode()).hexdigest())
             rows.setdefault(key, {'law': d['law'], 'section': sec, 'heading': heading, 'note': d['note'], 'text': text, 'signed': []})['signed'].append(d['signed'])
 
-    titles = {t: n for t, n in by_title.items()}
-    titles.update({v['title']: k for k, v in laws.items() if v['title'] != k})
+    titles = by_title | {v['title']: k for k, v in laws.items() if v['title'] != k}
     (ACTS / 'laws.json').write_text(json.dumps({'laws': laws, 'titles': titles}, ensure_ascii=False, indent=1), encoding='utf-8')
     with open(ACTS / 'sections.jsonl', 'w', encoding='utf-8') as f:
         for r in rows.values():

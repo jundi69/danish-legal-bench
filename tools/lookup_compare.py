@@ -92,7 +92,7 @@ a = load(sys.argv[1], sys.argv[2])
 rows = [r for rs in a.values() for r in rs]
 print(f"A = {sys.argv[2]}: {len(a)} questions, {len(rows)} attempts, loop version {sorted({r.get('lookup_version', 1) for r in rows})}, "
       f"why replies ended {'recorded' if any('finish' in r for r in rows) else 'not recorded (a cut-off reply counts as an own stop here)'}")
-if rows[0]['track'] != 'closed' and rows[0]['track'] != 'rules':
+if rows[0]['track'] not in ('closed', 'rules'):
     print('    ' + effort(a))
 if len(sys.argv) > 4:
     b = load(sys.argv[3], sys.argv[4])

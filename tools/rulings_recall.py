@@ -5,7 +5,7 @@
 Questions: the 58 validation questions, and 300 training questions drawn once (seed 20261225) from those that have at
 least one cited ruling the tools may show. Each is searched twice under the time rule: with the question alone, and
 with facts and question. Printed per query: the share of the cited, visible rulings among the first 5 hits (what
-ruling_search shows) and the first 40, as the mean over questions and pooled over all citations, and how many
+ruling_search showed until look-up version 3; it shows 10 now) and the first 40, as the mean over questions and pooled over all citations, and how many
 questions have none of theirs among the first 40. Questions without a visible cited ruling are left out of the shares.
 """
 import json

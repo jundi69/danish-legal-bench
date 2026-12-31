@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { parseAnswer } from './common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
@@ -50,14 +51,6 @@ const prompt = (it) => [
   '', `Spørgsmål: ${it.question}`,
   '', 'Svar med Ja eller Nej. Du må gerne begrunde kort først, men afslut med en linje, der kun består af "Svar: Ja" eller "Svar: Nej".',
 ].join('\n');
-// The last "Svar: Ja/Nej" wins; a bare Ja or Nej as the whole reply is accepted too.
-function parse(text) {
-  const m = [...(text || '').matchAll(/svar\**\s*:\s*\**\s*(ja|nej)\b/giu)];
-  if (m.length) return m[m.length - 1][1].toLowerCase() === 'ja' ? 'Ja' : 'Nej';
-  const t = (text || '').trim().replace(/[.!*"]/g, '').toLowerCase();
-  return t === 'ja' ? 'Ja' : t === 'nej' ? 'Nej' : null;
-}
-
 const items = fs.readFileSync(ITEMS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).slice(0, LIMIT || undefined);
 // --dump-prompts <file>: write every item's exact system and user message, for runners outside this script
 // (tools/run_mimir.py), so local models see byte-for-byte the same prompt as the API models.
@@ -128,7 +121,7 @@ async function ask(model, it) {
       const priced = j.usage && price.inp !== null ? ((j.usage.prompt_tokens || 0) * price.inp + (j.usage.completion_tokens || 0) * price.out) / 1e6 : null;
       const cost = j.usage?.cost ?? priced;
       if (cost) spent += cost;
-      return { text, answer: parse(text), finish: j.choices?.[0]?.finish_reason, api: PROVIDER, provider: j.provider, served_model: j.model,
+      return { text, answer: parseAnswer(text), finish: j.choices?.[0]?.finish_reason, api: PROVIDER, provider: j.provider, served_model: j.model,
         usage: j.usage, cost, cost_source: j.usage?.cost !== undefined ? 'provider' : 'list price x tokens', seconds: (Date.now() - t0) / 1000 };
     } catch (e) {
       if (attempt < 4) { await new Promise((s) => setTimeout(s, 5000 * attempt)); continue; }

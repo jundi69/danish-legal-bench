@@ -19,6 +19,7 @@
 //   node tools/tag_test_items.mjs items/auto_skat_v4_test_law.jsonl --reasoning <scratch>/test_reasoning.jsonl \
 //        --train items/auto_skat_v4_sft_train.jsonl,items/auto_skat_v4_sft_val.jsonl --out checks/test_tags_auto_skat_v4.json
 import fs from 'node:fs';
+import { runs8 } from './common.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -29,23 +30,17 @@ const train = opt('--train').split(',').flatMap(read);
 const OUT = opt('--out');
 const CAP = Number(opt('--law-cap', 24000));
 
-const runs = (s, n = 8) => {
-  const w = s.toLowerCase().replace(/[^a-zæøå0-9§ ]+/g, ' ').split(/\s+/).filter(Boolean);
-  const g = new Set();
-  for (let i = 0; i + n <= w.length; i++) g.add(w.slice(i, i + n).join(' '));
-  return g;
-};
-const targets = train.map((it) => ({ id: it.id, runs: runs(it.reasoning), law: runs(it.rules) }));
+const targets = train.map((it) => { const law = runs8(it.rules); return { id: it.id, runs: [...runs8(it.reasoning)].filter((g) => !law.has(g)) }; });
 const perDecision = test.reduce((m, it) => m.set(it.source_eli, (m.get(it.source_eli) || 0) + 1), new Map());
 
 const items = test.map((it) => {
   let shared = null, from = null;
   if (reasoning.has(it.id)) {
-    const mine = runs(reasoning.get(it.id)), myLaw = runs(it.rules);
+    const mine = runs8(reasoning.get(it.id)), myLaw = runs8(it.rules);
     shared = 0;
     for (const t of targets) {
       let n = 0, hit = 0;
-      for (const g of t.runs) { if (t.law.has(g) || myLaw.has(g)) continue; n++; if (mine.has(g)) hit++; }
+      for (const g of t.runs) { if (myLaw.has(g)) continue; n++; if (mine.has(g)) hit++; }
       if (n >= 30 && hit / n > shared) { shared = hit / n; from = t.id; }
     }
     shared = Math.round(shared * 100) / 100;

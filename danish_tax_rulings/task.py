@@ -159,10 +159,9 @@ def call_tool(collection, date, name, args, shown, read):
         if name == 'law_list_sections':
             return collection.sections_text(str(args['law']), date)
         if name == 'law_read_section':
-            text = collection.read_text(str(args['law']), args['section'], date, args.get('part', 1))
-            law = collection.law(str(args['law']))
-            if law and text.startswith(f'{law} § '):  # a section was found: its first line is "<law> § <number>"
-                pair = [law, text[len(law) + 3:].split('\n')[0].split(' (')[0]]
+            row, text = collection.read(str(args['law']), args['section'], date, args.get('part', 1))
+            if row:
+                pair = [row['law'], row['section']]
                 shown.append(pair)
                 read.append(pair)
             return text

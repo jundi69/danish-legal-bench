@@ -89,7 +89,8 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
     reply, error, forced, asked, finish = '', None, False, set(), None
     looks_up = track in LOOKUP_TRACKS
     with_rulings, r_shown, r_opened = track in RULING_TRACKS, [], []
-    first = set(rulings.listed(item)) if track in UPPER_BOUND_TRACKS else ()
+    r_listed = rulings.listed(item) if with_rulings else []  # the rulings the council's reasoning cites that the tools could show
+    first = set(r_listed) if track in UPPER_BOUND_TRACKS else ()
     for turn in range(max_turns + 1):
         payload = {'model': model, 'messages': msgs, **sampling}
         if looks_up:
@@ -145,8 +146,7 @@ def attempt(item, track, collection, base_url, model, sampling, max_turns=MAX_TU
     gold = listed(item, collection)
     named = cited(item['context'] + ' ' + item['question'], collection.known)
     extra = {}
-    if with_rulings:  # the rulings the council's reasoning cites that the tools could have shown, and what the model saw
-        r_listed = rulings.listed(item)
+    if with_rulings:
         extra = {'rulings_version': rulings.version, 'r_listed': r_listed, 'r_shown': r_shown, 'r_opened': r_opened,
                  'r_listed_opened': any(s in r_opened for s in r_listed) if r_listed else None}
     return {'id': item['id'], 'track': track, 'lookup_version': LOOKUP_VERSION, 'model': model, 'key': item['outcome_class'],
@@ -173,7 +173,7 @@ def summary(rows):
         v = [r[k] for r in rows if r.get(k) is not None]
         return sum(v) / len(v) if v else float('nan')
     out = f"{len(rows)} questions: right {mean('reward'):.3f}, answered {mean('answered'):.3f}, errors {sum(bool(r['error']) for r in rows)}"
-    if rows and rows[0]['track'] != 'rules' and rows[0]['track'] != 'closed':
+    if rows and rows[0]['track'] not in ('rules', 'closed'):
         calls = [c for r in rows for c in r['calls']]
         out += (f", found {mean('found'):.3f}, read {mean('read'):.3f}, all found {mean('all_found'):.3f}, cited recall {mean('cited_recall'):.3f}, "
                 f"precision {mean('cited_precision'):.3f}, tool calls {len(calls) / len(rows):.1f} (failed {sum(c['failed'] for c in calls)}, "

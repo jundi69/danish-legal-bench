@@ -14,7 +14,7 @@ from danish_tax_rulings.collection import bm25_best, bm25_postings
 from danish_tax_rulings.rulings import HANDED_ON, PART, Rulings, cited_rulings
 from danish_tax_rulings.run import attempt
 from danish_tax_rulings.task import LAST_CALL, LOOKUP_TRACKS, RULING_TOOLS, RULINGS_ASK, TOOLS, call_ruling_tool, is_failure, messages
-from danish_tax_rulings.tests.test_task import ITEM, call, serve
+from danish_tax_rulings.tests.test_task import ITEM, call, one_attempt
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('build_rulings', ROOT / 'tools' / 'build_rulings.py')
@@ -180,11 +180,7 @@ def test_the_track_is_lookup_must_with_the_new_sentences_and_tools(col, rul):
         {'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_read', skm='SKM2020.7.LSR'), call('ruling_read', skm='SKM2021.20.SR')]},
         {'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_read', skm='SKM2020.7.LSR')]},
         {'role': 'assistant', 'content': 'Se SKM2020.7.LSR og momslovens § 13.\nSvar: Ja'}]
-    server, sent = serve(script)
-    try:
-        row = attempt(RULED, 'lookup_rulings', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {}, rulings=rul)
-    finally:
-        server.shutdown()
+    row, sent = one_attempt(script, RULED, 'lookup_rulings', col, rulings=rul)
     assert all(r['tools'] == TOOLS + RULING_TOOLS for r in sent)
     assert row['rulings_version'] == 2
     assert row['r_listed'] == ['SKM2020.7.LSR', 'SKM2021.3.SR']  # cited, held, and old enough; the own ruling is not among them
@@ -199,12 +195,8 @@ def test_the_upper_bound_track_shows_the_cited_rulings_first_and_is_never_traine
     shown = []
     text = call_ruling_tool(rul, RULED, 'ruling_search', {'query': 'campingplads'}, shown, [], first={'SKM2020.7.LSR', 'SKM2021.3.SR'})
     assert shown[:2] == ['SKM2020.7.LSR', 'SKM2021.3.SR'] and text.startswith('SKM2020.7.LSR') and len(shown) == len(set(shown))
-    server, _ = serve([{'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_search', query='noget helt andet'), call('law_read_section', law='momsloven', section='13')]},
-                       {'role': 'assistant', 'content': 'Svar: Ja'}])
-    try:  # through the run loop: an unrelated search still shows the cited rulings first; the plain ruling track does not
-        top = attempt(RULED, 'lookup_rulings_top', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {}, rulings=rul)
-    finally:
-        server.shutdown()
+    top, _ = one_attempt([{'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_search', query='noget helt andet'), call('law_read_section', law='momsloven', section='13')]},
+                       {'role': 'assistant', 'content': 'Svar: Ja'}], RULED, 'lookup_rulings_top', col, rulings=rul)
     assert top['track'] == 'lookup_rulings_top' and top['r_shown'][:2] == top['r_listed'] == ['SKM2020.7.LSR', 'SKM2021.3.SR']
     files = {n: tmp_path / n for n in ('items.jsonl', 'rows.jsonl', 'out.jsonl')}
     files['items.jsonl'].write_text(json.dumps(RULED), encoding='utf-8')
@@ -217,11 +209,7 @@ def test_the_upper_bound_track_shows_the_cited_rulings_first_and_is_never_traine
 
 
 def test_other_tracks_do_not_get_the_ruling_tools(col):
-    server, sent = serve([{'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_search', query='moms')]}, {'role': 'assistant', 'content': 'Svar: Ja'}])
-    try:
-        row = attempt(ITEM, 'lookup_must', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {})
-    finally:
-        server.shutdown()
+    row, sent = one_attempt([{'role': 'assistant', 'content': '', 'tool_calls': [call('ruling_search', query='moms')]}, {'role': 'assistant', 'content': 'Svar: Ja'}], ITEM, 'lookup_must', col)
     assert sent[0]['tools'] == TOOLS and not [k for k in row if k.startswith('r_')]
     assert sent[1]['messages'][-1]['content'] == 'Ukendt værktøj: ruling_search. Brug law_search, law_list_sections eller law_read_section.'
 

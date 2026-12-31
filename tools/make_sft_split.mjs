@@ -22,6 +22,7 @@
 //   node tools/make_sft_split.mjs items/auto_skat_v4_train_sft.jsonl --test items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl \
 //        [--val-from 2024-07-01] [--seed 20261220] [--out-prefix items/auto_skat_v4_sft] [--keep-all-train] [--keep-first items/a.jsonl,items/b.jsonl]
 import fs from 'node:fs';
+import { jaccard, runs5, words } from './common.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -37,11 +38,6 @@ const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 21474836
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const read = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
-const toks = (s) => s.toLowerCase().match(/\p{L}+|\d+/gu) || [];
-const runs5 = (s) => { const t = toks(s), r = new Set(); for (let i = 0; i + 5 <= t.length; i++) r.add(t.slice(i, i + 5).join(' ')); return r; };
-const share = (a, b) => { if (!a.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / a.size; }; // of a, in b
-const words = (q) => new Set(q.toLowerCase().match(/\p{L}{3,}/gu) || []);
-const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
 const key = (it) => it.options[it.answer];
 
 const stats = {};
@@ -56,14 +52,29 @@ const testItems = TEST.split(',').flatMap(read); // --test takes a comma-separat
 const testStart = testItems.map((it) => it.case_decided).sort()[0];
 items = items.filter((it) => it.case_decided < testStart);
 stats.testStart = testStart; stats.beforeTestStart = items.length;
-const test = testItems.map((it) => runs5(it.context));
-items = items.filter((it) => !test.some((t) => share(t, it._r) >= 0.3 || share(it._r, t) >= 0.3));
+// Sets of runs, indexed by run, so one pass over a set counts what it shares with every other. `some` asks whether any
+// of them passes `test(its number, share of the given set found in it, share of it found in the given set)`.
+function runIndex() {
+  const holders = new Map(), sizes = [];
+  return {
+    add(runs) { for (const x of runs) { const h = holders.get(x); if (h) h.push(sizes.length); else holders.set(x, [sizes.length]); } sizes.push(runs.size); },
+    some(runs, test) {
+      const n = new Map();
+      for (const x of runs) for (const i of holders.get(x) || []) n.set(i, (n.get(i) || 0) + 1);
+      return [...n].some(([i, c]) => test(i, c / runs.size, c / sizes[i]));
+    },
+  };
+}
+const testRuns = runIndex();
+for (const it of testItems) testRuns.add(runs5(it.context));
+items = items.filter((it) => !testRuns.some(it._r, (_, a, b) => a >= 0.3 || b >= 0.3));
 stats.afterTestOverlap = items.length;
 
-const reps = [];
+const reps = [], repRuns = runIndex();
 items = items.filter((it) => {
-  if (reps.some((r) => r.source_eli !== it.source_eli && (jaccard(r._w, it._w) >= 0.75 || share(it._r, r._r) >= 0.5 || share(r._r, it._r) >= 0.5))) return false;
-  reps.push(it); return true;
+  if (reps.some((r) => r.source_eli !== it.source_eli && jaccard(r._w, it._w) >= 0.75)
+    || repRuns.some(it._r, (i, a, b) => reps[i].source_eli !== it.source_eli && (a >= 0.5 || b >= 0.5))) return false;
+  reps.push(it); repRuns.add(it._r); return true;
 });
 stats.afterSeries = items.length;
 

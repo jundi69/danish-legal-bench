@@ -37,7 +37,7 @@ const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (s
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 // ---- 1. label words ---------------------------------------------------------------------------------------
-const LABEL = /(?<![\p{L}])(ja|nej|besvares med|indstill\p{L}*|indstiller)(?![\p{L}])/giu;
+const LABEL = /(?<![\p{L}])(ja|nej|besvares med|indstill\p{L}*)(?![\p{L}])/giu;
 function labelScan(view) {
   const hits = [];
   items.forEach((it, i) => {
@@ -66,56 +66,68 @@ function encode(docs, idx) {
   return { X, vocab };
 }
 
+// Log-probability that a word is present (or absent), seen in `count` of `n` items, smoothed.
+const lnP = (count, n, present) => { const q = (count + 1) / (n + 2); return Math.log(present ? q : 1 - q); };
+// How far a word's presence moves the odds depends only on its count in each class, so it is computed once per pair of
+// counts: entry [a * (n1 + 1) + b] is for a word in a of n0 Nej items and b of n1 Ja items.
+const scoreTables = new Map();
+function scoreTable(n0, n1) {
+  const key = `${n0},${n1}`;
+  if (!scoreTables.has(key)) {
+    const t = new Float64Array((n0 + 1) * (n1 + 1));
+    for (let a = 0; a <= n0; a++) for (let b = 0; b <= n1; b++) t[a * (n1 + 1) + b] = Math.abs(lnP(b, n1, true) - lnP(a, n0, true)) + Math.abs(lnP(b, n1, false) - lnP(a, n0, false));
+    scoreTables.set(key, t);
+  }
+  return scoreTables.get(key);
+}
+
 function looAcc({ X, vocab }, lab, idx, K, picks = null) {
-  const V = vocab.length, df = [new Float64Array(V), new Float64Array(V)], n = [0, 0];
+  const V = vocab.length, df = [new Int32Array(V), new Int32Array(V)], n = [0, 0];
   for (const i of idx) { n[lab[i]]++; for (const j of X[i]) df[lab[i]][j]++; }
   const has = new Uint8Array(V);
   let right = 0;
-  const pred = [];
   for (const i of idx) {
     const own = lab[i];
     for (const j of X[i]) df[own][j]--;
     n[own]--;
-    const lp = (k, j, present) => { const q = (df[k][j] + 1) / (n[k] + 2); return Math.log(present ? q : 1 - q); };
+    const table = scoreTable(n[0], n[1]), width = n[1] + 1;
     const top = []; // [score, j], best K by how far presence moves the odds
     for (let j = 0; j < V; j++) {
-      const sc = Math.abs(lp(1, j, true) - lp(0, j, true)) + Math.abs(lp(1, j, false) - lp(0, j, false));
+      const sc = table[df[0][j] * width + df[1][j]];
       if (top.length < K || sc > top[top.length - 1][0]) {
         top.push([sc, j]); top.sort((a, b) => b[0] - a[0]); if (top.length > K) top.pop();
       }
     }
     if (picks) for (const [, j] of top) picks.set(vocab[j], (picks.get(vocab[j]) || 0) + 1);
     for (const j of X[i]) has[j] = 1;
-    const s = [0, 1].map((k) => Math.log((n[k] + 1) / (n[0] + n[1] + 2)) + top.reduce((acc, [, j]) => acc + lp(k, j, has[j] === 1), 0));
+    const s = [0, 1].map((k) => Math.log((n[k] + 1) / (n[0] + n[1] + 2)) + top.reduce((acc, [, j]) => acc + lnP(df[k][j], n[k], has[j] === 1), 0));
     for (const j of X[i]) has[j] = 0;
     for (const j of X[i]) df[own][j]++;
     n[own]++;
     const p = s[1] > s[0] ? 1 : s[1] < s[0] ? 0 : 0.5;
-    pred.push(p);
     right += p === 0.5 ? 0.5 : p === lab[i] ? 1 : 0;
   }
-  return { acc: right / idx.length, pred };
+  return right / idx.length;
 }
 
 function permTest(docs, idx, K) {
   const enc = encode(docs, idx);
   const picks = new Map();
-  const real = looAcc(enc, y, idx, K, picks);
+  const acc = looAcc(enc, y, idx, K, picks);
   let ge = 0;
   for (let p = 0; p < PERMS; p++) {
     const sh = shuffle(idx.map((i) => y[i]));
     const lab = y.slice(); idx.forEach((i, j) => { lab[i] = sh[j]; });
-    if (looAcc(enc, lab, idx, K).acc >= real.acc - 1e-12) ge++;
+    if (looAcc(enc, lab, idx, K) >= acc - 1e-12) ge++;
   }
   const words = [...picks].sort((a, b) => b[1] - a[1]).slice(0, Math.min(K, 5)).map(([t, c]) => `${t} ${c}/${idx.length}`);
-  return { right: Math.round(real.acc * idx.length * 2) / 2, n: idx.length, acc: real.acc, p: (ge + 1) / (PERMS + 1), words };
+  return { right: Math.round(acc * idx.length * 2) / 2, n: idx.length, acc, p: (ge + 1) / (PERMS + 1), words };
 }
 
 // Words that most separate Ja from Nej over all items: smoothed log-odds, shown so a leak can be traced to its words.
 function topCues(docs, k = 8) {
-  const C = docs.map((d) => new Map([...new Set(d)].map((t) => [t, 1])));
   const tot = [new Map(), new Map()], N = [0, 0], df = new Map();
-  C.forEach((c, i) => { for (const [t, n] of c) { tot[y[i]].set(t, (tot[y[i]].get(t) || 0) + n); N[y[i]] += n; df.set(t, (df.get(t) || 0) + 1); } });
+  docs.forEach((d, i) => { for (const t of new Set(d)) { tot[y[i]].set(t, (tot[y[i]].get(t) || 0) + 1); N[y[i]]++; df.set(t, (df.get(t) || 0) + 1); } });
   const lo = [...df.keys()].filter((t) => df.get(t) >= 4).map((t) => [t, Math.log(((tot[1].get(t) || 0) + 1) / (N[1] + 1)) - Math.log(((tot[0].get(t) || 0) + 1) / (N[0] + 1))]);
   lo.sort((a, b) => b[1] - a[1]);
   const fmt = ([t, v]) => `${t} (${v > 0 ? '+' : ''}${v.toFixed(2)})`;
@@ -147,7 +159,7 @@ for (const view of Object.keys(VIEWS)) {
 }
 
 // ---- 3. authority alone --------------------------------------------------------------------------------------
-const auth = permTest(items.map((it) => [`authority:${it.authority}`, `authority:${it.authority}`]), all, 1);
+const auth = permTest(items.map((it) => [`authority:${it.authority}`]), all, 1);
 out.authorityOnly = auth;
 console.log(`== authority alone: ${auth.right}/${auth.n} (${(100 * auth.acc).toFixed(0)}%, permutation p=${auth.p.toFixed(3)})`);
 

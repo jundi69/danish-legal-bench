@@ -24,6 +24,7 @@
 //   node tools/add_reasoning.mjs items/auto_skat_v4_train_law.jsonl --out items/auto_skat_v4_train_sft.jsonl \
 //        [--exclude-near items/auto_skat_v1_test.jsonl,items/auto_skat_v4_test_law.jsonl] [--max-chars 24000] [--max-row-chars 49000] [--raw]
 import fs from 'node:fs';
+import { HEAD, covers, jaccard, runs5, words } from './common.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const args = process.argv.slice(2);
@@ -38,20 +39,6 @@ const MAX_ROW = Number(opt('--max-row-chars', 49000)); // about 19,600 tokens at
 const RAW = args.includes('--raw'); // the reasoning block as published, with none of the target rules: for checks, not for training
 const read = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
-// Same question-number parsing and block headings as tools/add_law_text.mjs.
-function covers(heading) {
-  const m = heading.match(/^Spørgsmål\s+(.+)$/i);
-  if (!m) return [];
-  const nums = new Set();
-  for (const part of m[1].replace(/spørgsmål/gi, ' ').split(/,|\bog\b|\bsamt\b|\+|&/)) {
-    const r = part.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/);
-    if (r) for (let k = +r[1]; k <= +r[2]; k++) nums.add(k);
-    else { const n = part.trim().match(/^(\d+)/); if (n) nums.add(+n[1]); }
-  }
-  return [...nums];
-}
-const HEAD = /^(?:## (Spørgsmål[^\n]*)|(Spørgsmål\s+\d+[a-z]?(?:\s*(?:,\s*og|[-–,+&]|og|samt)\s*(?:[Ss]pørgsmål\s+)?\d+[a-z]?)*\s*[.:]?))$/gm;
-
 function reasoningFor(text, q) {
   const start = text.search(/^(## )?(Skattestyrelsens|SKATs|SKATS|SKAT's|Skatteministeriets) indstilling og begrundelse/m);
   if (start < 0) return null;
@@ -63,22 +50,18 @@ function reasoningFor(text, q) {
   // that reasons about several questions without headings is never taken for one question's reasoning).
   const whole = q === 1 && !blocks.length && (part.match(/^(## )?Begrundelse\s*$/gm) || []).length === 1 && (part.match(/^(## )?Indstilling\s*$/gm) || []).length === 1
     && (part.slice(part.search(/^(## )?Indstilling\s*$/m)).match(/besvares med/gi) || []).length === 1;
-  for (let b = 0; b < (whole ? 1 : blocks.length); b++) {
-    if (!whole && !covers((blocks[b][1] || blocks[b][2]).replace(/[.:]$/, '')).includes(q)) continue;
-    const body = whole ? part : part.slice(blocks[b].index + blocks[b][0].length, b + 1 < blocks.length ? blocks[b + 1].index : undefined);
-    const bg = body.search(/^(## )?Begrundelse\s*$/m);
-    const ind = body.search(/^(## )?Indstilling\s*$/m);
-    if (bg < 0 || ind < bg) return null;
-    const reasoning = body.slice(bg, ind).replace(/^(## )?Begrundelse\s*\n/, '').replace(/^## /gm, '').trim();
-    const rec = body.slice(ind).match(new RegExp(`spørgsmål\\s+[^.\\n]*?\\b${q}\\b[^.\\n]*?besvares med\\s+(?:et\\s+)?["“”„»«'’‘]*(Ja|Nej)\\b`, 'i'))
-      || body.slice(ind).match(/besvares med\s+(?:et\s+)?["“”„»«'’‘]*(Ja|Nej)\b/i);
-    return { reasoning, recommended: rec ? rec[1][0].toUpperCase() + rec[1].slice(1).toLowerCase() : null };
-  }
-  return null;
+  const b = blocks.findIndex((m) => covers((m[1] || m[2]).replace(/[.:]$/, '')).includes(q));
+  if (!whole && b < 0) return null;
+  const body = whole ? part : part.slice(blocks[b].index + blocks[b][0].length, blocks[b + 1]?.index);
+  const bg = body.search(/^(## )?Begrundelse\s*$/m);
+  const ind = body.search(/^(## )?Indstilling\s*$/m);
+  if (bg < 0 || ind < bg) return null;
+  const reasoning = body.slice(bg, ind).replace(/^(## )?Begrundelse\s*\n/, '').replace(/^## /gm, '').trim();
+  const rec = body.slice(ind).match(new RegExp(`spørgsmål\\s+[^.\\n]*?\\b${q}\\b[^.\\n]*?besvares med\\s+(?:et\\s+)?["“”„»«'’‘]*(Ja|Nej)\\b`, 'i'))
+    || body.slice(ind).match(/besvares med\s+(?:et\s+)?["“”„»«'’‘]*(Ja|Nej)\b/i);
+  return { reasoning, recommended: rec ? rec[1][0].toUpperCase() + rec[1].slice(1).toLowerCase() : null };
 }
 
-const words = (s) => new Set(s.toLowerCase().match(/\p{L}{3,}/gu) || []);
-const jaccard = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n || 1); };
 const near = NEAR ? NEAR.split(',').flatMap(read).map((it) => ({ w: words(it.question), context: it.context })) : [];
 
 const stats = { items: 0, kept: 0, noReasoning: 0, noRecommendation: 0, disagrees: 0, nearTest: 0, pointerResolved: 0, pointerDropped: 0, unseenAmounts: 0, hearingCut: 0, hearingDropped: 0, leansOnOther: 0, tooLong: 0 };
@@ -103,7 +86,6 @@ function councilOwnReasoning(text) {
 }
 const out = [];
 const targets = new Map(); // decision -> the 5-word runs of each target kept from it
-const runs5 = (t) => { const w = t.toLowerCase().match(/\p{L}+|\d+/gu) || [], r = new Set(); for (let i = 0; i + 5 <= w.length; i++) r.add(w.slice(i, i + 5).join(' ')); return r; };
 const share = (a, b) => { if (!a.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / a.size; };
 for (const it of read(IN)) {
   stats.items++;
@@ -111,14 +93,15 @@ for (const it of read(IN)) {
   if (near.some((t) => t.context === it.context || jaccard(t.w, w) >= 0.75)) { stats.nearTest++; continue; }
   const stem = it.source_eli.replace(/^eli\//, '').replaceAll('/', '_');
   const text = fs.readFileSync(`${TEXT}/${stem}.txt`, 'utf8');
-  const r = reasoningFor(text, Number(it.id.match(/-(\d+)$/)[1]));
-  if (!r || !r.reasoning) { stats.noReasoning++; continue; }
+  const q = Number(it.id.match(/-(\d+)$/)[1]);
+  const r = reasoningFor(text, q);
+  if (!r?.reasoning) { stats.noReasoning++; continue; }
   if (RAW) { out.push({ ...it, reasoning: r.reasoning, recommended: r.recommended }); stats.kept++; continue; }
   const ptr = r.reasoning.length < 400 && r.reasoning.match(POINTER);
   if (ptr) {
     const other = reasoningFor(text, Number(ptr[4]));
     // Only when that question was recommended the same way, else the target would argue the opposite outcome.
-    if (!other || !other.reasoning || other.reasoning.length < 400 || other.recommended !== it.options[it.answer]) { stats.pointerDropped++; continue; }
+    if (!other || other.reasoning.length < 400 || other.recommended !== it.options[it.answer]) { stats.pointerDropped++; continue; }
     const own = r.reasoning.split(/(?<=\.)(?<!nr\.)\s+/).filter((x) => !POINTER.test(x)).join(' ').trim(); // keep this question's own sentences
     r.reasoning = own ? `${other.reasoning}\n${own}` : other.reasoning; stats.pointerResolved++;
   }
@@ -144,7 +127,6 @@ for (const it of read(IN)) {
   // A target that leans on another question's reasoning or answer, which the prompt does not contain, is dropped: it
   // opens with a reference to another question, or little is left once the sentences that refer to one are removed.
   // Question numbers of parliamentary committees and courts ("Skatteudvalgets spørgsmål 16") do not count.
-  const q = Number(it.id.match(/-(\d+)$/)[1]);
   const refersElsewhere = (s) => [...s.matchAll(/spørgsmål\s+(?:nr\.\s*)?(\d+)/gi)]
     .filter((m) => Number(m[1]) !== q && !OUTSIDE.test(s.slice(Math.max(0, m.index - 70), m.index)));
   const refs = ptr ? [] : refersElsewhere(reasoning);

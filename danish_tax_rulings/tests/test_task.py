@@ -37,11 +37,7 @@ def test_lookup_track_withholds_the_rules():
 def test_lookup_must_adds_one_sentence_and_keeps_the_tools(col):
     plain, must = messages(ITEM, 'lookup')[1]['content'], messages(ITEM, 'lookup_must')[1]['content']
     assert 'mindst én bestemmelse med law_read_section' in must and 'mindst én bestemmelse med law_read_section' not in plain and len(must) - len(plain) < 130
-    server, seen = serve([{'role': 'assistant', 'content': 'Svar: Ja'}])
-    try:
-        attempt(ITEM, 'lookup_must', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {})
-    finally:
-        server.shutdown()
+    _, seen = one_attempt([{'role': 'assistant', 'content': 'Svar: Ja'}], ITEM, 'lookup_must', col)
     assert seen[0]['tools'] and seen[0]['tool_choice'] == 'auto'
 
 
@@ -123,6 +119,15 @@ def serve(script):
     return server, seen
 
 
+def one_attempt(script, item, track, col, sampling=None, **kw):
+    """One attempt against a scripted server: (its row, the requests the server got)."""
+    server, seen = serve(script)
+    try:
+        return attempt(item, track, col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', sampling or {}, **kw), seen
+    finally:
+        server.shutdown()
+
+
 def test_exchange_runs_every_tool_and_counts_a_bad_call(col):
     script = [
         {'role': 'assistant', 'content': '', 'tool_calls': [call('law_search', query='udlejning fast ejendom')]},
@@ -131,11 +136,7 @@ def test_exchange_runs_every_tool_and_counts_a_bad_call(col):
                                                             {'id': 'bad', 'type': 'function', 'function': {'name': 'law_search', 'arguments': '{not json'}}]},
         {'role': 'assistant', 'content': 'Udlejning er fritaget efter momslovens § 13.\nSvar: Ja'},
     ]
-    server, seen = serve(script)
-    try:
-        row = attempt(ITEM, 'lookup', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', settings(seed=3))
-    finally:
-        server.shutdown()
+    row, seen = one_attempt(script, ITEM, 'lookup', col, settings(seed=3))
     assert row['reward'] == 1.0 and row['turns'] == 4 and row['tokens'] == {'prompt': 40, 'completion': 20, 'first_prompt': 10, 'by_turn': [10, 10, 10, 10]}
     assert [c['name'] for c in row['calls']] == ['law_search', 'law_list_sections', 'law_read_section', 'law_read_section', 'law_delete', 'law_search']
     assert [c['failed'] for c in row['calls']] == [False, False, False, True, True, True]
@@ -152,11 +153,7 @@ def test_exchange_runs_every_tool_and_counts_a_bad_call(col):
 
 def test_exchange_ends_at_the_turn_limit_with_tools_switched_off(col):
     asking = {'role': 'assistant', 'content': '', 'tool_calls': [call('law_search', query='moms')]}
-    server, seen = serve([asking, asking, {'role': 'assistant', 'content': 'Svar: Nej'}])
-    try:
-        row = attempt(ITEM, 'lookup', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {}, max_turns=2)
-    finally:
-        server.shutdown()
+    row, seen = one_attempt([asking, asking, {'role': 'assistant', 'content': 'Svar: Nej'}], ITEM, 'lookup', col, max_turns=2)
     assert [r['tool_choice'] for r in seen] == ['auto', 'auto', 'none']
     assert seen[-1]['messages'][-1] == {'role': 'user', 'content': LAST_CALL} and all(m['content'] != LAST_CALL for m in seen[1]['messages'])
     assert 'højst 10 runder' in seen[0]['messages'][1]['content'] and 'højst fem bestemmelser' in seen[0]['messages'][1]['content']
@@ -170,11 +167,7 @@ def test_closed_and_paste_tracks(col):
     system, user = messages(ITEM, 'paste', col)
     assert 'automatisk ordsøgning' in system['content'] and 'Bestemmelser fundet ved ordsøgning:' in user['content']
     assert 'momsloven § 13' in user['content'] and 'campingpladser' in user['content'] and 'Momslovens § 13, stk. 1' not in user['content']
-    server, seen = serve([{'role': 'assistant', 'content': 'Svar: Ja'}])
-    try:
-        row = attempt(ITEM, 'paste', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {})
-    finally:
-        server.shutdown()
+    row, seen = one_attempt([{'role': 'assistant', 'content': 'Svar: Ja'}], ITEM, 'paste', col)
     assert 'tools' not in seen[0] and row['found'] == 1.0 and row['read'] == 1.0 and row['calls'] == []
 
 
@@ -199,11 +192,7 @@ def test_a_refused_request_is_an_error_not_an_answer(col):
 
 
 def test_rules_track_sends_no_tools(col):
-    server, seen = serve([{'role': 'assistant', 'content': 'Svar: Ja'}])
-    try:
-        row = attempt(ITEM, 'rules', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', {})
-    finally:
-        server.shutdown()
+    row, seen = one_attempt([{'role': 'assistant', 'content': 'Svar: Ja'}], ITEM, 'rules', col)
     assert 'tools' not in seen[0] and row['reward'] == 1.0 and row['calls'] == [] and 'Anvendte regler:' in seen[0]['messages'][1]['content']
 
 

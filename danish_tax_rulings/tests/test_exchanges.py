@@ -4,7 +4,7 @@ import json
 from danish_tax_rulings.exchanges import example, why_not
 from danish_tax_rulings.run import attempt, settings
 from danish_tax_rulings.task import TOOLS, messages
-from danish_tax_rulings.tests.test_task import ITEM, call, serve
+from danish_tax_rulings.tests.test_task import ITEM, call, one_attempt, serve
 
 
 def run(col, script, **kw):
@@ -122,9 +122,5 @@ def test_letters_from_another_script_drop_the_attempt(col):
     assert why_not(run(col, [SEARCH, chinese])[0]) == 'no listed provision opened'  # the earlier reasons keep their order
     danish = {'role': 'assistant', 'content': 'Æ, ø, å og é i § 13, stk. 1, nr. 8: 25 % af 1.000 kr.\nSvar: Ja'}
     assert why_not(run(col, [SEARCH, READ, danish])[0]) is None
-    server, _ = serve([chinese])
-    try:
-        plain = attempt(ITEM, 'closed', col, f'http://127.0.0.1:{server.server_port}/v1', 'scripted', settings())
-    finally:
-        server.shutdown()
+    plain, _ = one_attempt([chinese], ITEM, 'closed', col, settings())
     assert plain['reward'] == 1 and why_not(plain) == 'letters from another script'

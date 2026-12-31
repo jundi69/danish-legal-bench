@@ -32,7 +32,6 @@ log.jsonl (one line per step) next to the adapters.
 """
 import argparse
 import json
-import re
 import signal
 import statistics
 import sys
@@ -42,8 +41,9 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
 from common import git_commit, load, prompt_ids, read_jsonl, sha256  # noqa: E402
+from danish_tax_rulings.task import ANSWER  # noqa: E402
 from lora import TARGETS, add_lora, save_lora  # noqa: E402
 
 
@@ -141,7 +141,7 @@ def target_loss(model, ids, n_prompt, backward_scale=None, chunk=2048):
 
 def answer_of(row):
     """'Ja' or 'Nej': the last answer line of the row's target, read as the scoring script reads a model's answer."""
-    found = re.findall(r"svar\**\s*:\s*\**\s*(ja|nej)\b", row["messages"][-1]["content"], flags=re.I)
+    found = ANSWER.findall(row["messages"][-1]["content"])
     assert found, row["id"]
     return found[-1].capitalize()
 

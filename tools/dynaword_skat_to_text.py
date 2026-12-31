@@ -41,7 +41,7 @@ NUMBER = r"(?:(?:Spm\.?|Spørgsmål|Ad(?: spørgsmål)?) ?)?\d+[.:)]? ?"
 # Danish does not capitalise common nouns, so "Praksis" or "Begrundelse" with a capital and a new sentence after it is
 # a heading wherever it stands. "Spørgsmål N" also opens ordinary sentences, so it must follow the end of one.
 SUB = re.compile(rf"(^|[.!?:;)\"”»\]] )((?:Ad spørgsmål|Spørgsmål) \d+(?: ?(?:og|[-–,]) ?\d+)*):? (?={UPPER})"
-                 rf"|(?<!\w)()(Lovgrundlag|Forarbejder|Praksis|Begrundelse|Indstilling):? (?={UPPER})")
+                 rf"|(?<!\w)(Lovgrundlag|Forarbejder|Praksis|Begrundelse|Indstilling):? (?={UPPER})")
 
 
 def split_questions(seg, n):
@@ -50,7 +50,7 @@ def split_questions(seg, n):
     if n == 1:
         return [re.sub(rf"^{NUMBER}", "", seg)] if not re.match(r"^\D*\b2[.:)] ", seg) else None
     for mark in (r"(?:Spm\.?|Spørgsmål) ?(\d+)[.:)]? ", r"(\d+)[.)] "):
-        hits = [m for m in re.finditer(rf"(?:^|(?<=[?.] )){mark}", seg)]
+        hits = list(re.finditer(rf"(?:^|(?<=[?.] )){mark}", seg))
         if [int(m.group(1)) for m in hits] == list(range(1, n + 1)) and hits[0].start() == 0:
             return [seg[a.end():b.start() if b else None].strip() for a, b in zip(hits, hits[1:] + [None])]
     parts = [p.strip() for p in re.split(r"(?<=\?) ", seg) if p.strip()]
@@ -77,9 +77,10 @@ def convert(text):
         return None, "no agency section"
     own = re.search(rf"(Spørgers (?:eventuelle )?opfattelse og begrundelse|(?:^|(?<=[.!?:)\"”] ))Spørgers (?:eventuelle )?opfattelse):? (?={UPPER})", rest[:agency.start()])
     facts = rest[:own.start() if own else agency.start()].strip()
-    council = [m for m in re.finditer(r"Skatterådets afgørelse og begrundelse:? ", rest[agency.end():])]
-    body = rest[agency.end():agency.end() + council[-1].start()] if council else rest[agency.end():]
-    body = SUB.sub(lambda m: f"{(m.group(1) or '').rstrip()}\n{(m.group(2) or m.group(4)).replace('Ad spørgsmål', 'Spørgsmål')}\n", body).strip()
+    after = rest[agency.end():]
+    council = list(re.finditer(r"Skatterådets afgørelse og begrundelse:? ", after))
+    body = after[:council[-1].start()] if council else after
+    body = SUB.sub(lambda m: f"{(m.group(1) or '').rstrip()}\n{(m.group(2) or m.group(3)).replace('Ad spørgsmål', 'Spørgsmål')}\n", body).strip()
     blocks = re.findall(r"^Spørgsmål (\d+)", body, flags=re.M)
     if len(answers) == 1 and not blocks:
         body = "Spørgsmål 1\n" + body  # one question: the whole section is about it
@@ -95,7 +96,7 @@ def convert(text):
         out += ["## Spørgers opfattelse og begrundelse", rest[own.end():agency.start()].strip(), ""]
     out += [f"## {agency.group(1)}", body, ""]
     if council:
-        out += ["## Skatterådets afgørelse og begrundelse", rest[agency.end() + council[-1].end():].strip(), ""]
+        out += ["## Skatterådets afgørelse og begrundelse", after[council[-1].end():].strip(), ""]
     return "\n".join(out), None
 
 

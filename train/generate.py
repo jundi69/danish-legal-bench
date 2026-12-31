@@ -48,7 +48,6 @@ by merge.py; its merged.json says which base model and adapter the folder holds,
 """
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -58,18 +57,15 @@ from urllib.request import Request, urlopen
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
 from common import git_commit, load, prompt_ids, read_jsonl, sha256, snapshot  # noqa: E402
+from danish_tax_rulings.task import parse_answer  # noqa: E402
 from lora import load_lora  # noqa: E402
 
 
 def parse(text):
-    # Same rule as tools/run_models.mjs: the last "Svar: Ja/Nej" wins; a bare Ja or Nej as the whole reply also counts.
-    m = re.findall(r"svar\**\s*:\s*\**\s*(ja|nej)\b", text or "", flags=re.I)
-    if m:
-        return "Ja" if m[-1].lower() == "ja" else "Nej"
-    t = re.sub(r'[.!*"]', "", (text or "").strip()).lower()
-    return "Ja" if t == "ja" else "Nej" if t == "nej" else None
+    """'Ja', 'Nej' or None, by the scoring rule."""
+    return (parse_answer(text) or "").capitalize() or None
 
 
 def main(argv=None):
