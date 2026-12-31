@@ -552,7 +552,7 @@ Models run through Prime Intellect's inference API, or OpenRouter with `--provid
 node tools/score_models.mjs results/v4-test-c-s1 --items items/auto_skat_v4_test_law.jsonl
 node tools/shortcut_baseline.mjs --test items/auto_skat_v4_test_law.jsonl
 node tools/leak_scan.mjs items/auto_skat_v4_test_law.jsonl --out my_leak_scan.json
-node tools/plot_readme.mjs                                       # the two training charts on this page
+node tools/plot_readme.mjs                                       # the README's model chart and the two training charts on this page
 ```
 
 **Train an adapter and score it** (GPU)

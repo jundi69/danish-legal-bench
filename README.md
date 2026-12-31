@@ -1,10 +1,23 @@
 # Danish Legal Bench
 
-Yes/no questions from real Danish tax rulings, and a record of trying to teach a 9B model to answer them.
+Danish Legal Bench tests whether a language model reaches the same answer as Skatterådet, the Danish national tax council. It has 278 yes/no questions from published binding rulings of 2025 and 2026. A model gets the facts, the question and the statute text, and has to say whether the council answered Ja or Nej.
 
-In Denmark anyone can ask the tax authorities for a *bindende svar*, a binding ruling: "if I do this, will it be taxed?" The national tax council, Skatterådet, decides the principled cases, and the rulings are published. Each question in the main set was put to the council by an applicant. A model gets the facts, the question and usually the statute text, and has to say whether the council answered Ja or Nej.
+The repository also records a series of attempts to teach the task to a small open model, Qwen3.5 9B. It includes 1,376 training questions from 2015 to 2023, a search tool over 160 Danish laws (the texts are fetched by script), and LoRA and reinforcement-learning code written in plain PyTorch.
 
-Two questions from the same case, a small waterworks (from the validation set):
+[Questions](items/auto_skat_v4_test_law.jsonl) | [Model results](#model-results) | [Usage](#usage) | [Fine-tuning](#fine-tuning-qwen35-9b) | [Full report](REPORT.md) | [Roadmap](ROADMAP.md)
+
+Main findings:
+
+* GPT-6.1 Sol gets 79.8% balanced accuracy (the mean of the hit rates on Ja and Nej questions), the untuned Qwen3.5 9B 54.6%. Always giving the same answer gets 50%, and a classifier that only counts words gets 59.8%.
+* Fine-tuning on worked examples of looking up the law taught the 9B model to finish its answers. It is not shown to make the model better at deciding cases.
+* Averaging four trainings on the verdict alone ranks the questions better than the untuned model: 0.685 against 0.603 over 834 questions, where 0.5 is chance. The averaging idea came from 578 of those questions. On the 256 new ones the gain may be chance.
+* Reinforcement learning lowered the score in the one run made, with no control run.
+
+No lawyer has reviewed the questions yet, so treat the scores as provisional.
+
+## Example
+
+In Denmark anyone can ask the tax authorities for a *bindende svar*, a binding ruling: "if I do this, will it be taxed?" Skatterådet decides the principled cases, and the rulings are published. Here a small waterworks asked two questions in the same case (from the validation set):
 
 | Question | In English | Answer |
 |---|---|---|
@@ -13,15 +26,12 @@ Two questions from the same case, a small waterworks (from the validation set):
 
 The corporation tax act exempts waterworks like this one, but a sentence in the same provision takes income from producing electricity out of the exemption. A model has to find that sentence and apply it.
 
-The repository contains 278 test questions from 2025 and 2026, 1,376 training questions from 2015 to 2023, the scripts that build and score them, a search tool over 160 Danish laws, and LoRA and reinforcement-learning code written in plain PyTorch.
+## Model results
 
-No lawyer has reviewed the questions yet, so treat the scores as provisional.
-
-## Results
-
-### Larger models
-
-All 278 test questions with the law in the prompt, one run per model through OpenRouter on 30 December 2026. The 9B model ran on a rented GPU a week earlier. Always answering Ja gives a balanced accuracy of 50%.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/models_dark.svg">
+  <img src="results/figures/models_light.svg" alt="Balanced accuracy on the 278 test questions with 95 percent ranges. The same numbers are in the table below.">
+</picture>
 
 | Model | Balanced accuracy (95% range) | Ja questions right | Nej questions right |
 |---|---|---|---|
@@ -30,82 +40,24 @@ All 278 test questions with the law in the prompt, one run per model through Ope
 | DeepSeek V4 Pro | 66.6% (59.9 to 72.8) | 67% | 66% |
 | Claude Sonnet 5.5 | 65.6% (59.1 to 71.8) | 63% | 68% |
 | Gemma 4 31B | 63.0% (57.0 to 69.1) | 88% | 38% |
-| *Word counting, no language model* | *59.8%* | | |
+| *Word counting (logistic regression, no language model)* | *59.8%* | | |
 | gpt-oss-120b | 59.0% (52.3 to 65.5) | 65% | 53% |
 | Qwen3.5 9B, untuned (mean of three runs) | 54.6% (48.8 to 60.2) | 51% | 58% |
 
-The word counter is a logistic regression on which words appear in the prompt. On balanced accuracy GPT-6.1 Sol is ahead of every other model; on plain right answers its lead over Qwen4 and Gemma may be chance. The order of the next four is not settled. The gap to the untuned 9B model has a range above zero for all but gpt-oss-120b, though Gemma's would not survive a correction for six comparisons. Any of these models may have seen some of the rulings in training.
+GPT-6.1 Sol is ahead of every other model on balanced accuracy. On plain right answers its lead over Qwen4 and Gemma is not established after correcting for fifteen comparisons. The order of the next four is not settled. The gap to the untuned 9B model has a range above zero for all but gpt-oss-120b, though Gemma's would not survive a correction for six comparisons.
 
-### Training Qwen3.5 9B
+* **Setup.** One run per model through OpenRouter on 30 December 2026, at the providers' default settings and with room for 16,000 tokens. The 9B model ran on a rented GPU a week earlier, with thinking off and at most 4,000 tokens. The prompt was written for the 9B model.
+* **Scoring.** The last line `Svar: Ja` or `Svar: Nej` counts. A missing answer is wrong: nine for Qwen4 and three for DeepSeek. Balanced accuracy is used because 199 of the 278 answers are Ja.
+* **Ranges** are 95% bootstrap ranges. They redraw whole rulings, because questions from one ruling share their facts.
+* **Leaks.** The questions were scanned for words that give the answer away. The scan found none, though in 8 questions the facts hint at the answer ([list](checks/test_notes_auto_skat_v4.json)).
 
-Many versions had to be compared here, so the test set was left alone and these scores come from 358 other questions, half Ja and half Nej: the 58 validation questions and 300 taken out of the training file. None of them was trained on, but 109 come from a ruling that also gave some adapter a training question. On the other 249 the fine-tuned models score 52.5% to 56.9%, against 58.5% untuned with the law. The law is in the prompt unless the row says the model searches for it.
+## Usage
 
-| Qwen3.5 9B | Right |
-|---|---|
-| *Word counting (naive Bayes here)* | *58.1%* |
-| Untuned | 59.9% |
-| Untuned, plus the rulings, guidance, bill notes and EU judgments the authority cites (287 questions have one) | 59.7% (59.3% without them, same session) |
-| Untuned, searches the statutes itself | 48.1% |
-| Fine-tuned on search examples, searches itself (eleven adapters) | 55.9% to 60.1% |
-| One of those, after reinforcement learning | 53.1% |
-
-None of the search trainings is shown to make the model better at deciding cases. Training on the verdict alone may improve the ranking somewhat ([below](#training-on-the-verdict-alone)).
-
-Fine-tuning on search examples did change how it works. With the search tool, the untuned model gives an answer in only 84% of its attempts, mostly because it repeats itself until it runs out of room. The tuned models answer in 97% to 100%, and that accounts for most of their gain. They also more often open a provision that the authority lists and the question does not name, in 51% to 64% of attempts against 32%. They are not measurably more often right when they do.
-
-Reinforcement learning lowered the score in the one run made. There was no control run, so the cause is open.
-
-### Training on the verdict alone
-
-Here the model learns to write only Ja or Nej, with no reasoning. It is scored on ranking: how often a Ja question gets a higher score for Ja than a Nej question does (AUC, 0.5 is chance).
-
-On 29 December the average of four trained versions looked best, but it was picked after the scores were known. On 30 December four new versions were trained, and their average was named beforehand as the figure that counts. None of the questions comes from a ruling in the training data.
-
-| Questions | Untuned | Average of four | Gain (95% range) |
-|---|---|---|---|
-| All 834 | 0.603 | 0.685 | +0.082 (+0.032 to +0.130) |
-| 578 already used on 29 December (the 358 above and 220 older ones) | 0.618 | 0.718 | +0.100 (no range computed for the two together) |
-| 256 never scored before | 0.569 | 0.610 | +0.042 (−0.058 to +0.145) |
-
-The gain came back with new trainings, but the new questions alone do not establish it. Single versions gained between 0.017 and 0.080 on all 834, and those two extremes are the same recipe with different random seeds. On the new questions they ran from −0.040 to +0.059. The average is no better than the best single version (0.683); it removes the luck of one training. On the 358, where half the answers are Ja, the versions say Ja to 62% to 100%, so the scores need a new cut-off before they are usable as answers.
-
-### Danish models
-
-Three Munin and four Mimir models from Danish Foundation Models were tested on the 232 questions all of them have room for. They got 47.8% to 58.2%, against 61.5% for the untuned Qwen model and 55.2% for always answering Nej. For four of the seven the gap to Qwen may be chance. The prompt was written for Qwen and not adapted to them.
-
-### Adding earlier rulings to the prompt
-
-On 29 December, adding summaries of the earlier rulings the authority cites raised the untuned model by 6.6 points on 203 questions (95% range +0.2 to +13.3). The heading above them said that the authority refers to them. The same summaries were run again that evening under a neutral heading, "Material from before the decision (not necessarily relevant)", and the gain was 1.8 points (−4.2 to +8.3).
-
-Unrelated texts under the neutral heading moved the model too: it said Ja in 53% of its answers instead of 41%. A change in right answers therefore has to be read next to how often the model says Ja.
-
-### Other things tried
-
-| Varied | Outcome |
-|---|---|
-| Training on the authority's reasoning, then the answer | 39% to 40% balanced accuracy on the test set, against 53% to 58% untuned; many answers never finish |
-| Training on a stronger model's reasoning | 61.4% against 56.8% for answers only, on 220 older questions: a tie |
-| Number of search examples, 96 to 744 | no trend in right answers |
-| Two recipes, three trainings each | results 2.5 and 3.4 points apart |
-| Thinking mode on | 58.1% against 59.9% without |
-| A search tool for earlier rulings | +4.5 points for one tuned model (+0.3 to +8.4), one run |
-| Linear classifier on the untuned model's hidden states | ranks the questions about as well as the model's own answers |
-
-[REPORT.md](REPORT.md) covers each of these with the method and the ranges, along with a 50-question pilot run on seventeen models. It also says which records are in the repository and which are not.
-
-## Scoring
-
-- The last line `Svar: Ja` or `Svar: Nej` counts. A missing answer is wrong.
-- 199 of the 278 test questions are Ja, so always saying Ja gets 72%. Scores on the full test set are therefore balanced accuracy, the mean of the hit rates on Ja and Nej, where always saying Ja gets 50%. The word counter gets 59.8%.
-- Ranges are 95% bootstrap ranges. They redraw whole rulings, because questions from one ruling share their facts.
-- The test questions were scanned for words that give the answer away. The scan found no leak, though in 8 questions the facts hint at the answer ([list](checks/test_notes_auto_skat_v4.json)).
-- 278 questions are too few for small differences. In simulations with three samples per model, an 8-point gain was found about half the time when the two models' errors are unrelated.
-
-## Use it
-
-The questions are in [`items/auto_skat_v4_test_law.jsonl`](items/auto_skat_v4_test_law.jsonl): facts in `context`, statute text in `rules`, the key in `outcome_class`. Asking and scoring needs Node.js 20 or later and nothing else.
+Asking and scoring needs Node.js 20 or later and nothing else.
 
 ```bash
+git clone https://github.com/jundi69/danish-legal-bench.git && cd danish-legal-bench
+
 # show the first prompt, send nothing
 node tools/run_models.mjs --items items/auto_skat_v4_test_law.jsonl --dry
 
@@ -114,7 +66,60 @@ node tools/run_models.mjs --items items/auto_skat_v4_test_law.jsonl --provider o
 node tools/score_models.mjs results/my-run --items items/auto_skat_v4_test_law.jsonl
 ```
 
-The [report](REPORT.md#reproduce-it) has the commands for training, serving, the search track and rebuilding the questions from the source decisions.
+To rescore the stored answers of the six larger models, without a key:
+
+```bash
+node tools/score_models.mjs results/test278-2026-12-30 --items items/auto_skat_v4_test_law.jsonl
+```
+
+The model rows in the table come from [`models_278.py`](checks/runs-2026-12-30/models_278.py), whose random draws give ranges a few tenths apart from these.
+
+Each line of the questions file is one question: the facts in `context`, the statute text in `rules`, the question in `question`, and the key in `outcome_class` as `ja` or `nej`. The [report](REPORT.md#reproduce-it) has the commands for training, serving, the search track and rebuilding the questions from the source decisions.
+
+## Fine-tuning Qwen3.5 9B
+
+Two early versions were scored on the test set. After that no trained version was scored on it. The versions in this table were compared on 358 other questions, half Ja and half Nej: the 58 validation questions and 300 taken out of the training file.
+
+| Qwen3.5 9B | Right |
+|---|---|
+| Untuned, law in the prompt | 59.9% |
+| *Word counting (naive Bayes; 55.3% if the cut is not set on these questions)* | *58.1%* |
+| Untuned, searches the statutes itself | 48.1% |
+| Fine-tuned on look-up examples, searches itself (eleven trained versions) | 55.9% to 60.1% |
+| One of those, after reinforcement learning | 53.1% |
+
+With the search tool, the untuned model answers in only 84% of its attempts and the tuned models in 97% to 100%. That accounts for most of the gain. On the 250 questions where the tax agency lists a provision that the question does not name, they open one in 51% to 64% of attempts, against 32% untuned. Attempts that open one are not measurably more often right.
+
+None of the 358 questions was trained on, but 109 come from a ruling that also gave some version a training question. On the other 249 the fine-tuned models score 52.5% to 56.9%, against 58.5% untuned with the law. Of the seven look-up recipes, five were trained once and two three times.
+
+### Training on the verdict alone
+
+Here the model learns to write only Ja or Nej, with no reasoning. It is scored on ranking: how often a Ja question gets a higher score for Ja than a Nej question does (AUC, 0.5 is chance). In a first round the average of four versions looked best, but it was picked after the scores were known. So four new versions were trained, two recipes with two random seeds each, and their average was named beforehand as the figure that counts. None of the questions comes from a ruling in the training data. The 834 are the 358 above and 220 older ones, both already used in the first round, and 256 new ones.
+
+| Questions | Untuned | Average of four | Gain (95% range) |
+|---|---|---|---|
+| All 834 | 0.603 | 0.685 | +0.082 (+0.032 to +0.130) |
+| The 256 never scored before | 0.569 | 0.610 | +0.042 (−0.058 to +0.145) |
+
+The new questions alone do not establish the gain. Single versions gained between 0.017 and 0.080 on all 834, and those two extremes are the same recipe with different random seeds. On the 358, where half the answers are Ja, the versions say Ja to 62% to 100%, so the scores need a new cut-off before they are usable as answers. The training files and the per-question scores are not in the repository.
+
+### Other experiments
+
+| Tried | Outcome |
+|---|---|
+| Seven models from Danish Foundation Models, 232 questions, prompt not adapted to them | 47.8% to 58.2% right, against 61.5% for the untuned Qwen model and 55.2% for always answering Nej; for four of the seven the gap may be chance |
+| Adding summaries of the earlier rulings the tax agency cites, 203 questions | +6.6 points right (+0.2 to +13.3) when the heading said they were cited, +1.8 (−4.2 to +8.3) when it did not |
+| Training on the verdict alone, first version | 56% balanced accuracy on the test set, against 53% to 58% untuned: no gain shown, and it says Ja more often |
+| Training on the tax agency's reasoning, then the answer | 39% to 40% balanced accuracy on the test set, against 53% to 58% untuned; many answers never finish |
+| Training on reasoning written by GPT-6.1 Sol | 61.4% right against 56.8% for answers only, on 220 older questions: a tie |
+| Number of look-up examples, 96 to 744 | no trend in right answers |
+| Thinking mode on, untuned | 58.1% right against 59.9% without |
+| A search tool for earlier rulings | +4.5 points for one tuned model (+0.3 to +8.4), one run |
+| Linear classifier on the untuned model's hidden states | ranks the questions about as well as the model's own answers |
+
+[REPORT.md](REPORT.md) has the method and the ranges for each, and a 50-question pilot run on seventeen models. It also says, section by section, which records are in the repository.
+
+## Repository structure
 
 | Folder | Contents |
 |---|---|
@@ -122,21 +127,28 @@ The [report](REPORT.md#reproduce-it) has the commands for training, serving, the
 | [`tools/`](tools/) | building, asking and scoring |
 | [`train/`](train/) | LoRA, supervised training, reinforcement learning, generation |
 | [`danish_tax_rulings/`](danish_tax_rulings/) | statute collection, search tools and the loop around them |
-| [`results/`](results/), [`checks/`](checks/) | answers and scores for most runs, leak scans, session scripts |
+| [`results/`](results/), [`checks/`](checks/) | answers and scores for the test, pilot and validation runs; for later runs mostly summaries and scripts |
 
-## Limits
+## Known limits
 
-- The key is what the authority decided. In some cases another answer can be defended.
-- The questions are public, so later models may have been trained on them. Each one carries its publication date.
-- Most models were trained once.
-- GPT-6.1 Sol wrote some of the training examples. Those examples, and the adapters trained on them, are not published.
+* The key is what the council decided. In some cases another answer can be defended.
+* 278 questions are too few for small differences. In simulations with three samples per model, an 8-point gain was found in 97 of 100 comparisons at best, and about half the time when the two models' errors are unrelated. The larger models have one sample each.
+* Any of the larger models may have seen some of the rulings in training. The questions are public, so later models may have been trained on them too. Each question carries its publication date.
+* GPT-6.1 Sol wrote some of the look-up examples and training reasoning. The reasoning texts were removed from the repository on 25 December 2026. The look-up examples used for training, and the models trained on either, are not published.
 
-Next are a lawyer's review of the pilot questions and a hidden test split. More in [ROADMAP.md](ROADMAP.md).
+## Citation
+
+```bibtex
+@misc{loose2026danishlegalbench,
+  author = {Mikkel Loose},
+  title  = {Danish Legal Bench},
+  year   = {2026},
+  url    = {https://github.com/jundi69/danish-legal-bench}
+}
+```
 
 ## Licence
 
-- Code (`tools/`): MIT, see [LICENSE](LICENSE).
-- Items, checks and results (`items/`, `checks/`, `results/`): CC BY 4.0.
-- Source decisions: Retsinformation's open data, which Civilstyrelsen licenses for free, non-exclusive and unrestricted use, including commercial use ([terms](https://www.retsinformation.dk/static/api.html)). Danish decisions are also free of copyright under ophavsretsloven § 9.
+Code (`tools/`) is MIT, see [LICENSE](LICENSE). Items, checks and results (`items/`, `checks/`, `results/`) are CC BY 4.0. The source decisions are Retsinformation's open data, which Civilstyrelsen licenses for free, non-exclusive and unrestricted use, including commercial use ([terms](https://www.retsinformation.dk/static/api.html)). Danish decisions are also free of copyright under ophavsretsloven § 9.
 
 Not affiliated with Civilstyrelsen, Skatterådet, Ankestyrelsen, Folketingets Ombudsmand or any other authority.

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img">
+<title>Balanced accuracy on the 278 test questions</title>
+<rect width="760" height="346" fill="#ffffff"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1a1a1a">Balanced accuracy on the 278 test questions</text>
+<text x="16" y="50" fill="#5c5c5c">The mean of the hit rates on Ja and on Nej. Each line is a 95% range.</text>
+<line x1="180" y1="100" x2="180" y2="314" stroke="#e7e7e7" />
+<text x="180" y="332" fill="#5c5c5c" text-anchor="middle">40%</text>
+<line x1="284" y1="100" x2="284" y2="314" stroke="#e7e7e7" />
+<text x="284" y="332" fill="#5c5c5c" text-anchor="middle">50%</text>
+<line x1="388" y1="100" x2="388" y2="314" stroke="#e7e7e7" />
+<text x="388" y="332" fill="#5c5c5c" text-anchor="middle">60%</text>
+<line x1="492" y1="100" x2="492" y2="314" stroke="#e7e7e7" />
+<text x="492" y="332" fill="#5c5c5c" text-anchor="middle">70%</text>
+<line x1="596" y1="100" x2="596" y2="314" stroke="#e7e7e7" />
+<text x="596" y="332" fill="#5c5c5c" text-anchor="middle">80%</text>
+<line x1="700" y1="100" x2="700" y2="314" stroke="#e7e7e7" />
+<text x="700" y="332" fill="#5c5c5c" text-anchor="middle">90%</text>
+<line x1="284" y1="94" x2="284" y2="314" stroke="#5c5c5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="385.91999999999996" y1="94" x2="385.91999999999996" y2="314" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="284" y="88" fill="#5c5c5c" text-anchor="middle">always Ja</text>
+<text x="385.91999999999996" y="88" fill="#5c5c5c" text-anchor="middle">word counting</text>
+<text x="16" y="123" fill="#1a1a1a" >GPT-6.1 Sol</text>
+<line x1="537.7600000000001" y1="119" x2="645.92" y2="119" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="593.92" cy="119" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="653.92" y="123" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">79.8</text>
+<text x="16" y="153" fill="#1a1a1a" >Qwen4 35B-A3B</text>
+<line x1="390.08000000000004" y1="149" x2="529.4399999999999" y2="149" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="458.71999999999997" cy="149" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="537.4399999999999" y="153" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">66.8</text>
+<text x="16" y="183" fill="#1a1a1a" >DeepSeek V4 Pro</text>
+<line x1="386.96" y1="179" x2="521.1199999999999" y2="179" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="456.63999999999993" cy="179" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="529.1199999999999" y="183" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">66.6</text>
+<text x="16" y="213" fill="#1a1a1a" >Claude Sonnet 5.5</text>
+<line x1="378.64" y1="209" x2="510.71999999999997" y2="209" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="446.23999999999995" cy="209" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="518.72" y="213" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">65.6</text>
+<text x="16" y="243" fill="#1a1a1a" >Gemma 4 31B</text>
+<line x1="356.8" y1="239" x2="482.63999999999993" y2="239" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="419.20000000000005" cy="239" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="490.63999999999993" y="243" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">63.0</text>
+<text x="16" y="273" fill="#1a1a1a" >gpt-oss-120b</text>
+<line x1="307.91999999999996" y1="269" x2="445.2" y2="269" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="377.6" cy="269" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="453.2" y="273" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">59.0</text>
+<text x="16" y="303" fill="#1a1a1a" >Qwen3.5 9B, untuned</text>
+<line x1="271.52" y1="299" x2="390.08000000000004" y2="299" stroke="#1f6fcf" stroke-width="2" stroke-linecap="round"/>
+<circle cx="331.84000000000003" cy="299" r="5" fill="#1f6fcf" stroke="#ffffff" stroke-width="2"/>
+<text x="398.08000000000004" y="303" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke">54.6</text>
+</svg>

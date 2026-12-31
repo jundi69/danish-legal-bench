@@ -1,13 +1,16 @@
-// Draw the README's two training charts, each in a light and a dark version. No dependencies.
+// Draw the README's model chart and the report's two training charts, each light and dark. No dependencies.
 //
 //   node tools/plot_readme.mjs
 //
+// results/figures/models_{light,dark}.svg        test set, read from checks/runs-2026-12-30/models_278.txt and
+//                                                checks/shortcut_baseline_auto_skat_v4.json
 // results/figures/test_tuned_{light,dark}.svg    test set, read from results/v4-test-c-s1..3/scores.json and
 //                                                checks/shortcut_baseline_auto_skat_v4.json
 // results/figures/warm_start_{light,dark}.svg    validation set, read from tools/plot_readme.warm_start.json
 import fs from 'node:fs';
 
-const read = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+const readText = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const read = (f) => JSON.parse(readText(f));
 const OUT = new URL('../results/figures/', import.meta.url);
 const THEMES = {
   light: { bg: '#ffffff', ink: '#1a1a1a', sub: '#5c5c5c', grid: '#e7e7e7', ref: '#77766f', accent: '#1f6fcf' },
@@ -26,6 +29,38 @@ function svg(H, c, title, subtitle, body) {
 }
 const text = (x, y, fill, t, more = '') => `<text x="${x}" y="${y}" fill="${fill}" ${more}>${t}</text>`;
 const line = (x1, y1, x2, y2, stroke, more = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" ${more}/>`;
+// One score: its 95% range as a line, the mean as a dot, the mean in figures to the right.
+const score = (c, x, y, mean, lo, hi, col) => [
+  line(x(lo), y, x(hi), y, col, 'stroke-width="2" stroke-linecap="round"'),
+  `<circle cx="${x(mean)}" cy="${y}" r="5" fill="${col}" stroke="${c.bg}" stroke-width="2"/>`,
+  text(x(hi) + 8, y + 4, c.ink, mean.toFixed(1), `stroke="${c.bg}" stroke-width="4" paint-order="stroke"`)];
+
+const MODEL_NAMES = {
+  'openai/gpt-6.1-sol': 'GPT-6.1 Sol', 'qwen/qwen4-35b-a3b': 'Qwen4 35B-A3B', 'deepseek/deepseek-v4-pro': 'DeepSeek V4 Pro',
+  'anthropic/claude-sonnet-5.5': 'Claude Sonnet 5.5', 'google/gemma-4-31b-it': 'Gemma 4 31B', 'openai/gpt-oss-120b': 'gpt-oss-120b',
+  '9B untuned, mean of 3:': 'Qwen3.5 9B, untuned',
+};
+
+function modelsChart(c) {
+  const words = read('checks/shortcut_baseline_auto_skat_v4.json').sets.all.balancedPct;
+  const rows = [...readText('checks/runs-2026-12-30/models_278.txt').matchAll(/^(.+?)\s+balanced ([\d.]+) \[([\d.]+), ([\d.]+)\]/gm)]
+    .map(([, id, ...v]) => [MODEL_NAMES[id], ...v.map(Number)]).sort((a, b) => b[1] - a[1]);
+  const left = 180, right = 60, top = 104, rowH = 30, bottom = top + rows.length * rowH;
+  const x = (v) => left + ((v - 40) / 50) * (W - left - right);
+  const out = [];
+  for (const v of [40, 50, 60, 70, 80, 90]) {
+    out.push(line(x(v), top - 4, x(v), bottom, c.grid), text(x(v), bottom + 18, c.sub, `${v}%`, 'text-anchor="middle"'));
+  }
+  out.push(line(x(50), top - 10, x(50), bottom, c.sub, 'stroke-width="1.5" stroke-dasharray="5 4"'));
+  out.push(line(x(words), top - 10, x(words), bottom, c.sub, 'stroke-width="1.5"'));
+  out.push(text(x(50), top - 16, c.sub, 'always Ja', 'text-anchor="middle"'), text(x(words), top - 16, c.sub, 'word counting', 'text-anchor="middle"'));
+  rows.forEach(([name, mean, lo, hi], i) => {
+    const y = top + i * rowH + rowH / 2;
+    out.push(text(16, y + 4, c.ink, name), ...score(c, x, y, mean, lo, hi, c.accent));
+  });
+  return svg(bottom + 32, c, 'Balanced accuracy on the 278 test questions', [
+    'The mean of the hit rates on Ja and on Nej. Each line is a 95% range.'], out);
+}
 
 function testChart(c) {
   const runs = [1, 2, 3].map((s) => read(`results/v4-test-c-s${s}/scores.json`));
@@ -52,9 +87,7 @@ function testChart(c) {
     runs.forEach((run, s) => {
       const m = run.models.find((r) => r.model === id);
       const y = y0 + s * rowH + rowH / 2, [lo, hi] = m.balancedCi95.map((v) => v * 100);
-      out.push(line(x(lo), y, x(hi), y, col, 'stroke-width="2" stroke-linecap="round"'));
-      out.push(`<circle cx="${x(m.balanced * 100)}" cy="${y}" r="5" fill="${col}" stroke="${c.bg}" stroke-width="2"/>`);
-      out.push(text(x(hi) + 8, y + 4, c.ink, (m.balanced * 100).toFixed(1), `stroke="${c.bg}" stroke-width="4" paint-order="stroke"`));
+      out.push(...score(c, x, y, m.balanced * 100, lo, hi, col));
     });
   });
   return svg(bottom + 32, c, 'Fine-tuning has not beaten the untuned model', [
@@ -87,7 +120,8 @@ function warmChart(c) {
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [theme, c] of Object.entries(THEMES)) {
+  fs.writeFileSync(new URL(`models_${theme}.svg`, OUT), modelsChart(c));
   fs.writeFileSync(new URL(`test_tuned_${theme}.svg`, OUT), testChart(c));
   fs.writeFileSync(new URL(`warm_start_${theme}.svg`, OUT), warmChart(c));
 }
-console.log('wrote 4 files to results/figures/');
+console.log('wrote 6 files to results/figures/');
