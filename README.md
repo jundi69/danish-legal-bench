@@ -136,19 +136,4 @@ The new questions alone do not establish the gain. Single versions gained betwee
 * Any of the larger models may have seen some of the rulings in training. The questions are public, so later models may have been trained on them too. Each question carries its publication date.
 * GPT-6.1 Sol wrote some of the look-up examples and training reasoning. The reasoning texts were removed from the repository on 25 December 2026. The look-up examples used for training, and the models trained on either, are not published.
 
-## Citation
-
-```bibtex
-@misc{loose2026danishlegalbench,
-  author = {Mikkel Loose},
-  title  = {Danish Legal Bench},
-  year   = {2026},
-  url    = {https://github.com/jundi69/danish-legal-bench}
-}
-```
-
-## Licence
-
-Code (`tools/`) is MIT, see [LICENSE](LICENSE). Items, checks and results (`items/`, `checks/`, `results/`) are CC BY 4.0. The source decisions are Retsinformation's open data, which Civilstyrelsen licenses for free, non-exclusive and unrestricted use, including commercial use ([terms](https://www.retsinformation.dk/static/api.html)). Danish decisions are also free of copyright under ophavsretsloven § 9.
-
 Not affiliated with Civilstyrelsen, Skatterådet, Ankestyrelsen, Folketingets Ombudsmand or any other authority.
